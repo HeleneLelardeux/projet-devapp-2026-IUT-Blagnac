@@ -45,7 +45,7 @@ Le Site Arcania est réalisé par::
 
 Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.fr[EP]
 
-== Contexte général
+== Contexte général du projet
 
 A FAIRE 
 
@@ -72,14 +72,19 @@ TIP: Pensez à utiliser les salons Discord dédiés pour poser vos questions.
 
 == Réalisations 
 
+===Pour accéder au site 
+
 TIP: Mettez ici toutes les informations nécessaire à l'utilisation de votre dépôt (comment on installe votre application, où sont les docs, etc.)
 
 == Gestion de projet & Qualité
 
-Chaque sprint (semaine) vous devrez livrer une nouvelle version de votre application (release).
+Chaque sprint (2 semaines environ), nous avons dû livrer une nouvelle version de notre site.
+
 Utilisez pour cela les fonctionnalités de GitHub pour les https://docs.github.com/en/repositories/releasing-projects-on-github[Releases].
 
 De plus ce fichier `README.adoc` devra être à jour des informations suivantes :
+
+== Livrables
 
 - Version courante : https://github.com/IUT-Blagnac/sae3-01-template/releases/tag/v0.1.2[v0.1.2]
 - Lien vers la doc technique
