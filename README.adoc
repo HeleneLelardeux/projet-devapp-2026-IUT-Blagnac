@@ -93,23 +93,23 @@ De plus ce fichier `README.adoc` devra être à jour des informations suivantes 
 
 [options="header"]
 |===
-| Date       | Nom                                       | Lien            
-|   05/11    | CDC V1    (déjà réalisé)                  |   
-|            | Doc. Tec. V0                              |
-|            | Doc User V0                               |
-|            | Recette V0                                | 
-|            | Doc Util V0 et début V1 éventuel          | 
-|            | Doc. Tech. V0 - début V1 éventuel + code  | 
-|            | Cahier des tests V0                       | 
-|            | Jar V0                                    |
-|            | Doc Util V1 et début V2 éventuel          |       
-|            | Doc. Tech. V1 + code et début V2 éventuel |
-|            | Cahier Tests V1                           |                                                                                                                                     
-|            | Jar V1                                    |
-|            | Doc Util V2 et V3 éventuel                | 
-|            | Doc. Tech. V2 + code + V3 éventuel        | 
-|            | Cahier Tests V2 et recette finale         |
-|            | Jar V2                                    | 
+| Date       | Nom                                       | Lien                                                               | Retour       
+|   05/11    | CDC V1    (déjà réalisé)                  |                                                                    |
+|            | Doc. Tec. V0                              |                                                                    | 
+|            | Doc User V0                               |                                                                    |
+|            | Recette V0                                |                                                                    |     
+|            | Doc Util V0 et début V1 éventuel          |                                                                    |     
+|            | Doc. Tech. V0 - début V1 éventuel + code  |                                                                    |     
+|            | Cahier des tests V0                       |                                                                    |     
+|            | Jar V0                                    |                                                                    |     
+|            | Doc Util V1 et début V2 éventuel          |                                                                    |       
+|            | Doc. Tech. V1 + code et début V2 éventuel |                                                                    |     
+|            | Cahier Tests V1                           |                                                                    |      
+|            | Jar V1                                    |                                                                    |   
+|            | Doc Util V2 et V3 éventuel                |                                                                    |   
+|            | Doc. Tech. V2 + code + V3 éventuel        |                                                                    |   
+|            | Cahier Tests V2 et recette finale         |                                                                    |   
+|            | Jar V2                                    |                                                                    |   
 |====
 Les dépôts non notés permettent d'avoir un retour enseignant pour vous améliorer et participent à la note de suivi de projet. Les dépôts notés sont évalué.
 
