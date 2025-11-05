@@ -74,7 +74,63 @@ Utilisez pour cela les fonctionnalités de GitHub pour les https://docs.github.c
 
 De plus ce fichier `README.adoc` devra être à jour des informations suivantes :
 
-== Livrables
+== Livrables, répartition des tâches et état d'avancement (à compléter)
+
+[options="header,footer"]
+|=======================
+| version        | rôle utilisateur | use case                 | fonctionnalité              | Hélènne Lelardeux | Flavien Grihard | Nolan Malherbe | Samuel Bour | Chris Ache 
+| Redaction CDCU |                  |                          |                             |                   |        F        |                |             |       
+| Gantt V1       |                  |                          |                             |                   |                 |                |      F      |  
+| Doc util v0    |                  |                          |                             |         F         |                 |                |             |     
+| Doc Tech v0    |                  |                          |                             |                   |                 |      F         |             |      
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des tournois     | Créer un tournoi            |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des tournois     | Modifier un tournoi         |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des tournois     | Supprimer un tournoi        |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des tournois     | Consulter les tournois      |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des staff        | Créer un staff              |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des staff        | Modifier un staff           |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des staff        | Supprimer un staff          |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des staff        | Consulter les staff         |                   |                 |                |             | 
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des affectations | Affecter un staff           |                   |                 |                |             |       
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des affectations | Modifier une affectation    |                   |                 |                |             |       
+| 0 (réalisé)    | ORGANISATEUR     | Gestion des affectations | Supprimer une affectation   |                   |                 |                |             |    
+| 2              | ADMIN            | Documents                | Générer PDF joueur          |                   |                 |                |      F      | 
+| 2              | ADMIN            | Documents                | Générer PDF liste joueurs   |         F         |                 |                |             |
+|=======================  
+
+*	*F* pour fonctionnel
+*	*D* pour encore en Développement
+*   *A* pour affecté mais pas encore développé
+
+[options="header"]
+|===
+| Date       | Nom                                       | Lien                                                                                                                                | Retour Prof
+| 09/05      | CDC V1                                    | link:https://docs.google.com/document/d/1AzWRT3HSKV6TF3aeyuW8Zt3tXZu5_W1zKDMaJg6WM3E/edit?usp=sharing[Lien vers CDCU V1]            | Les docs doivent être en asciidoc. page de garde : version, date, equipe, nom client, type de doc. Adaptez le plan et les titres à votre cas et à la demande, aidez-vous du cours en ligne dans moodle sur le CDC. Il faut bien contextualiser le marché du Esport à l'aide des docs. Présentez votre entreprise et sa problématique, présentez la solution et les utilisateurs. Il faut présenter V0 à l'aide des copies d'écran, les différentes fonctionnalités attendues dans V1, puis V2 ET V3 à l'aide de UC.  Les contraintes, les délais et livrables attendus.
+|            | Gantt V1 Prévu                            | link:Documentation/Gantt-prévu-SAE-4A2-V1.pdf[Lien vers le gantt]                                                                   | gantt à faire avec un outil type miscroft project puis à déposer en pdf (cf. TP).  Il faut les tâches, prédécesseurs, durée, ressources, chemin critique, jalon, milestone.
+| 17/05 noté | CdC final                                 | link:Documentation/CDCU-V2.adoc[Lien vers Cdc Final]                                                                                | J'aurai aimé un sommaire interactif puisque c'est un document numérique. Des efforts au niveau de la présentation du client et de sa problématique, les documents fournis pour étoffer le contexte économique auraient pu être mieux exploités. Les utilisateurs de l'appli ne sont pas suffisamment décrits. Les UC qui illustrent l'existant ne sont pas clairs : qu'est-ce qui est fait, qe reste t'il à faire ? Vous pouviez aussi utiliser les copies ecran V0 fournies dans le sujet. Il faut présenter les besoins fonctionnels par version pour plus de clareté en précisant la priorité, on s'y perd j'ai plusieurs paragraphes besoins, nouveaux besoins, besoins futurs avec 4.3 du fonctionne et non fonctionnel mélangé . Les besoins non fonctionnels se sont pas assez rédigés et se résument à une liste inutile du coup en 3.2. Un paragraphe maquette, sans maquette. Au niveau organisationnel onn attend juste la liste des livrables , les délais et le Gantt V1 ... il me manque le chiffrage prévisionnel.
+Note 12/20
+|            | Doc. Tec. V0                              | link:Documentation/DocTechniqueV0.adoc[Lien vers la doc tech V0]                                                                    | A harmoniser avec doc user mieux avancée.
+|            | Doc User V0                               | link:Documentation/DocUtilisateurV0.adoc[Lien vers la doc util V0]                                                                  | Pensez à identifiez chaque rédacteur dans les paragraphes.
+|            | Recette V0                                | link:Documentation/CahierRecettesV0.adoc[Lien vers cahier de recettes V0]                                                           | 
+| 30/05      | Doc Util V0 et début V1 éventuel          | link:Documentation/DocUtilisateurV0.adoc[Lien vers le doc util V0]                                                                  |            
+|            | Gantt V1 Prévu                            | link:Documentation/Gantt-prévu-SAE-4A2-V1.pdf[Gantt prévu V1]                                                                       |   C'est bien mais attention il y a des précédences pour certaines tâches (on ne peux affecter un joueur qu'après l'avoir créer par ex). Il manque le chemin critique.Issues ok en milstone mettre V1 ou V2 plutôt que objectif de la semaine. Il me manque des Task List mais travail serieux.         
+|            | Gantt V2 prévu                            | link:Documentation/Gantt-prévu-SAE-4A2-V2.pdf[Gantt prévu V2]                                                                       |            |            
+|            | Doc. Tech. V0 - début V1 éventuel + code  | link:Documentation/DocTechniqueV0.adoc[Lien vers la doc tech V0] + link:Documentation/DocTechniqueV1.adoc[Lien vers la doc tech V1] |            
+|            | Cahier des tests V0                       | link:Documentation/CahierTestsV0.adoc[Lien vers cahier de tests V0]                                                                 |            
+|            | Jar V0                                    | link:Application/V0/LiveTournois-V0.jar[Lien vers Jar v0]                                                                           |  
+| 06/06      | Doc Util V1 et début V2 éventuel          | link:Documentation/DocUtilisateurV1.adoc[Lien vers le doc util V1]                                                                  |   Travail serieux : en entete mettre nom du client. Pensez à expliquer les asterix des champs présent sur l'interface.         
+|            | Gantt V1 Réalisé                          |                                                                                                                                     | il faudrait un comparatif avec prévu pour que ce soit plus compréhensible sur le même Gantt en utilisant le % de travail.                
+|            | Gantt V2 prévu                            | link:Documentation/Gantt-prévu-SAE-4A2-V2.pdf[Lien vers le Gantt prévu V2]                                                          |     V2 ok manque chemin critique.       
+|            | Doc. Tech. V1 + code et début V2 éventuel | link:Documentation/DocTechniqueV1.adoc[Lien vers la doc tech V1] + link:Application/V1/src/[Voir le dossier du code]                |            
+|            | Cahier Tests V1                           |                                                                                                                                     |            |            
+|            | Jar V1                                    | link:LiveTournois-V1.jar[Lien vers Jar V1]                                                                                          |            
+| 13/06 noté | Doc Util V2 et V3 éventuel                | link:Documentation/DocUtilisateurV2.adoc[Lien vers le doc util V2]                                                                  |            
+|            | Gantt V2 Réalisé                          | link:Documentation/Gantt-réalisé-SAE-4A2-V2.pdf[Lien vers le Gantt réalisé V2]                                                      |            
+|            | Doc. Tech. V2 + code + V3 éventuel        | link:Documentation/DocTechniqueV2.adoc[Lien vers la doc tech V2] + link:Application/V2/src/[Voir le dossier du code]                |            
+|            | Cahier Tests V2 et recette finale         | link:Documentation/CahierRecettesV2.adoc[Lien vers cahier Recettes V2] + link:Documentation/CahierTestV2.adoc[Lien vers cahier Tests V2]|            
+|            | Jar V2                                    | link:tournois-manager-V2.jar[Lien Vers Jar V2]                                                                                                                                    |            
+|====
+Les dépôts non notés permettent d'avoir un retour enseignant pour vous améliorer et participent à la note de suivi de projet. Les dépôts notés sont évalué.
 
 - Version courante : https://github.com/IUT-Blagnac/sae3-01-template/releases/tag/v0.1.2[v0.1.2]
 - Lien vers la doc technique
