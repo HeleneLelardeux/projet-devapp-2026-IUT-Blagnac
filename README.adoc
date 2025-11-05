@@ -51,15 +51,17 @@ toc::[]
 
 Projet est réalisé par::
 
-- https://github.com/janeDoe[Jane Doe]
-- https://github.com/johnSmith[John Smith]
-...
+- https://github.com/HeleneLelardeux[Hélène Lelardeux]
+- https://github.com/Antokkk7[Alexis Piquepé]
+- https://github.com/TigerSoft12[Martin Guibert]
+- https://github.com/MathisAmamou[Mathis Amamou]
+- https://github.com/hanhai9[Jinhai Feng]
 
 Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.fr[EP]
 
 == Contexte général
 
-TIP: Cette partie de votre `README.adoc` peut être supprimée ou mise ailleurs.
+A FAIRE 
 
 === Dépôt initial
 
