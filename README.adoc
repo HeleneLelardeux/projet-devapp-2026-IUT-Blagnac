@@ -30,15 +30,15 @@ endif::[]
 
 //---------------------------------------------------------------
 
-== Equipe
+== Présentation de l’équipe et rôles respectifs
 
 Le Site Arcania est réalisé par::
 
-- https://github.com/HeleneLelardeux[Hélène Lelardeux]
-- https://github.com/Antokkk7[Alexis Piquepé]
-- https://github.com/TigerSoft12[Martin Guibert]
-- https://github.com/MathisAmamou[Mathis Amamou]
-- https://github.com/hanhai9[Jinhai Feng]
+- https://github.com/HeleneLelardeux[Hélène Lelardeux] : Scrum Master et développeuse
+- https://github.com/Antokkk7[Alexis Piquepé] : Product Owner et développeur
+- https://github.com/TigerSoft12[Martin Guibert] : Développeur (MOA)
+- https://github.com/MathisAmamou[Mathis Amamou] : Développeur
+- https://github.com/hanhai9[Jinhai Feng] : Développeur
 
 Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.fr[EP]
 
@@ -62,7 +62,7 @@ TIP: Pensez à utiliser les salons Discord dédiés pour poser vos questions.
 
 == Réalisations 
 
-===Pour accéder au site 
+=== Pour accéder au site 
 
 TIP: Mettez ici toutes les informations nécessaire à l'utilisation de votre dépôt (comment on installe votre application, où sont les docs, etc.)
 
