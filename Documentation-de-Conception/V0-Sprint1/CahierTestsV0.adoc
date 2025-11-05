@@ -1,0 +1,210 @@
+:imagesdir: images
+
+= Cahier de Tests pour LiveTournois A ADAPTER
+
+== Introduction
+Ce document est un cahier de tests pour les tests de l'application LiveTournois. Il décrit les étapes à suivre pour exécuter chaque test et les résultats attendus.
+
+== Tests de Connexion et Déconnexion
+
+=== Test TC001 : Connexion réussie
+*Description*::
+Vérifier que l'utilisateur peut se connecter avec des identifiants valides.
+
+*Étapes*::
+. Accéder à l'écran de connexion.
+. Entrer des identifiants valides.
+. Cliquer sur "Connexion".
+
+*Résultat Attendu*::
+L'utilisateur est redirigé vers l'écran de connexion et est connecté lorsqu'il entre les bons identifiants.
+
+*Résultat Obtenu*:: 
+
+Ecran de connexion
+
+image::connexionAdmin.JPG[] 
+
+Confirmation de connexion
+
+image::connecteAdmin.JPG[]
+
+
+
+*Statut*::
+Réussi
+
+=== Test TC002 : Déconnexion réussie
+*Description*::
+Vérifier que l'utilisateur peut se déconnecter.
+
+*Étapes*::
+. Se connecter avec un compte valide.
+. Cliquer sur "Se déconnecter".
+
+*Résultat Attendu*::
+L'utilisateur est déconnecté en appuyant sur le bouton "se déconnecter".
+
+*Résultat Obtenu*::
+
+Déconnexion réussie
+
+image::deconnecte.JPG[]
+
+
+*Statut*::
+Réussi
+
+=== Test TC003 : Tentative de connexion avec identifiants invalides
+*Description*::
+Vérifier que l'utilisateur ne peut pas se connecter avec des identifiants invalides.
+
+*Étapes*::
+. Accéder à l'écran de connexion.
+. Entrer des identifiants invalides.
+. Cliquer sur "Connexion".
+
+*Résultat Attendu*::
+Un message d'erreur s'affiche indiquant que les identifiants sont incorrects.
+
+*Résultat Obtenu*::
+
+Identifiants invalides reconnus
+
+image::idInvalides.JPG[]
+
+
+
+*Statut*::
+Réussi
+
+== Tests de Gestion des Tournois
+
+=== Test TC004 : Création d'un tournoi
+*Description*::
+Vérifier que l'admin peut créer un tournoi.
+
+*Étapes*::
+. Se connecter en tant qu'admin.
+. Naviguer vers la section "Créer un tournoi".
+. Remplir les détails du tournoi et soumettre.
+
+*Résultat Attendu*::
+Le tournoi est créé et visible dans la liste des tournois.
+
+*Résultat Obtenu*::
+
+Création d'un tournoi
+
+image::creationTournoi.JPG[]
+
+Confirmation de la création d'un tournoi
+
+image::tournoiCree.JPG[]
+
+
+
+*Statut*::
+Réussi
+
+== Tests de Gestion des Joueurs
+
+=== Test TC005 : Ajout d'un joueur
+*Description*::
+Vérifier que l'admin peut ajouter un joueur.
+
+*Étapes*::
+. Se connecter en tant qu'admin.
+. Naviguer vers la section "Gestion des joueurs".
+. Remplir les détails du joueur et soumettre.
+
+*Résultat Attendu*::
+Le joueur est ajouté et visible dans la liste des joueurs.
+
+*Résultat Obtenu*::
+
+Ajout d'un joueur à la liste des joueurs
+
+image::ajoutJoueur.jpg[]
+
+Affichage du joueur ajouté dans la liste des joueurs
+
+image::joueurAjoute.jpg[]
+
+*Statut*::
+Réussi
+
+=== Test TC006 : Modification d'un joueur
+*Description*::
+Vérifier que l'admin peut modifier un joueur.
+
+*Étapes*::
+. Se connecter en tant qu'admin.
+. Naviguer vers la section "Gestion des joueurs".
+. Remplir les détails du joueur modifié et soumettre.
+
+*Résultat Attendu*::
+Le joueur est modifié et visible dans la liste des joueurs.
+
+*Résultat Obtenu*::
+
+Modification et ajout d'un joueur à la liste des joueurs
+
+image::modifJoueur.JPG[]
+
+Affichage du joueur modifié dans la liste des joueurs
+
+image::joueurModifie.JPG[]
+
+*Statut*::
+Réussi
+
+== Tests d'Interface Utilisateur
+
+=== Test TC007 : Navigation dans l'application
+*Description*::
+Vérifier que l'utilisateur peut naviguer dans l'application.
+
+*Étapes*::
+. Se connecter avec un compte valide.
+. Naviguer à travers les différentes sections de l'application.
+
+*Résultat Attendu*::
+L'utilisateur peut accéder à toutes les sections autorisées sans erreur.
+
+*Résultat Obtenu*::
+
+Navigation dans la fenètre de gestion du Staff
+
+image::navStaff.JPG[]
+
+Navigation dans la fenètre de gestion des Utilisateurs
+
+image::navUtilisateurs.JPG[]
+
+Navigation dans la fenètre de gestion des Tournois
+
+image::navTournois.JPG[]
+
+Navigation dans la fenètre de gestion des Jeux
+
+image::navJeux.JPG[]
+
+Navigation dans la fenètre de gestion des Joueurs
+
+image::navJoueurs.JPG[]
+
+Navigation dans la fenètre de gestion des Equipes
+
+image::navEquipes.JPG[]
+
+Navigation dans la fenètre A propos
+
+image::navApropos.JPG[]
+
+
+
+*Statut*::
+Réussi
+
+
