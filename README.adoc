@@ -35,7 +35,7 @@ endif::[]
 
 == Equipe
 
-Projet est réalisé par::
+Le Site Arcania est réalisé par::
 
 - https://github.com/HeleneLelardeux[Hélène Lelardeux]
 - https://github.com/Antokkk7[Alexis Piquepé]
@@ -50,10 +50,6 @@ Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.f
 A FAIRE 
 
 === Dépôt initial
-
-Ce dépôt initial a été créé pour que tous les groupes de 2ème année aient les mêmes informations de départ.
-
-Vous y trouverez des fichiers qui peuvent être supprimés s'ils ne vous sont pas utiles :
 
 - `.gitignore` => un fichier minimaliste des éléments à ne pas pousser en général sur vos dépôts (utiliser la commande `git add -f` pour forcer l'ajout d'un fichier Jar qui ne bougera plus, pour archive par exemple).
 - `.github` => le répertoire qui contient des éléments de gestion de projet :
