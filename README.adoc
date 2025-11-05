@@ -97,15 +97,19 @@ De plus ce fichier `README.adoc` devra être à jour des informations suivantes 
 |  16/11     | Doc. Tec. V0                              |                                                                    | 
 |            | Doc Util V0                               |                                                                    |
 |            | Cahier Recette V0                         |                                                                    |     
+|            | Cahier Tests V0                           |                                                                    |     
 |  30/11     | Doc Util V1                               |                                                                    |     
-|            | Doc. Tech. V1 + code                      |                                                                    |     
+|            | Doc. Tech. V1 + code                      |                                                                    |    
 |            | Cahier Recette V1                         |                                                                    |     
+|            | Cahier Tests V1                           |                                                                    |     
 |  14/12     | Doc Util V2                               |                                                                    |   
 |            | Doc Tech V2 + code                        |                                                                    |   
 |            | Cahier Recette V2                         |                                                                    |   
+|            | Cahier Tests V2                           |                                                                    |     
 |  21/12     | Doc Util V3                               |                                                                    |   
 |            | Doc Tech V3 + code                        |                                                                    |   
-|            | Cahier Recette V3                         |                                                                    |   
+|            | Cahier Recette V3                         |                                                                    | 
+|            | Cahier Tests V3                           |                                                                    |     
 |====
 Les dépôts non notés permettent d'avoir un retour enseignant pour vous améliorer et participent à la note de suivi de projet. Les dépôts notés sont évalué.
 
