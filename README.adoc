@@ -95,7 +95,7 @@ De plus ce fichier `README.adoc` devra être à jour des informations suivantes 
 |===
 | Date       | Nom                                       | Lien                                                               | Retour       
 |  16/11     | Doc. Tec. V0                              |                                                                    | 
-|            | Doc Util V0                               |                                                                    |
+|            | Doc Util V0                               |  link:Documentation/V0/DocUtil-V0.adoc[Lien vers DocUtil V0]       |
 |            | Cahier Recette V0                         |                                                                    |     
 |            | Cahier Tests V0                           |                                                                    |     
 |  30/11     | Doc Util V1                               |                                                                    |     
