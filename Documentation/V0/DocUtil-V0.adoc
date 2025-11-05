@@ -1,9 +1,9 @@
-= Documentation utilisateur du site V0 A ADAPTER A NOTRE TRUC !!!!
+= Documentation utilisateur du site Arcania V0
 
 [cols="1,1", options="header"]
 |===
 | Version | Date
-| V0 | 5 Mai 2025
+| V0 | 5 Novembre 2025
 |===
 
 
@@ -11,10 +11,10 @@
 
 [cols="1,1,1,1,1"]
 |===
-|Helene Lelardeux| Chris ACHE | Flavien Grihard | Nolan Malherbe | Samuel Bour |
+|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai FENG |
 |===
 
-=== Nom de l'application -> LiveTournois
+=== Nom du site -> Arcania
 
 = Sommaire
 
@@ -43,10 +43,10 @@
 [[PresProj]]
 == 1- Introduction
 
-Ce document est un guide pour les utilisateurs de l'application LiveTournois.
+Ce document est un guide pour les utilisateurs du site Arcania.
 
 [[PresProjCont]]
-== 2- Présentation de l'application
+== 2- Présentation du site
 
 L’application Java–Oracle LiveTournois de gestion des compétitions Esport représente une initiative stratégique portée par l’entreprise Pingu Games. Ce projet s’inscrit dans la dynamique actuelle de structuration du secteur de l’Esport en France, avec pour objectif de proposer une solution technologique robuste, ergonomique et évolutive pour la gestion des tournois de jeux vidéo.
 
