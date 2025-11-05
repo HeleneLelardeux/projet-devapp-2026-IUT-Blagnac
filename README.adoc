@@ -28,9 +28,6 @@ ifdef::env-github[]
 :icongit: Git
 endif::[]
 
-// /!\ A MODIFIER !!!
-:baseURL: https://github.com/IUT-Blagnac/but3-sae3-01-2025-template-repo
-
 //---------------------------------------------------------------
 
 == Equipe
@@ -60,13 +57,6 @@ A FAIRE
 *** `bug.yml` => Exemple de template pour les issues de bug report
 
 TIP: Adaptez ces fichiers à votre projet et à votre organisation. Et inspirez-vous en pour en ajouter.
-
-[[liensUtiles]]
-=== Liens utiles
-
-- Le https://webetud.iut-blagnac.fr/course/view.php?id=841[cours Moodle] sur la SAE
-- Le dépôt https://github.com/IUT-Blagnac/but3-sae3-01-2025-template-repo[template] qui sert de base à tous les dépôts étudiants.
-- Le lien https://classroom.github.com/a/OUF7gxEa[classroom] si besoin.
 
 TIP: Pensez à utiliser les salons Discord dédiés pour poser vos questions.
 
