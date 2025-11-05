@@ -1,0 +1,204 @@
+= Documentation utilisateur du site V0 A ADAPTER A NOTRE TRUC !!!!
+
+[cols="1,1", options="header"]
+|===
+| Version | Date
+| V0 | 5 Mai 2025
+|===
+
+
+*Équipe :* 2B 2
+
+[cols="1,1,1,1,1"]
+|===
+|Helene Lelardeux| Chris ACHE | Flavien Grihard | Nolan Malherbe | Samuel Bour |
+|===
+
+=== Nom de l'application -> LiveTournois
+
+= Sommaire
+
+* <<PresProj>>
+* <<PresProjCont>>
+* <<PresProjPres>>
+* <<Connex>>
+** <<ConnexJoueur>>
+** <<ConnexCoach>>
+* <<UtilAppli>>
+** <<GestJeu>>
+*** <<GestEquipes>>
+** <<GestMatch>>
+** <<CreaMatch>>
+*** <<CreaEquipe>>
+*** <<RechercheJoueur>>
+** <<SupprMatch>>
+*** <<SupprEquipe>>
+*** <<ratl>>
+*** <<ratk>>
+*** <<rats>>
+** <<mokd>>
+* <<mi>>
+
+
+[[PresProj]]
+== 1- Introduction
+
+Ce document est un guide pour les utilisateurs de l'application LiveTournois.
+
+[[PresProjCont]]
+== 2- Présentation de l'application
+
+L’application Java–Oracle LiveTournois de gestion des compétitions Esport représente une initiative stratégique portée par l’entreprise Pingu Games. Ce projet s’inscrit dans la dynamique actuelle de structuration du secteur de l’Esport en France, avec pour objectif de proposer une solution technologique robuste, ergonomique et évolutive pour la gestion des tournois de jeux vidéo.
+
+Ce développement est motivé par une refonte globale des outils de gestion internes liés à l’organisation de compétitions. Il vise à remplacer une version existante partiellement fonctionnelle de LiveTournois, en modernisant l’expérience utilisateur et en renforçant l’efficacité opérationnelle des différents acteurs impliqués : organisateurs, administrateurs, arbitres et joueurs. +
+
+L’application LiveTournois a pour objectif principal de centraliser et simplifier la gestion des compétitions Esport. Elle doit permettre de gérer efficacement les tournois, les équipes, les joueurs et le personnel encadrant. Elle vise également à automatiser des tâches essentielles comme la génération de documents, à sécuriser les accès par profil utilisateur, et à offrir une interface intuitive accessible à tous les acteurs, y compris les non-techniciens.
+
+Dans sa version existante (V0), l'application permet aux organisateurs de modifier les informations des tournois, de créer de nouveaux événements, de gérer les équipes et les joueurs, ainsi que d’assurer le suivi de base des compétitions.
+De même, les administrateurs disposent de la possibilité de désactiver ou réactiver certains comptes utilisateurs (équipes, joueurs, membres du staff), offrant ainsi un contrôle renforcé sur la sécurité et la cohérence du système.
+
+Cette première version de l'application posera les bases du système, en fournissant des fonctionnalités essentielles pour la gestion quotidienne des compétitions Esport. Elle établira l’ossature technique sur laquelle les futures versions pourront s’appuyer.
+Les futures versions apporteront des améliorations significatives et des fonctionnalités supplémentaires pour répondre aux besoins croissants de LiveTournois et de sa communauté d’utilisateurs.
+
+* La version V1 introduira une refonte ergonomique de l’interface, un système d’inscription automatisé pour les équipes, ainsi que la génération automatique de documents récapitulatifs (PDF).
+
+* La version V2 intégrera une gestion affinée des rôles (organisateur, joueur, staff, administrateur), de nouvelles interfaces de visualisation des matchs, et des options de filtrage avancé.
+
+* La version V3 ajoutera des modules d’analyse statistique, un calendrier des tournois, et une messagerie intégrée pour une coordination fluide entre les parties prenantes.
+
+[[PresProjPres]]
+== 3- Prérequis
+
+Pour utiliser l'application, vous aurez besoin de vos identifiants de connexion. De plus, assurez-vous d'avoir un ordinateur capable d'exécuter un fichier .jar, compilé sous Java 17.
+
+Java 17 requis (21 conseillé) : https://jdk.java.net/21/
+
+Pour lancer l'application il vous faut avoir téléchargé le .jar éxécutable de l'application:
+
+mettre image
+
+Puis une fois cela effetué, 2 options s'offrent à vous. 
+
+1. Double clique sur le .jar
+
+2. En ligne de commande par cmd: java -jar LiveTournois-1.0-shaded.jar (être placé dans le même répertoire que le .jar)
+
+mettre image
+
+[[Connex]]
+== 4- Connexion à l'application
+
+Pour vous connecter, rendez-vous sur la page de connexion :
+
+mettre image
+
+Puis entrer vos identifiants :
+
+mettre image
+
+[[ConnexJoueur]]
+=== 4.2- Connecté en tant que joueur
+
+Si vous êtes un joueur alors vous aurez accès à la section " ":
+
+mettre image
+
+[[ConnexCoach]]
+=== 4.3- Connecté en tant que coach
+
+Si vous êtes coach alors vous n'aurez accès qu'à la section " ":
+
+mettre image 
+
+[[UtilAppli]]
+== 5- Utilisation de l'application
+
+[[GestJeu]]
+=== 5.1- Gestion du jeu:
+
+[[GestEquipes]]
+==== Accéder à la gestion des équipes :
+
+Pour accéder à la gestion des équipes, assurez-vous d'être connecté en tant que coach ou organisateur. +
+
+mettre image 
+
+Cette fonctionnalité est actuellement en développement :
+
+mettre image 
+
+[[GestMatch]]
+=== 5.2- Gestion d'un match :
+
+en cours de dev
+
+[[CreaMatch]]
+=== 5.3- Création d'un match :
+
+En cours de dev
+
+[[CreaEquipe]]
+==== Création d'une équipe
+
+Pour créer un nouvelle équipe, connectez-vous en tant que coach ou organisateur, puis accédez à la gestion des joueurs :
+
+mettre image
+
+Cliquez sur "Ajouter" pour créer un nouvelle équipe ou "Annuler" pour revenir en arrière : 
+
+mettre image 
+
+Une fois sur la page des joueurs, vous pouvez modifier les informations des équipes existants :
+
+mettre image 
+
+En arrivant sur cette page, il est possible de changer toutes les informations ci-dessous, ainsi, vous pouvez changer le nom de l'équipe, le rôle des joueurs et si le joueur est disposé à participer au match ou non. Puis, lorsque vous voulez confirmer ces changements, il vous suffit de cliquer sur le bouton "Modifier" et les informations seront mises à jour :
+
+mettre image 
+
+[[RechercheJoueur]]
+==== Recherche d'un joueur
+
+Pour rechercher un joueur, suivez les étapes précédentes jusqu'à atteindre la page des joueurs. Ensuite, utilisez les critères de recherche disponibles : 
+
+mettre image 
+
+La recherche par son équipe, son nom ou son prénom sont possibles.
+
+[[SupprMatch]]
+=== 5.3- Suppression d'un match  :
+
+
+[[SupprEquipe]]
+==== 5.3.2- Supression d'une équipe :
+
+En cours de dev
+
+[[ratl]]
+==== 5.3.3- Modification d'un ?:
+
+En cours de dev
+
+[[ratk]]
+==== 5.3.4-  Autres fonctionnalités :
+
+[[rats]]
+==== 5.3.5- Pdf automatique :
+
+En cours de dev
+
+[[mokd]]
+== 5.4- Se déconnecter
+
+Afin de vous déconnecter cliquer sur le bouton déconnexion à l'accueil :
+
+mettre image 
+
+Puis valider : 
+
+mettre image 
+
+[[mi]]
+== 6- Nous contacter
+
+Si vous avez des questions ou si vous avez besoin d'aide, n'hésitez pas à nous contacter à l'adresse suivante: samuel.bour@etud.univ-tlse2.fr
