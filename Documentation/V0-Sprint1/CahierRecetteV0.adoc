@@ -3,7 +3,7 @@
 :toc:
 :toc-title: Sommaire
 
-== 1. Teste la connexion en tant que client
+== 1. Teste la connexion
 
 |===
 | ID | Description | Rôle | Étapes | Résultat Attendu
