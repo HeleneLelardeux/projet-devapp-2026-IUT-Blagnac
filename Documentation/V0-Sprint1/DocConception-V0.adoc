@@ -6,10 +6,17 @@
 
 Ce document présente la conception technique de l'application.
 
-== II. Architecture
+== II. Diagramme des Use Cases
 
-Description de l’architecture générale du système.
 
-== III. Conception détaillée
+== III. Descriptions des Use Cases
 
-Détails sur les modules, les données, et les interfaces.
+== IV. Diagramme des classes métier
+
+== IV. Diagramme des classes métier
+
+== V. Diagramme des classes de conception
+
+== VI. Conclusion
+
+
