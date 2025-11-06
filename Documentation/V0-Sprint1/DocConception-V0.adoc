@@ -63,7 +63,8 @@ Fournir une console d’administration complète, permettant la gestion des prod
 
 
 == 3. Diagramme des Use Cases
- ===3.1 US1
+
+ === 3.1 US1
 
 
 == 4. Descriptions des Use Cases
