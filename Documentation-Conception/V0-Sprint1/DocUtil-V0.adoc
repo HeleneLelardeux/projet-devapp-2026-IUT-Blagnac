@@ -11,7 +11,7 @@
 
 [cols="1,1,1,1,1"]
 |===
-|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai FENG |
+|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG |
 |===
 
 === Nom du site -> Arcania
