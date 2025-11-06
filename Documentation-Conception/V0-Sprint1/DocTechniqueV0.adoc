@@ -11,7 +11,7 @@
 
 [cols="1,1,1,1,1"]
 |===
-|Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai FENG
+|Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
 |===
 
 === Nom du site -> euh
