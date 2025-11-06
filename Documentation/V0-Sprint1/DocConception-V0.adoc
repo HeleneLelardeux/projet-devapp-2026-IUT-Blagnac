@@ -65,7 +65,7 @@ Fournir une console d’administration complète, permettant la gestion des prod
 == 3. Diagramme des Use Cases
 
 === 3.1 US1,2,3
-image::image/us1usecase.png
+image::../../image/us1usecase.png[image, 400x400]
 
 == 4. Descriptions des Use Cases
 
