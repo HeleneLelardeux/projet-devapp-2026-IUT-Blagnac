@@ -13,10 +13,10 @@ Ce document présente la conception technique de l'application.
 
 == IV. Diagramme des classes métier
 
-== IV. Diagramme des classes métier
+== V. Diagramme des classes métier
 
-== V. Diagramme des classes de conception
+== VI. Diagramme des classes de conception
 
-== VI. Conclusion
+== VII. Conclusion
 
 
