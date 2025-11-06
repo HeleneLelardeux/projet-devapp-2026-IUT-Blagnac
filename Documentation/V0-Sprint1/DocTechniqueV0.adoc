@@ -1,4 +1,4 @@
-= Documentation technique de l'application LiveTournois V0
+= Documentation technique de site ARCANA
 
 [cols="1,1", options="header"]
 |===
@@ -7,7 +7,7 @@
 |===
 
 
-*Équipe :* 2B2
+*Équipe :* g3a
 
 [cols="1,1,1,1,1"]
 |===
@@ -27,6 +27,10 @@
 
 [[PresProj]]
 == 1- Introduction
+
+La présente documentation technique a pour objectif de décrire l’ensemble des éléments techniques nécessaires à la conception, au déploiement et à la maintenance de cette application web. Elle expose les technologies utilisées, l’architecture prévisionnelle, les prérequis techniques ainsi que les procédures d’installation et d’utilisation.
+
+Ce document constitue une référence technique pour les développeurs et administrateurs chargés de la mise en place et du suivi du site Arcania. Il vise à garantir une compréhension claire du fonctionnement interne de l’application et à assurer sa stabilité, sa sécurité et son évolutivité.
 
 [[PresProjCont]]
 == 2- Présentation de l'application

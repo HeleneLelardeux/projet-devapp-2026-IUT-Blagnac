@@ -48,23 +48,11 @@ Ce document est un guide pour les utilisateurs du site Arcania.
 [[PresProjCont]]
 == 2- Présentation du site
 
-L’application Java–Oracle LiveTournois de gestion des compétitions Esport représente une initiative stratégique portée par l’entreprise Pingu Games. Ce projet s’inscrit dans la dynamique actuelle de structuration du secteur de l’Esport en France, avec pour objectif de proposer une solution technologique robuste, ergonomique et évolutive pour la gestion des tournois de jeux vidéo.
+C’est un site e-commerce pour l’entreprise Arcania, qui a pour objectif de proposer en ligne une large gamme de produits destinés aux aventuriers, explorateurs et collectionneurs. Ce site permet aux utilisateurs de découvrir, sélectionner et acheter facilement des objets magiques et artefacts rares issus de l’univers d’Arcania.
 
-Ce développement est motivé par une refonte globale des outils de gestion internes liés à l’organisation de compétitions. Il vise à remplacer une version existante partiellement fonctionnelle de LiveTournois, en modernisant l’expérience utilisateur et en renforçant l’efficacité opérationnelle des différents acteurs impliqués : organisateurs, administrateurs, arbitres et joueurs. +
+Conçu pour offrir une expérience d’achat fluide, immersive et sécurisée, le site met en avant la qualité, la rareté et l’authenticité des produits proposés. Les utilisateurs peuvent parcourir les différentes catégories, consulter les fiches détaillées de chaque article, gérer leur panier et finaliser leurs commandes en quelques clics.
 
-L’application LiveTournois a pour objectif principal de centraliser et simplifier la gestion des compétitions Esport. Elle doit permettre de gérer efficacement les tournois, les équipes, les joueurs et le personnel encadrant. Elle vise également à automatiser des tâches essentielles comme la génération de documents, à sécuriser les accès par profil utilisateur, et à offrir une interface intuitive accessible à tous les acteurs, y compris les non-techniciens.
-
-Dans sa version existante (V0), l'application permet aux organisateurs de modifier les informations des tournois, de créer de nouveaux événements, de gérer les équipes et les joueurs, ainsi que d’assurer le suivi de base des compétitions.
-De même, les administrateurs disposent de la possibilité de désactiver ou réactiver certains comptes utilisateurs (équipes, joueurs, membres du staff), offrant ainsi un contrôle renforcé sur la sécurité et la cohérence du système.
-
-Cette première version de l'application posera les bases du système, en fournissant des fonctionnalités essentielles pour la gestion quotidienne des compétitions Esport. Elle établira l’ossature technique sur laquelle les futures versions pourront s’appuyer.
-Les futures versions apporteront des améliorations significatives et des fonctionnalités supplémentaires pour répondre aux besoins croissants de LiveTournois et de sa communauté d’utilisateurs.
-
-* La version V1 introduira une refonte ergonomique de l’interface, un système d’inscription automatisé pour les équipes, ainsi que la génération automatique de documents récapitulatifs (PDF).
-
-* La version V2 intégrera une gestion affinée des rôles (organisateur, joueur, staff, administrateur), de nouvelles interfaces de visualisation des matchs, et des options de filtrage avancé.
-
-* La version V3 ajoutera des modules d’analyse statistique, un calendrier des tournois, et une messagerie intégrée pour une coordination fluide entre les parties prenantes.
+Le présent cahier de l’utilisateur a pour but de guider pas à pas les clients dans la prise en main du site Arcania, en expliquant son fonctionnement, les principales fonctionnalités disponibles, ainsi que les étapes nécessaires pour naviguer, créer un compte et effectuer un achat en toute simplicité.
 
 [[PresProjPres]]
 == 3- Prérequis
