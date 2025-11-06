@@ -2,6 +2,22 @@
 :toc:
 :toc-title: Sommaire
 
+== Rappel du Backlog Produit : Arcania
+
+[cols="1,1,2,3,3,1"]
+|===
+| **Priorité** | **ID** | **User Story** | **Description / Détail** | **Critères d'acceptation** | **État**
+
+| Exemple
+| link:https://github.com/nom-du-projet/issues/1[US1]
+| En tant que **client**, je souhaite **voir une sélection de produits phares** afin de découvrir rapidement les articles les plus populaires.
+| Mettre en avant des produits phares sur la page d’accueil, cliquables vers leur fiche détaillée.
+| - 3 produits phares visibles en page d’accueil +
+- Lien direct vers la fiche produit +
+- Affichage correct sur mobile et desktop
+| ToDo
+|===
+
 == 1. Teste la connexion
 
 |===
