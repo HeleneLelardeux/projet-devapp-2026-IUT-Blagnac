@@ -1,6 +1,9 @@
-= Cahier de Recettes pour LiveTournois A MODIFIER A ADAPTER POUR NOTRE TRUC
+= Cahier de Recettes - ARCANA
 
-== 1. Tests de Connexion et Déconnexion
+:toc:
+:toc-title: Sommaire
+
+== 1. Teste la connexion en tant que client
 
 |===
 | ID | Description | Rôle | Étapes | Résultat Attendu
