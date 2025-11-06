@@ -1,4 +1,4 @@
-= Documentation technique de l'application LiveTournois V0
+= Documentation technique de site ARCANA
 
 [cols="1,1", options="header"]
 |===
@@ -7,7 +7,7 @@
 |===
 
 
-*Équipe :* 2B2
+*Équipe :* g3a
 
 [cols="1,1,1,1,1"]
 |===
