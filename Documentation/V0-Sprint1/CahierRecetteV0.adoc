@@ -154,6 +154,8 @@
 | La note est enregistrée et visible sur la fiche produit.
 |===
 
+== 6. Administration / Gestion du catalogue
+
 |===
 | ID | Description | Rôle | Étapes | Résultat Attendu
 
