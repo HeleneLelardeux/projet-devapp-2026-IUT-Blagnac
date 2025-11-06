@@ -1,5 +1,4 @@
 = Cahier de Recettes - ARCANA
-
 :toc:
 :toc-title: Sommaire
 
