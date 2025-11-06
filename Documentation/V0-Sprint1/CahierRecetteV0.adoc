@@ -10,7 +10,7 @@
 
 | TC001
 | Connexion réussie
-| Client
+| Client , Admin
 | 1. Accéder à l'écran de connexion. +
 2. Entrer des identifiants valides. +
 3. Cliquer sur "Connexion".
@@ -18,17 +18,17 @@
 
 | TC002
 | Déconnexion réussie
-| Joueur, Staff, Admin
+| Client,Admin
 | 1. Se connecter avec un compte valide. +
 2. Cliquer sur "Déconnexion".
-| L'utilisateur est redirigé vers l'écran de connexion.
+| L'utilisateur est redirigé vers la page de connexion
 
 | TC003
 | Tentative de connexion avec identifiants invalides
 | Tous
 | 1. Accéder à l'écran de connexion. +
-2. Entrer des identifiants invalides. +
-3. Cliquer sur "Connexion".
+  2. Entrer des identifiants invalides. +
+  3. Cliquer sur "Connexion".
 | Un message d'erreur s'affiche indiquant que les identifiants sont incorrects.
 |===
 
