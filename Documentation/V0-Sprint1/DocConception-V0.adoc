@@ -2,7 +2,7 @@
 :toc:
 :toc-title: Sommaire
 
-== I. Introduction
+== I.  Introduction
 
 Ce document présente la conception technique de l'application.
 
@@ -11,11 +11,11 @@ Ce document présente la conception technique de l'application.
 
 == III. Descriptions des Use Cases
 
-== IV. Diagramme des classes métier
+== IV.  Diagramme des classes métier
 
-== V. Diagramme des classes métier
+== V.   Diagramme des classes métier
 
-== VI. Diagramme des classes de conception
+== VI.  Diagramme des classes de conception
 
 == VII. Conclusion
 
