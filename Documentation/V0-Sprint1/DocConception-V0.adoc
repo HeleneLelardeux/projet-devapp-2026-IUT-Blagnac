@@ -43,8 +43,8 @@ Fournir une console d’administration complète, permettant la gestion des prod
 |===
 | N° US | Description de la User Story | Cas d’utilisation
 
-| US1   |  | CU1 : Filtrage des produits par âge
-| US2   |  | CU2 : Navigation simplifiée pour enfants
+| US1   | En tant qu'utilisateur, je veux pouvoir voir une sélection de produits phares sur la page d'accueil afin de découvrir rapidement les articles les plus populaires. | CU1 : Consulter les produits sur la page d'accueil
+| US2   |  Filtrer les produits | CU2 : Filtrer les produits
 | US3   | En tant que *client (adulte)*, je souhaite *avoir une liste de souhaits* pour noter ce que mon enfant désire. | CU3 : Gestion de la liste de souhaits
 | US4   | En tant que *client (adulte)*, je souhaite *avoir un système de fidélisation* afin d’avoir accès facilement aux produits que mon enfant désire. | CU4 : Système de fidélisation
 | US5   | En tant que *client (adulte)*, je souhaite *avoir une description complète (avec fiche technique)* pour être sûr de ce que j’achète. | CU5 : Fiche technique détaillée
