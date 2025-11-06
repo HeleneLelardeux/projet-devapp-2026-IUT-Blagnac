@@ -14,7 +14,7 @@
 | 1. Accéder à l'écran de connexion. +
 2. Entrer des identifiants valides. +
 3. Cliquer sur "Connexion".
-| L'utilisateur est redirigé vers le tableau de bord correspondant à son rôle.
+| L’utilisateur est redirigé vers la page d'accueil du site.
 
 | TC002
 | Déconnexion réussie
