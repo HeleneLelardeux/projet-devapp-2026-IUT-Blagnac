@@ -53,7 +53,7 @@
 
 | TC006
 | Filtrage et tri des produits
-| Staff
+| Client
 | 1. Sélectionner une catégorie ou sous-catégorie.
 2. Appliquer un filtre par prix, taille, poids ou région.
 3. Trier les produits par prix croissant ou décroissant.
