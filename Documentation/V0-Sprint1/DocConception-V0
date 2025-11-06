@@ -1,7 +1,15 @@
-:toc: Sommaire
-:toc-title: 
+= Document de Conception
+:toc:
+:toc-title: Sommaire
 
-= Document Conception
-=
+== I. Introduction
 
-== I. Intro
+Ce document présente la conception technique de l'application.
+
+== II. Architecture
+
+Description de l’architecture générale du système.
+
+== III. Conception détaillée
+
+Détails sur les modules, les données, et les interfaces.
