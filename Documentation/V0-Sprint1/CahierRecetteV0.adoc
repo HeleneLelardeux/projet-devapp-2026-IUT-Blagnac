@@ -10,7 +10,7 @@
 
 | TC001
 | Connexion réussie
-| Joueur, Staff, Admin
+| Client
 | 1. Accéder à l'écran de connexion. +
 2. Entrer des identifiants valides. +
 3. Cliquer sur "Connexion".
