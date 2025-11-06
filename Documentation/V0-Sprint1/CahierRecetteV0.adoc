@@ -1,4 +1,4 @@
-= Cahier de Recettes - ARCANA
+= Cahier de Recettes - ARCANIA
 :toc:
 :toc-title: Sommaire
 
@@ -26,14 +26,15 @@ Il garantit que le site **Arcania e-commerce** offre une **expérience utilisate
 |===
 | **Priorité** | **ID** | **User Story** | **Description / Détail** | **Critères d'acceptation** | **État**
 
-| Exemple
-| link:https://github.com/nom-du-projet/issues/1[US1]
-| En tant que **client**, je souhaite **voir une sélection de produits phares** afin de découvrir rapidement les articles les plus populaires.
-| Mettre en avant des produits phares sur la page d’accueil, cliquables vers leur fiche détaillée.
-| - 3 produits phares visibles en page d’accueil +
-- Lien direct vers la fiche produit +
-- Affichage correct sur mobile et desktop
-| ToDo
+|Must 
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/2#issue-3590909592[US1]
+| En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
+| 
+| Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
+Chaque produit phare présente au minimum : une image, un nom, un prix et une note moyenne.
+En cliquant sur un produit phare, l’utilisateur est redirigé vers la page détaillée du produit.
+|ToDo 
+
 |===
 
 == 3.Tests de Recette
