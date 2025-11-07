@@ -169,7 +169,7 @@ image::../Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
 
 image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
 
-==== 2.3.4 Achat
+==== 2.3.4 Profil
 
 image::../Diagrammes/Sequence/DSProfil.png[DSProfil]
 
