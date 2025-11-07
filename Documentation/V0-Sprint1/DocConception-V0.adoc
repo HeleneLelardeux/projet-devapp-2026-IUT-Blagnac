@@ -196,20 +196,20 @@ image::../Diagrammes/Métier/DCmétier.png[DCM]
 
 === 3.2 Spécifique à l'administrateur
 
-image::../Diagrammes/M%C3%A9tier/DM_Administrateur.png[DCM]
+image::../Diagrammes/Métier/DM_Administrateur.png[DCM]
 
 == 4.  Diagramme des classes de conception
 === 4.1  Recherche d'un produit
 
-image::../Diagrammes/Conception/recherche.png[recherche]
+image::../Diagrammes/Conception/recherchee.png[recherche]
 
 === 4.2  Visualisation d'un produit
 
-image::../Diagrammes/Conception/consult.png[consult]
+image::../Diagrammes/Conception/consul.png[consult]
 
 === 4.3  Ajouter au panier
 
-image::../Diagrammes/Conception/panierr.png[panier]
+image::../Diagrammes/Conception/panier.png[panier]
 
 == Conclusion
 
