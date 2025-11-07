@@ -133,28 +133,28 @@ Le Use Case de l’administrateur peut être découpé en 3 catégories principa
 
 Les cas liés à la création, modification et suppression des produits dans le catalogue.
 
-*Créer un produit
+* Créer un produit
 ** `Enregistrer un nouveau produit dans le système.`
 
-*Modifier un produit
+* Modifier un produit
 ** `Mettre à jour les informations d’un produit existant.`
 
-*Supprimer un produit
+* Supprimer un produit
 ** `Retirer un produit du catalogue.`
 
 2. Gestion des comptes
 
 Les cas liés à la gestion des comptes des utilisateurs ou administrateurs.
 
-*Créer un compte administrateur
-**`Enregistrer un nouveau compte avec des droits administratifs.`
+* Créer un compte administrateur
+** `Enregistrer un nouveau compte avec des droits administratifs.`
 
 3. Gestion des réapprovisionnements
 
 Les cas liés à la définition des seuils de stock et à la gestion des quantités disponibles.
 
-*Définir des seuils de stock minimum et maximum
-**`Fixer les limites de stock pour chaque produit afin d’alerter ou déclencher un réapprovisionnement.`
+* Définir des seuils de stock minimum et maximum
+** `Fixer les limites de stock pour chaque produit afin d’alerter ou déclencher un réapprovisionnement.`
 === 2.3 Diagramme séquence système
 
 ==== 2.3.1 Gestion du compte
