@@ -2,15 +2,18 @@
 :toc:
 :toc-title: Sommaire
 
-Entreprise : Arcania
+[cols="1,1", options="header"]
+|===
+| Version | Date
+| V0 | 5 Novembre 2025
+|===
 
-Groupe 2B - Equipe 11 : 
+*Équipe :* g2b2-11
 
-- AMAMOU Mathis
-- PIQUEPE Alexis
-- LELARDEUX Hélène
-- GUIBERT Martin
-- ANDREI JinHai
+[cols="1,1,1,1,1"]
+|===
+|Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
+|===
 
 ==  Introduction
 
