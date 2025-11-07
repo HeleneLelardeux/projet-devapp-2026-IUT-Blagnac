@@ -134,13 +134,13 @@ Le Use Case de l’administrateur peut être découpé en 3 catégories principa
 Les cas liés à la création, modification et suppression des produits dans le catalogue.
 
 *Créer un produit
-**`Enregistrer un nouveau produit dans le système.`
+** `Enregistrer un nouveau produit dans le système.`
 
 *Modifier un produit
-**`Mettre à jour les informations d’un produit existant.`
+** `Mettre à jour les informations d’un produit existant.`
 
 *Supprimer un produit
-**`Retirer un produit du catalogue.`
+** `Retirer un produit du catalogue.`
 
 2. Gestion des comptes
 
