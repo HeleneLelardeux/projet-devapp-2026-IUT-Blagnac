@@ -2,9 +2,9 @@
 :toc:
 :toc-title: Sommaire
 
-== 1.  Introduction
+==  Introduction
 
-=== 1.1 Contexte
+=== Contexte
 
 Le projet Arcania consiste en la conception et la mise en œuvre d’un site e-commerce dédié à la vente d’objets et artefacts issus de l’univers médiéval-fantastique.
 Ce site vise à renforcer la présence numérique de l’entreprise, à la fois comme vitrine internationale et canal de vente direct auprès d’une clientèle d’explorateurs, collectionneurs et passionnés de légendes.
@@ -15,7 +15,7 @@ Le futur site devra offrir une expérience utilisateur fluide, une navigation in
 
 Ce document de conception a pour but de présenter de manière claire et détaillée la vision fonctionnelle et technique du projet. Il servira de référence pour les équipes de développement (MOE) et les décideurs d’Arcania (MOA), garantissant la cohérence, la qualité et la pérennité de la solution finale.
 
-=== 1.2 Objectifs
+=== Objectifs
 
 Développer une plateforme e-commerce moderne valorisant les produits artisanaux et légendaires d’Arcania.
 
@@ -35,9 +35,9 @@ Garantir la performance et l’éco-conception du site grâce à un code optimis
 
 Fournir une console d’administration complète, permettant la gestion des produits, stocks, utilisateurs et promotions.
 
-== 2. Description Fonctionnelle
+== 1. Description Fonctionnelle
 
-=== 2.1 User Stories et Cas d'utilisation
+=== 1.1 User Stories et Cas d'utilisation
 
 [cols="1,2,2", options="header"]
 |===
@@ -53,46 +53,48 @@ Fournir une console d’administration complète, permettant la gestion des prod
 | US8   | En tant qu'utilisateur, je veux pouvoir sélectionner un mode de livraison (à domicile ou en point relais) et fournir mes informations de livraison pour finaliser ma commande. | CU8 : Sélectionner le mode de livraison
 | US9   | En tant qu’utilisateur, je veux pouvoir accéder au catalogue complet des produits depuis la page d’accueil afin de consulter toutes les références disponibles, même celles qui ne sont pas mises en avant | CU9 : Afficher le catalogue complet
 | US10  | En tant qu'acheteur en ligne, je veux pouvoir consulter tous les détails d'un produit, afin que je puisse prendre une décision d'achat éclairée et choisir la version du produit qui correspond le mieux à mes besoins. | CU10 : Page produit détaillée
-| US11  | En tant que *gestionnaire de stock*, je souhaite *visualiser les quantités en stock (actuel, minimum, maximum)* pour optimiser les niveaux de réapprovisionnement. | CU11 : Suivi des niveaux de stock
-| US12  | En tant que *client*, je souhaite *utiliser différents types de paiement* (CB, PayPal…) pour avoir plus de flexibilité au moment de payer ma commande. | CU12 : Options de paiement
-| US13  | En tant que *client*, je souhaite *pouvoir commander des lots de produits* pour acheter des ensembles complets. | CU13 : Gestion des lots de produits
-| US14  | En tant que *client*, je souhaite *pouvoir voir des avis et notes clients* pour m'assurer de la qualité des produits avant de les acheter. | CU14 : Consultation des avis et notes
-| US15  | En tant que *client*, je souhaite pouvoir *chercher des produits par mots-clés* afin de trouver rapidement les produits recherchés. | CU15 : Recherche par mots-clés
-| US16  | En tant que *client*, je souhaite pouvoir *chercher des produits par mots-clés et filtres (prix, marques, notes)* afin de trouver rapidement les produits recherchés. | CU16 : Recherche avancée par mots-clés et filtres
+| US11  | En tant qu’utilisateur connecté, je veux pouvoir afficher mon profil personnel afin de consulter mes informations enregistrées (identifiant, nom, prénom, ville, email) et vérifier qu’elles sont correctes | CU11 : Afficher mon profil
+| US12  | En tant qu'acheteur en ligne, je veux pouvoir visualiser l'ensemble des produits dans mon panier, ainsi que leur prix unitaire et le montant total de la commande, afin d'avoir accès à l'ensemble de mes produits | CU12 : Accéder au panier
+| US13  | En tant qu’administrateur, je veux pouvoir me connecter à l’espace d’administration du site afin d’accéder aux fonctionnalités de gestion (produits, stocks, utilisateurs). | CU13 : Se connecter en tant qu’administrateur
+| US14  |En tant qu’administrateur, je veux pouvoir gérer les produits du catalogue (ajouter, modifier, supprimer) afin de maintenir le site à jour et garantir la qualité des informations affichées aux utilisateurs. | CU14 : Gestion des produits en tant qu'administrateur
+| US15  | En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site. | CU15 : Gérer les stocks en tant qu’administrateur
+| US16  | En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour | CU16 : Modifier mes informations utilisateur
+| US17  | En tant qu’utilisateur, je veux accéder à une page d’accueil claire et attrayante afin de découvrir les produits phares et naviguer facilement dans le site. | CU17 : Accéder à la page d’accueil
+| US18  | En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise. | US18 : Adapter le site pour tous types d’écrans
 |===
 
 
-== 3. Diagramme des cas d'Utilisation
+== 2. Diagramme des cas d'Utilisation
 
-=== 3.1 Cas d'utilisation client
+=== 2.1 Cas d'utilisation client
 image::../../image/us1usecase.png[image, 400x400]
 
-=== 3.2 Cas d'utilisation administrateur
+=== 2.2 Cas d'utilisation administrateur
 
-=== 3.3 Diagramme séquence système
-==== 3.3.1 Gestion du compte
+=== 2.3 Diagramme séquence système
+==== 2.3.1 Gestion du compte
 
-==== 3.3.2 Navigation et filtres
+==== 2.3.2 Navigation et filtres
 
-==== 3.3.3 Consultation des produits
+==== 2.3.3 Consultation des produits
 
-==== 3.3.4 Achat
+==== 2.3.4 Achat
 
 ==== 3.3.5 Avis
 
-== 4.  Diagramme des classes métier
+== 3.  Diagramme des classes métier
 
-=== 4.1 Spécifique au client
+=== 3.1 Spécifique au client
 
-=== 4.2 Spécifique à l'administrateur
+=== 3.2 Spécifique à l'administrateur
 
-== 5.  Diagramme des classes de conception
-=== 5.1  Recherche d'un produit
+== 4.  Diagramme des classes de conception
+=== 4.1  Recherche d'un produit
 
-=== 5.2  Visualisation d'un produit
+=== 4.2  Visualisation d'un produit
 
-=== 5.3  Ajoute rau panier
+=== 4.3  Ajoute rau panier
 
-== 7. Conclusion
+== Conclusion
 
 
