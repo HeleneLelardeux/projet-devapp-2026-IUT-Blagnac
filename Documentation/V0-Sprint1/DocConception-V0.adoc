@@ -17,29 +17,29 @@ Ce document de conception a pour but de présenter de manière claire et détail
 
 === Objectifs
 
-Développer une plateforme e-commerce moderne valorisant les produits artisanaux et légendaires d’Arcania.
+- Développer une plateforme e-commerce moderne valorisant les produits artisanaux et légendaires d’Arcania.
 
-Étendre la visibilité de la marque à l’international, en facilitant l’accès à la boutique pour les clients hors région.
+- Étendre la visibilité de la marque à l’international, en facilitant l’accès à la boutique pour les clients hors région.
 
-Améliorer l’expérience utilisateur grâce à une interface claire, réactive et adaptée à tous les supports.
+- Améliorer l’expérience utilisateur grâce à une interface claire, réactive et adaptée à tous les supports.
 
-Permettre la création et la gestion de comptes clients, avec historique des commandes et préférences personnalisées.
+- Permettre la création et la gestion de comptes clients, avec historique des commandes et préférences personnalisées.
 
-Intégrer des fonctionnalités de recherche et de filtrage avancées (prix, catégorie, région, taille, poids, etc.) pour une navigation optimisée.
+- Intégrer des fonctionnalités de recherche et de filtrage avancées (prix, catégorie, région, taille, poids, etc.) pour une navigation optimisée.
 
-Mettre en place un système d’évaluation des produits (notation de 0 à 10) afin de renforcer la confiance et l’interaction entre utilisateurs.
+- Mettre en place un système d’évaluation des produits (notation de 0 à 10) afin de renforcer la confiance et l’interaction entre utilisateurs.
 
-Assurer la sécurité et la conformité RGPD, notamment via le chiffrement des données et la protection contre les attaques.
+- Assurer la sécurité et la conformité RGPD, notamment via le chiffrement des données et la protection contre les attaques.
 
-Garantir la performance et l’éco-conception du site grâce à un code optimisé et des ressources allégées.
+- Garantir la performance et l’éco-conception du site grâce à un code optimisé et des ressources allégées.
 
-Fournir une console d’administration complète, permettant la gestion des produits, stocks, utilisateurs et promotions.
+- Fournir une console d’administration complète, permettant la gestion des produits, stocks, utilisateurs et promotions.
 
 == 1. Description Fonctionnelle
 
 [cols="1,2,2", options="header"]
 |===
-| N° US | Description de la User Story | Cas d’utilisation
+| N°US | Description de la User Story | Cas d’utilisation
 
 | US1   | En tant qu'utilisateur, je veux pouvoir voir une sélection de produits phares sur la page d'accueil afin de découvrir rapidement les articles les plus populaires. | CU1 : Consulter les produits sur la page d'accueil
 | US2   | En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche. | CU2 : Filtrer les produits
