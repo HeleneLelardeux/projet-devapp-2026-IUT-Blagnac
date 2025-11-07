@@ -1,6 +1,4 @@
 = Document de Conception - Arcania
-:toc:
-:toc-title: Sommaire
 
 [cols="1,1", options="header"]
 |===
@@ -14,6 +12,9 @@
 |===
 |Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
 |===
+
+:toc:
+:toc-title: Sommaire
 
 ==  Introduction
 
