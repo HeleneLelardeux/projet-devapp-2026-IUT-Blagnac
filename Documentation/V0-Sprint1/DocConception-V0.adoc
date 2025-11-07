@@ -68,11 +68,11 @@ Fournir une console d’administration complète, permettant la gestion des prod
 
 === 2.1 Cas d'utilisation client
 
-image::../../../image/Use case client.png[UCClient]
+image::../Diagrammes/UseCase:UseCaseClient.png[UCClient]
 
 === 2.2 Cas d'utilisation administrateur
 
-image::./Diagrammes/UseCase/UseCaseAdministrateur.png[UCAdmin]
+image::../Diagrammes/UseCase/UseCaseAdministrateur.png[UCAdmin]
 
 === 2.3 Diagramme séquence système
 
@@ -82,19 +82,19 @@ image::../Diagrammes/Sequence/DSCompte.png[DSCompte]
 
 ==== 2.3.2 Navigation et filtres
 
-image::./Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
+image::../Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
 
 ==== 2.3.3 Consultation des produits
 
-image::./Diagrammes/Sequence/DSProduit.png[DSProduit]
+image::../Diagrammes/Sequence/DSProduit.png[DSProduit]
 
 ==== 2.3.4 Achat
 
-image::./Diagrammes/Sequence/DSAchat.png[DSAchat]
+image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
 
 ==== 3.3.5 Avis
 
-image::./Diagrammes/Sequence/DSAvis.png[DSAvis]
+image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
 
 == 3.  Diagramme des classes métier
 
