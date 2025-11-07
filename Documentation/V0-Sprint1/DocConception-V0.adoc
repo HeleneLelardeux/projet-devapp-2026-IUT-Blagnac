@@ -82,11 +82,19 @@ image::./Diagrammes/Sequence/DSCompte.png
 
 ==== 2.3.2 Navigation et filtres
 
+image::./Diagrammes/Sequence/DSNavEtFiltre.png
+
 ==== 2.3.3 Consultation des produits
+
+image::./Diagrammes/Sequence/DSProduit.png
 
 ==== 2.3.4 Achat
 
+image::./Diagrammes/Sequence/DSAchat.png
+
 ==== 3.3.5 Avis
+
+image::./Diagrammes/Sequence/DSAvis.png
 
 == 3.  Diagramme des classes métier
 
