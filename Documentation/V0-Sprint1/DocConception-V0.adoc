@@ -109,7 +109,7 @@ image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
 
 === 4.2  Visualisation d'un produit
 
-=== 4.3  Ajoute rau panier
+=== 4.3  Ajouter au panier
 
 == Conclusion
 
