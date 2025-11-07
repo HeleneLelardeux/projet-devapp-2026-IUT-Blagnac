@@ -37,8 +37,6 @@ Fournir une console d’administration complète, permettant la gestion des prod
 
 == 1. Description Fonctionnelle
 
-=== 1.1 User Stories et Cas d'utilisation
-
 [cols="1,2,2", options="header"]
 |===
 | N° US | Description de la User Story | Cas d’utilisation
