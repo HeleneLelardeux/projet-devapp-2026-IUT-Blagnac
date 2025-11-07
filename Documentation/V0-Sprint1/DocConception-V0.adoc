@@ -78,7 +78,7 @@ image::./Diagrammes/UseCase/UseCaseAdministrateur.png
 
 ==== 2.3.1 Gestion du compte
 
-image::./Diagrammes/Sequence/DSCompte.png
+image::../Diagrammes/Sequence/DSCompte.png
 
 ==== 2.3.2 Navigation et filtres
 
