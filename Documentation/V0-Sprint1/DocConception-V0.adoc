@@ -70,6 +70,8 @@ Fournir une console d’administration complète, permettant la gestion des prod
 
 === 2.2 Cas d'utilisation administrateur
 
+image::./Diagrammes/UseCase/UseCaseAdministrateur.png
+
 === 2.3 Diagramme séquence système
 
 ==== 2.3.1 Gestion du compte
