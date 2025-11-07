@@ -4,14 +4,14 @@
 
 == 1.Introduction
 
-Le présent **Cahier de Recette** s’inscrit dans le cadre du projet **Arcania**, visant à concevoir et développer un **site e-commerce dédié à la vente d’artefacts et d’objets issus de l’univers médiéval-fantastique**.
+Le présent Cahier de Recette s’inscrit dans le cadre du projet Arcania, visant à concevoir et développer un site e-commerce dédié à la vente d’artefacts et d’objets issus de l’univers médiéval-fantastique.
 
-Ce document a pour objectif de **valider la conformité fonctionnelle et technique** du site avant sa livraison finale.  
-Il décrit l’ensemble des **tests d’acceptation** permettant de vérifier que les fonctionnalités développées répondent fidèlement aux **User Stories** du backlog produit et aux exigences formulées dans le **Cahier des Charges Fonctionnel et Technique (CDCFT)**.
+Ce document a pour objectif de valider la conformité fonctionnelle et technique** du site avant sa livraison finale.  
+Il décrit l’ensemble des tests d’acceptation permettant de vérifier que les fonctionnalités développées répondent fidèlement aux User Stories du backlog produit et aux exigences formulées dans le Cahier des Charges Fonctionnel et Technique (CDCFT).
 
 Le Cahier de Recette sera utilisé :
-- **En fin de développement**, pour effectuer la **phase de validation** du site avant sa mise en production.  
-- **Pendant les revues de sprint**, afin de s’assurer que les fonctionnalités livrées respectent les critères d’acceptation définis.  
+- En fin de développement, pour effectuer la phase de validation du site avant sa mise en production.  
+- Pendant les revues de sprint, afin de s’assurer que les fonctionnalités livrées respectent les critères d’acceptation définis.  
 - **Par la maîtrise d’ouvrage (MOA)** — Arcania — pour évaluer si les objectifs du projet sont atteints.  
 - **Par la maîtrise d’œuvre (MOE)** — l’équipe de développement — pour suivre l’avancement, identifier les anomalies et préparer les correctifs éventuels.
 
