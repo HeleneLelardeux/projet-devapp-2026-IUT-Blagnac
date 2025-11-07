@@ -68,7 +68,58 @@ Ce document de conception a pour but de présenter de manière claire et détail
 
 image::../Diagrammes/UseCase/UseCaseClient.png[UCClient]
 
-Description :
+Le UseCase du client peut-être découpé en 5 catégories:
+
+. Gestion du compte, 
+les cas liés à la gestion du compte du client, permettant le passage et le suivi des commandes.
+* Créer un compte
+** `Enregistrer un nouveau compte utilisateur.`
+* Se connecter
+** `Accéder à son compte avec des identifiants.`
+* Se déconnecter
+** `Quitter son compte utilisateur.`
+* Rester connecté
+** `Maintenir la session utilisateur active.`
+
+. Navigation et filtres,
+les cas liés à la navigation sur le site et à l'amélioration de la qualité de recherche des articles.
+* Filtrer les produits par prix
+** `Trier les produits en fonction de leur prix.`
+* Voir les produits par catégorie
+** `Afficher les produits classés par catégories.`
+* Naviguer par regroupements de produits
+** `Parcourir les produits groupés par thèmes.`
+* Naviguer via un menu global
+** `Utiliser un menu principal pour naviguer sur le site.`
+
+. Consultation des produits, 
+les cas liés aux informations importantes sur chaque article.
+* Choisir la couleur du produit
+** `Sélectionner une couleur spécifique pour un produit.`
+* Voir les produits en rupture de stock
+** `Afficher les produits actuellement indisponibles.`
+* Voir la quantité de stock disponible
+** `Vérifier le nombre d'unités disponibles pour un produit.`
+* Consulter la description des produits
+** `Lire les détails et caractéristiques des produits.`
+* Faire défiler les articles sur la page d'accueil
+** `Parcourir les articles présentés sur la page principale.`
+
+. Achat,
+les cas liés à la gestion des achats, des offres et des paniers du client.
+* Acheter un lot
+** `Acquérir plusieurs unités d'un produit en une seule transaction.`
+* Payer une commande
+** `Régler le montant total de la commande.`
+* Choisir le moyen de paiement
+** `Sélectionner une méthode de paiement (carte, PayPal, etc.).`
+
+. Avis,
+les cas liés aux avis utilisateurs, permettant la communication entre clients et entre clients et vendeurs.
+* Déposer un avis
+** `Laisser un commentaire ou une évaluation sur un produit.`
+* Consulter les avis
+** `Lire les commentaires et évaluations laissés par d'autres utilisateurs.`
 
 === 2.2 Cas d'utilisation administrateur
 
