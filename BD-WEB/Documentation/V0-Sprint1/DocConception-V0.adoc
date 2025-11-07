@@ -14,30 +14,32 @@
 |===
 
 == Sommaire
-* <<_introduction,Introduction>>
-** <<_contexte,Contexte>>
-** <<_objectifs,Objectifs>>
-* <<_1_description_fonctionnelle,1. Description Fonctionnelle>>
-* <<_2_diagramme_des_cas_dutilisation,2. Diagramme des cas d'Utilisation>>
-** <<_21_cas_dutilisation_client,2.1 Cas d'utilisation client>>
-** <<_22_cas_dutilisation_administrateur,2.2 Cas d'utilisation administrateur>>
-** <<_23_diagramme_séquence_système,2.3 Diagramme séquence système>>
-*** <<_231_gestion_du_compte,2.3.1 Gestion du compte>>
-*** <<_232_navigation_et_filtres,2.3.2 Navigation et filtres>>
-*** <<_233_achat,2.3.3 Achat>>
-*** <<_234_profil,2.3.4 Profil>>
-*** <<_235_avis,2.3.5 Avis>>
-* <<_3_diagramme_des_classes_métier,3. Diagramme des classes métier>>
-** <<_31_spécifique_au_client,3.1 Spécifique au client>>
-** <<_32_spécifique_à_ladministrateur,3.2 Spécifique à l'administrateur>>
-* <<_4_diagramme_des_classes_de_conception,4. Diagramme des classes de conception>>
-** <<_41_recherche_dun_produit,4.1 Recherche d'un produit>>
-** <<_42_visualisation_dun_produit,4.2 Visualisation d'un produit>>
-** <<_43_ajouter_au_panier,4.3 Ajouter au panier>>
-* <<_conclusion,Conclusion>>
+* <<introduction,Introduction>>
+** <<contexte,Contexte>>
+** <<objectifs,Objectifs>>
+* <<description_fonctionnelle,1. Description Fonctionnelle>>
+* <<cas_utilisation,2. Diagramme des cas d'Utilisation>>
+** <<cas_utilisation_client,2.1 Cas d'utilisation client>>
+** <<cas_utilisation_admin,2.2 Cas d'utilisation administrateur>>
+** <<sequence_systeme,2.3 Diagramme séquence système>>
+*** <<sequence_compte,2.3.1 Gestion du compte>>
+*** <<sequence_nav,2.3.2 Navigation et filtres>>
+*** <<sequence_achat,2.3.3 Achat>>
+*** <<sequence_profil,2.3.4 Profil>>
+*** <<sequence_avis,2.3.5 Avis>>
+* <<classes_metier,3. Diagramme des classes métier>>
+** <<classes_metier_client,3.1 Spécifique au client>>
+** <<classes_metier_admin,3.2 Spécifique à l'administrateur>>
+* <<classes_conception,4. Diagramme des classes de conception>>
+** <<classes_conception_recherche,4.1 Recherche d'un produit>>
+** <<classes_conception_visualisation,4.2 Visualisation d'un produit>>
+** <<classes_conception_panier,4.3 Ajouter au panier>>
+* <<conclusion,Conclusion>>
 
+[[introduction]]
 ==  Introduction
 
+[[contexte]]
 === Contexte
 
 Le projet Arcania consiste en la conception et la mise en œuvre d’un site e-commerce dédié à la vente d’objets et artefacts issus de l’univers médiéval-fantastique.
@@ -49,6 +51,7 @@ Le futur site devra offrir une expérience utilisateur fluide, une navigation in
 
 Ce document de conception a pour but de présenter de manière claire et détaillée la vision fonctionnelle et technique du projet. Il servira de référence pour les équipes de développement (MOE) et les décideurs d’Arcania (MOA), garantissant la cohérence, la qualité et la pérennité de la solution finale.
 
+[[objectifs]]
 === Objectifs
 
 - Développer une plateforme e-commerce moderne valorisant les produits artisanaux et légendaires d’Arcania.
@@ -69,6 +72,7 @@ Ce document de conception a pour but de présenter de manière claire et détail
 
 - Fournir une console d’administration complète, permettant la gestion des produits, stocks, utilisateurs et promotions.
 
+[[description_fonctionnelle]]
 == 1. Description Fonctionnelle
 
 [cols="1,2,2", options="header"]
@@ -96,8 +100,10 @@ Ce document de conception a pour but de présenter de manière claire et détail
 |===
 
 
+[[cas_utilisation]]
 == 2. Diagramme des cas d'Utilisation
 
+[[cas_utilisation_client]]
 === 2.1 Cas d'utilisation client
 
 image::../Diagrammes/UseCase/UseCaseClient.png[UCClient]
@@ -157,6 +163,7 @@ les cas liés aux avis utilisateurs, permettant la communication entre clients e
 * Consulter les avis
 ** `Lire les commentaires et évaluations laissés par d'autres utilisateurs.`
 
+[[cas_utilisation_admin]]
 === 2.2 Cas d'utilisation administrateur
 
 image::../Diagrammes/UseCase/UseCaseAdministrateur.png[UCAdmin]
@@ -190,51 +197,66 @@ Les cas liés à la définition des seuils de stock et à la gestion des quantit
 * Définir des seuils de stock minimum et maximum
 ** `Fixer les limites de stock pour chaque produit afin d’alerter ou déclencher un réapprovisionnement.`
 
+[[sequence_systeme]]
 === 2.3 Diagramme séquence système
 
+[[sequence_compte]]
 ==== 2.3.1 Gestion du compte
 
 image::../Diagrammes/Sequence/DSCompte.png[DSCompte]
 
+[[sequence_nav]]
 ==== 2.3.2 Navigation et filtres
 
 image::../Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
 
+[[sequence_achat]]
 ==== 2.3.3 Achat
 
 image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
 
+[[sequence_profil]]
 ==== 2.3.4 Profil
 
 image::../Diagrammes/Sequence/DSProfil.png[DSProfil]
 
+[[sequence_avis]]
 ==== 2.3.5 Avis
 
 image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
 
+[[classes_metier]]
 == 3.  Diagramme des classes métier
 
+[[classes_metier_client]]
 === 3.1 Spécifique au client
 
 image::../Diagrammes/Métier/DCmétier.png[DCM]
 
+[[classes_metier_admin]]
 === 3.2 Spécifique à l'administrateur
 
 image::../Diagrammes/Métier/DM_Administrateur.png[DCM]
 
+[[classes_conception]]
 == 4.  Diagramme des classes de conception
+
+[[classes_conception_recherche]]
 === 4.1  Recherche d'un produit
 
 image::../Diagrammes/Conception/DCCrecherche.png[recherche, width=400]
 
+[[classes_conception_visualisation]]
 === 4.2  Visualisation d'un produit
 
 image::../Diagrammes/Conception/DCCconsult.png[consul, width=400]
 
+[[classes_conception_panier]]
 === 4.3  Ajouter au panier
 
 image::../Diagrammes/Conception/DCCpanier.png[panier, width=400]
 
+[[conclusion]]
 == Conclusion
 
 Ce document illustre donc comment nous souhaitons articuler la base de données afin de répondre au mieux et efficacement aux missions que doit remplir le site final.
