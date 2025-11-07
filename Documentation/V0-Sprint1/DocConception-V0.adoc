@@ -68,7 +68,7 @@ Fournir une console d’administration complète, permettant la gestion des prod
 
 === 2.1 Cas d'utilisation client
 
-image::../Diagrammes/UseCase:UseCaseClient.png[UCClient]
+image::../Diagrammes/UseCase/UseCaseClient.png[UCClient]
 
 === 2.2 Cas d'utilisation administrateur
 
@@ -86,7 +86,7 @@ image::../Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
 
 ==== 2.3.3 Consultation des produits
 
-image::../Diagrammes/Sequence/DSProduit.png[DSProduit]
+image::../Diagrammes/Sequence/DSProduits.png[DSProduit]
 
 ==== 2.3.4 Achat
 
