@@ -16,3 +16,14 @@ def lire_configuration(fichier_config):
     with open(fichier_config, 'r') as f:
         config = json.load(f)
     return config
+
+
+def main():
+config = lire_configuration('config.json')
+    algorithmes = config['algorithmes']
+    fichier_processus = config['fichier_processus']
+    fichier_sortie = config['fichier_sortie']
+
+
+if __name__ == '__main__':
+    main()
