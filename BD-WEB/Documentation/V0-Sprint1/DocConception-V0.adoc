@@ -13,8 +13,28 @@
 |Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
 |===
 
-:toc:
-:toc-title: Sommaire
+== Sommaire
+* <<_introduction,Introduction>>
+** <<_contexte,Contexte>>
+** <<_objectifs,Objectifs>>
+* <<_1_description_fonctionnelle,1. Description Fonctionnelle>>
+* <<_2_diagramme_des_cas_dutilisation,2. Diagramme des cas d'Utilisation>>
+** <<_21_cas_dutilisation_client,2.1 Cas d'utilisation client>>
+** <<_22_cas_dutilisation_administrateur,2.2 Cas d'utilisation administrateur>>
+** <<_23_diagramme_séquence_système,2.3 Diagramme séquence système>>
+*** <<_231_gestion_du_compte,2.3.1 Gestion du compte>>
+*** <<_232_navigation_et_filtres,2.3.2 Navigation et filtres>>
+*** <<_233_achat,2.3.3 Achat>>
+*** <<_234_profil,2.3.4 Profil>>
+*** <<_235_avis,2.3.5 Avis>>
+* <<_3_diagramme_des_classes_métier,3. Diagramme des classes métier>>
+** <<_31_spécifique_au_client,3.1 Spécifique au client>>
+** <<_32_spécifique_à_ladministrateur,3.2 Spécifique à l'administrateur>>
+* <<_4_diagramme_des_classes_de_conception,4. Diagramme des classes de conception>>
+** <<_41_recherche_dun_produit,4.1 Recherche d'un produit>>
+** <<_42_visualisation_dun_produit,4.2 Visualisation d'un produit>>
+** <<_43_ajouter_au_panier,4.3 Ajouter au panier>>
+* <<_conclusion,Conclusion>>
 
 ==  Introduction
 
