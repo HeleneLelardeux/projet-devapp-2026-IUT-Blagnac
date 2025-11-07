@@ -70,9 +70,13 @@ Fournir une console d’administration complète, permettant la gestion des prod
 
 image::../Diagrammes/UseCase/UseCaseClient.png[UCClient]
 
+Description :
+
 === 2.2 Cas d'utilisation administrateur
 
 image::../Diagrammes/UseCase/UseCaseAdministrateur.png[UCAdmin]
+
+Description :
 
 === 2.3 Diagramme séquence système
 
