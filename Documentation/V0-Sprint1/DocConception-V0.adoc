@@ -72,15 +72,15 @@ image::../../image/us1usecase.png[image, 400x400]
 === 2.2 Cas d'utilisation administrateur
 
 === 2.3 Diagramme séquence système
-=== 2.3.1 Gestion du compte
+==== 2.3.1 Gestion du compte
 
-=== 2.3.2 Navigation et filtres
+==== 2.3.2 Navigation et filtres
 
-=== 2.3.3 Consultation des produits
+==== 2.3.3 Consultation des produits
 
-=== 2.3.4 Achat
+==== 2.3.4 Achat
 
-=== 3.3.5 Avis
+==== 3.3.5 Avis
 
 == 3.  Diagramme des classes métier
 
