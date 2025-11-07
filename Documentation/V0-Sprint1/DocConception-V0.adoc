@@ -17,15 +17,23 @@ Ce document de conception a pour but de présenter de manière claire et détail
 
 === Objectifs
 
-* Développer une plateforme e-commerce moderne valorisant les produits artisanaux et légendaires d’Arcania.
-* Étendre la visibilité de la marque à l’international, en facilitant l’accès à la boutique pour les clients hors région.
-* Améliorer l’expérience utilisateur grâce à une interface claire, réactive et adaptée à tous les supports.
-* Permettre la création et la gestion de comptes clients, avec historique des commandes et préférences personnalisées.
-* Intégrer des fonctionnalités de recherche et de filtrage avancées (prix, catégorie, région, taille, poids, etc.) pour une navigation optimisée.
-* Mettre en place un système d’évaluation des produits (notation de 0 à 10) afin de renforcer la confiance et l’interaction entre utilisateurs.
-* Assurer la sécurité et la conformité RGPD, notamment via le chiffrement des données et la protection contre les attaques.
-* Garantir la performance et l’éco-conception du site grâce à un code optimisé et des ressources allégées.
-* Fournir une console d’administration complète, permettant la gestion des produits, stocks, utilisateurs et promotions.
+- Développer une plateforme e-commerce moderne valorisant les produits artisanaux et légendaires d’Arcania.
+
+- Étendre la visibilité de la marque à l’international, en facilitant l’accès à la boutique pour les clients hors région.
+
+- Améliorer l’expérience utilisateur grâce à une interface claire, réactive et adaptée à tous les supports.
+
+- Permettre la création et la gestion de comptes clients, avec historique des commandes et préférences personnalisées.
+
+- Intégrer des fonctionnalités de recherche et de filtrage avancées (prix, catégorie, région, taille, poids, etc.) pour une navigation optimisée.
+
+- Mettre en place un système d’évaluation des produits (notation de 0 à 10) afin de renforcer la confiance et l’interaction entre utilisateurs.
+
+- Assurer la sécurité et la conformité RGPD, notamment via le chiffrement des données et la protection contre les attaques.
+
+- Garantir la performance et l’éco-conception du site grâce à un code optimisé et des ressources allégées.
+
+- Fournir une console d’administration complète, permettant la gestion des produits, stocks, utilisateurs et promotions.
 
 == 1. Description Fonctionnelle
 
@@ -75,21 +83,14 @@ les cas liés à la gestion du compte du client, permettant le passage et le sui
 
 2. Navigation et filtres,
 les cas liés à la navigation sur le site et à l'amélioration de la qualité de recherche des articles.
-* Filtrer les produits par prix
-** `Trier les produits en fonction de leur prix.`
+* Filtrer les produits
+** `Trier les produits en fonction de leur prix par exemple.`
 * Voir les produits par catégorie
 ** `Afficher les produits classés par catégories.`
 * Naviguer par regroupements de produits
 ** `Parcourir les produits groupés par thèmes.`
 * Naviguer via un menu global
 ** `Utiliser un menu principal pour naviguer sur le site.`
-
-3. Consultation des produits, 
-les cas liés aux informations importantes sur chaque article.
-* Choisir la couleur du produit
-** `Sélectionner une couleur spécifique pour un produit.`
-* Voir les produits en rupture de stock
-** `Afficher les produits actuellement indisponibles.`
 * Voir la quantité de stock disponible
 ** `Vérifier le nombre d'unités disponibles pour un produit.`
 * Consulter la description des produits
@@ -103,8 +104,17 @@ les cas liés à la gestion des achats, des offres et des paniers du client.
 ** `Acquérir plusieurs unités d'un produit en une seule transaction.`
 * Payer une commande
 ** `Régler le montant total de la commande.`
-* Choisir le moyen de paiement
-** `Sélectionner une méthode de paiement (carte, PayPal, etc.).`
+* Choisir le moyen de livraison
+** `Sélectionner une mode de livraison (A domicile, en point relais, ...).`
+
+. Profil,
+les cas liés au profil de l'utilisateur.
+* Afficher son profil
+** `Accès aux informations de l'utilisateur (Identifiant, Mot de passe, adresse, ...).`
+* Modifier le profil
+** `Avoir la possibilité de changer les informations de l'utilisateur.`
+* Activer le mode sombre
+** `Changer l'affichage du site avec un mode sombre.`
 
 5. Avis,
 les cas liés aux avis utilisateurs, permettant la communication entre clients et entre clients et vendeurs.
@@ -155,13 +165,13 @@ image::../Diagrammes/Sequence/DSCompte.png[DSCompte]
 
 image::../Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
 
-==== 2.3.3 Consultation des produits
+==== 2.3.3 Achat
 
-image::../Diagrammes/Sequence/DSProduits.png[DSProduit]
+image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
 
 ==== 2.3.4 Achat
 
-image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
+image::../Diagrammes/Sequence/DSProfil.png[DSProfil]
 
 ==== 3.3.5 Avis
 
