@@ -192,9 +192,11 @@ image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
 
 === 3.1 Spécifique au client
 
-image::../Diagrammes/Métier/DCmétier.png[DSM]
+image::../Diagrammes/Métier/DCmétier.png[DCM]
 
 === 3.2 Spécifique à l'administrateur
+
+image::../Diagrammes/M%C3%A9tier/DM_Administrateur.png[DCM]
 
 == 4.  Diagramme des classes de conception
 === 4.1  Recherche d'un produit
