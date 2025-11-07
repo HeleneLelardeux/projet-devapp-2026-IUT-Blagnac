@@ -155,6 +155,7 @@ Les cas liés à la définition des seuils de stock et à la gestion des quantit
 
 * Définir des seuils de stock minimum et maximum
 ** `Fixer les limites de stock pour chaque produit afin d’alerter ou déclencher un réapprovisionnement.`
+
 === 2.3 Diagramme séquence système
 
 ==== 2.3.1 Gestion du compte
