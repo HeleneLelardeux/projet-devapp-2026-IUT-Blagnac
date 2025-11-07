@@ -1,0 +1,218 @@
+= Document de Conception - Arcania
+:toc:
+:toc-title: Sommaire
+
+Entreprise : Arcania
+
+Groupe 2B - Equipe 11 : 
+
+- AMAMOU Mathis
+- PIQUEPE Alexis
+- LELARDEUX Hélène
+- GUIBERT Martin
+- ANDREI JinHai
+
+==  Introduction
+
+=== Contexte
+
+Le projet Arcania consiste en la conception et la mise en œuvre d’un site e-commerce dédié à la vente d’objets et artefacts issus de l’univers médiéval-fantastique.
+Ce site vise à renforcer la présence numérique de l’entreprise, à la fois comme vitrine internationale et canal de vente direct auprès d’une clientèle d’explorateurs, collectionneurs et passionnés de légendes.
+
+Face à la croissance soutenue des ventes et à la hausse de la demande au-delà des frontières régionales, Arcania souhaite moderniser sa stratégie commerciale à travers une plateforme en ligne performante, immersive et évolutive, adaptée à une expansion internationale.
+
+Le futur site devra offrir une expérience utilisateur fluide, une navigation intuitive et des fonctionnalités riches telles que la gestion de comptes clients, le filtrage avancé des produits, la notation, et la personnalisation de l’affichage (mode sombre).
+
+Ce document de conception a pour but de présenter de manière claire et détaillée la vision fonctionnelle et technique du projet. Il servira de référence pour les équipes de développement (MOE) et les décideurs d’Arcania (MOA), garantissant la cohérence, la qualité et la pérennité de la solution finale.
+
+=== Objectifs
+
+- Développer une plateforme e-commerce moderne valorisant les produits artisanaux et légendaires d’Arcania.
+
+- Étendre la visibilité de la marque à l’international, en facilitant l’accès à la boutique pour les clients hors région.
+
+- Améliorer l’expérience utilisateur grâce à une interface claire, réactive et adaptée à tous les supports.
+
+- Permettre la création et la gestion de comptes clients, avec historique des commandes et préférences personnalisées.
+
+- Intégrer des fonctionnalités de recherche et de filtrage avancées (prix, catégorie, région, taille, poids, etc.) pour une navigation optimisée.
+
+- Mettre en place un système d’évaluation des produits (notation de 0 à 10) afin de renforcer la confiance et l’interaction entre utilisateurs.
+
+- Assurer la sécurité et la conformité RGPD, notamment via le chiffrement des données et la protection contre les attaques.
+
+- Garantir la performance et l’éco-conception du site grâce à un code optimisé et des ressources allégées.
+
+- Fournir une console d’administration complète, permettant la gestion des produits, stocks, utilisateurs et promotions.
+
+== 1. Description Fonctionnelle
+
+[cols="1,2,2", options="header"]
+|===
+| N°US | Description de la User Story | Cas d’utilisation
+
+| US1   | En tant qu'utilisateur, je veux pouvoir voir une sélection de produits phares sur la page d'accueil afin de découvrir rapidement les articles les plus populaires. | CU1 : Consulter les produits sur la page d'accueil
+| US2   | En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche. | CU2 : Filtrer les produits
+| US3   | En tant qu’utilisateur du site, je veux pouvoir suivre mes commandes sur mon compte client, évaluer les produits que j’ai achetés. | CU3 : Suivre mes commandes
+| US4   | En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.  | CU4 : Créer un compte utilisateur 
+| US5   | En tant qu'utilisateur, je veux pouvoir activer le mode sombre depuis mon espace personnel pour adapter l'affichage à mes préférences visuelles. | CU5 : Adapter l'affichage (mode sombre)
+| US6   | En tant qu'utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 10 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix. | CU6 : Evaluer les produits
+| US7   | En tant qu'utilisateur, je veux pouvoir ajuster la quantité d’un produit dans mon panier afin de pouvoir commander le nombre exact d’articles que je souhaite. | CU7 : Ajuster la quantité dans le panier
+| US8   | En tant qu'utilisateur, je veux pouvoir sélectionner un mode de livraison (à domicile ou en point relais) et fournir mes informations de livraison pour finaliser ma commande. | CU8 : Sélectionner le mode de livraison
+| US9   | En tant qu’utilisateur, je veux pouvoir accéder au catalogue complet des produits depuis la page d’accueil afin de consulter toutes les références disponibles, même celles qui ne sont pas mises en avant | CU9 : Afficher le catalogue complet
+| US10  | En tant qu'acheteur en ligne, je veux pouvoir consulter tous les détails d'un produit, afin que je puisse prendre une décision d'achat éclairée et choisir la version du produit qui correspond le mieux à mes besoins. | CU10 : Page produit détaillée
+| US11  | En tant qu’utilisateur connecté, je veux pouvoir afficher mon profil personnel afin de consulter mes informations enregistrées (identifiant, nom, prénom, ville, email) et vérifier qu’elles sont correctes | CU11 : Afficher mon profil
+| US12  | En tant qu'acheteur en ligne, je veux pouvoir visualiser l'ensemble des produits dans mon panier, ainsi que leur prix unitaire et le montant total de la commande, afin d'avoir accès à l'ensemble de mes produits | CU12 : Accéder au panier
+| US13  | En tant qu’administrateur, je veux pouvoir me connecter à l’espace d’administration du site afin d’accéder aux fonctionnalités de gestion (produits, stocks, utilisateurs). | CU13 : Se connecter en tant qu’administrateur
+| US14  |En tant qu’administrateur, je veux pouvoir gérer les produits du catalogue (ajouter, modifier, supprimer) afin de maintenir le site à jour et garantir la qualité des informations affichées aux utilisateurs. | CU14 : Gestion des produits en tant qu'administrateur
+| US15  | En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site. | CU15 : Gérer les stocks en tant qu’administrateur
+| US16  | En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour | CU16 : Modifier mes informations utilisateur
+| US17  | En tant qu’utilisateur, je veux accéder à une page d’accueil claire et attrayante afin de découvrir les produits phares et naviguer facilement dans le site. | CU17 : Accéder à la page d’accueil
+| US18  | En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise. | CU18 : Adapter le site pour tous types d’écrans
+|===
+
+
+== 2. Diagramme des cas d'Utilisation
+
+=== 2.1 Cas d'utilisation client
+
+image::../Diagrammes/UseCase/UseCaseClient.png[UCClient]
+
+Le UseCase du client peut-être découpé en 5 catégories:
+
+1. Gestion du compte, 
+les cas liés à la gestion du compte du client, permettant le passage et le suivi des commandes.
+* Créer un compte
+** `Enregistrer un nouveau compte utilisateur.`
+* Se connecter
+** `Accéder à son compte avec des identifiants.`
+* Se déconnecter
+** `Quitter son compte utilisateur.`
+* Rester connecté
+** `Maintenir la session utilisateur active.`
+
+2. Navigation et filtres,
+les cas liés à la navigation sur le site et à l'amélioration de la qualité de recherche des articles.
+* Filtrer les produits
+** `Trier les produits en fonction de leur prix par exemple.`
+* Voir les produits par catégorie
+** `Afficher les produits classés par catégories.`
+* Naviguer par regroupements de produits
+** `Parcourir les produits groupés par thèmes.`
+* Naviguer via un menu global
+** `Utiliser un menu principal pour naviguer sur le site.`
+* Voir la quantité de stock disponible
+** `Vérifier le nombre d'unités disponibles pour un produit.`
+* Consulter la description des produits
+** `Lire les détails et caractéristiques des produits.`
+* Faire défiler les articles sur la page d'accueil
+** `Parcourir les articles présentés sur la page principale.`
+
+4. Achat,
+les cas liés à la gestion des achats, des offres et des paniers du client.
+* Acheter un lot
+** `Acquérir plusieurs unités d'un produit en une seule transaction.`
+* Payer une commande
+** `Régler le montant total de la commande.`
+* Choisir le moyen de livraison
+** `Sélectionner une mode de livraison (A domicile, en point relais, ...).`
+
+. Profil,
+les cas liés au profil de l'utilisateur.
+* Afficher son profil
+** `Accès aux informations de l'utilisateur (Identifiant, Mot de passe, adresse, ...).`
+* Modifier le profil
+** `Avoir la possibilité de changer les informations de l'utilisateur.`
+* Activer le mode sombre
+** `Changer l'affichage du site avec un mode sombre.`
+
+5. Avis,
+les cas liés aux avis utilisateurs, permettant la communication entre clients et entre clients et vendeurs.
+* Déposer un avis
+** `Laisser un commentaire ou une évaluation sur un produit.`
+* Consulter les avis
+** `Lire les commentaires et évaluations laissés par d'autres utilisateurs.`
+
+=== 2.2 Cas d'utilisation administrateur
+
+image::../Diagrammes/UseCase/UseCaseAdministrateur.png[UCAdmin]
+
+Le Use Case de l’administrateur peut être découpé en 3 catégories principales :
+
+1. Gestion des produits
+
+Les cas liés à la création, modification et suppression des produits dans le catalogue.
+
+* Créer un produit
+** `Enregistrer un nouveau produit dans le système.`
+
+* Modifier un produit
+** `Mettre à jour les informations d’un produit existant.`
+
+* Supprimer un produit
+** `Retirer un produit du catalogue.`
+
+2. Gestion des comptes
+
+Les cas liés à la gestion des comptes des utilisateurs ou administrateurs.
+
+* Créer un compte administrateur
+** `Enregistrer un nouveau compte avec des droits administratifs.`
+
+3. Gestion des réapprovisionnements
+
+Les cas liés à la définition des seuils de stock et à la gestion des quantités disponibles.
+
+* Définir des seuils de stock minimum et maximum
+** `Fixer les limites de stock pour chaque produit afin d’alerter ou déclencher un réapprovisionnement.`
+
+=== 2.3 Diagramme séquence système
+
+==== 2.3.1 Gestion du compte
+
+image::../Diagrammes/Sequence/DSCompte.png[DSCompte]
+
+==== 2.3.2 Navigation et filtres
+
+image::../Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
+
+==== 2.3.3 Achat
+
+image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
+
+==== 2.3.4 Profil
+
+image::../Diagrammes/Sequence/DSProfil.png[DSProfil]
+
+==== 2.3.5 Avis
+
+image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
+
+== 3.  Diagramme des classes métier
+
+=== 3.1 Spécifique au client
+
+image::../Diagrammes/Métier/DCmétier.png[DCM]
+
+=== 3.2 Spécifique à l'administrateur
+
+image::../Diagrammes/Métier/DM_Administrateur.png[DCM]
+
+== 4.  Diagramme des classes de conception
+=== 4.1  Recherche d'un produit
+
+image::../Diagrammes/Conception/recherchee.png[recherche, width=400]
+
+=== 4.2  Visualisation d'un produit
+
+image::../Diagrammes/Conception/consul.png[consul, width=400]
+
+=== 4.3  Ajouter au panier
+
+image::../Diagrammes/Conception/panier.png[panier, width=400]
+
+== Conclusion
+
+Ce document illustre donc comment nous souhaitons articuler la base de données afin de répondre au mieux et efficacement aux missions que doit remplir le site final.
+Cependant il est bon de noter que le projet s’incrit dans un apprentissage scolaire et qu’il est écrit avant tout développement et sera évalué avant que d’éventuelles mises à jour se montrent pertinentes, il n’est donc pas à exclure que certaines stratégies.
+Les prochains objectifs de l’équipe seront de mettre en place une ébauche de site munie d’une base de donnée fonctionnelle afin d’avoir une base à présenter et améliorer au cours des prochains sprints.
