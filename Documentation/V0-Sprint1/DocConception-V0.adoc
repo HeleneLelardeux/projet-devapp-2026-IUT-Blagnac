@@ -10,7 +10,7 @@ Groupe 2B - Equipe 11 :
 - PIQUEPE Alexis
 - LELARDEUX Hélène
 - GUIBERT Martin
-- ANDREI Jin-Hai
+- ANDREI JinHai
 
 ==  Introduction
 
@@ -191,6 +191,8 @@ image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
 == 3.  Diagramme des classes métier
 
 === 3.1 Spécifique au client
+
+image::../Diagrammes/DSmétier.png[DSM]
 
 === 3.2 Spécifique à l'administrateur
 
