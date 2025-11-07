@@ -184,7 +184,7 @@ image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
 
 image::../Diagrammes/Sequence/DSProfil.png[DSProfil]
 
-==== 3.3.5 Avis
+==== 2.3.5 Avis
 
 image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
 
@@ -192,16 +192,22 @@ image::../Diagrammes/Sequence/DSAvis.png[DSAvis]
 
 === 3.1 Spécifique au client
 
-image::../Diagrammes/DSmétier.png[DSM]
+image::../Diagrammes/Metier/DCmétier.png[DSM]
 
 === 3.2 Spécifique à l'administrateur
 
 == 4.  Diagramme des classes de conception
 === 4.1  Recherche d'un produit
 
+image::../Diagrammes/Conception/recherche.png[recherche]
+
 === 4.2  Visualisation d'un produit
 
+image::../Diagrammes/Conception/consult.png[consult]
+
 === 4.3  Ajouter au panier
+
+image::../Diagrammes/Conception/panierr.png[panier]
 
 == Conclusion
 
