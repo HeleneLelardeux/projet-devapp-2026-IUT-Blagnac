@@ -201,15 +201,15 @@ image::../Diagrammes/Métier/DM_Administrateur.png[DCM]
 == 4.  Diagramme des classes de conception
 === 4.1  Recherche d'un produit
 
-image::../Diagrammes/Conception/recherchee.png[recherche, width=400]
+image::../Diagrammes/Conception/DCCrecherche.png[recherche, width=400]
 
 === 4.2  Visualisation d'un produit
 
-image::../Diagrammes/Conception/consul.png[consul, width=400]
+image::../Diagrammes/Conception/DCCconsult.png[consul, width=400]
 
 === 4.3  Ajouter au panier
 
-image::../Diagrammes/Conception/panier.png[panier, width=400]
+image::../Diagrammes/Conception/DCCpanier.png[panier, width=400]
 
 == Conclusion
 
