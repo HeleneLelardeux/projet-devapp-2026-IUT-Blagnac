@@ -10,7 +10,7 @@
 
 [cols="1,1,1,1,1"]
 |===
-|Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
+|Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-Andrei FENG
 |===
 
 == Sommaire
@@ -259,6 +259,8 @@ image::../Diagrammes/Conception/DCCpanier.png[panier, width=400]
 [[conclusion]]
 == Conclusion
 
-Ce document illustre donc comment nous souhaitons articuler la base de données afin de répondre au mieux et efficacement aux missions que doit remplir le site final.
-Cependant il est bon de noter que le projet s’incrit dans un apprentissage scolaire et qu’il est écrit avant tout développement et sera évalué avant que d’éventuelles mises à jour se montrent pertinentes, il n’est donc pas à exclure que certaines stratégies.
-Les prochains objectifs de l’équipe seront de mettre en place une ébauche de site munie d’une base de donnée fonctionnelle afin d’avoir une base à présenter et améliorer au cours des prochains sprints.
+Le document de conception du projet Arcania formalise l’architecture fonctionnelle et technique du site e‑commerce, assurant la cohérence entre les besoins des utilisateurs, les processus métiers et les objectifs stratégiques. Les cas d’utilisation, les séquences système et les diagrammes de classes définissent clairement les interactions, les flux d’information et les fonctionnalités essentielles de la plateforme.
+
+Cette approche vise à offrir une expérience utilisateur fluide et sécurisée, tout en permettant une gestion efficace des produits, des stocks et des comptes clients et administrateurs. Elle garantit également modularité et évolutivité, afin d’accompagner le développement futur et l’expansion internationale de la marque.
+
+Les prochaines étapes consisteront à développer une première version fonctionnelle du site avec une base de données opérationnelle, permettant de tester les fonctionnalités clés et d’optimiser la solution au fil des sprints suivants.
