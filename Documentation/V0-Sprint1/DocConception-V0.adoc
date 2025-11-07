@@ -60,7 +60,7 @@ Fournir une console d’administration complète, permettant la gestion des prod
 | US15  | En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site. | CU15 : Gérer les stocks en tant qu’administrateur
 | US16  | En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour | CU16 : Modifier mes informations utilisateur
 | US17  | En tant qu’utilisateur, je veux accéder à une page d’accueil claire et attrayante afin de découvrir les produits phares et naviguer facilement dans le site. | CU17 : Accéder à la page d’accueil
-| US18  | En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise. | US18 : Adapter le site pour tous types d’écrans
+| US18  | En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise. | CU18 : Adapter le site pour tous types d’écrans
 |===
 
 
