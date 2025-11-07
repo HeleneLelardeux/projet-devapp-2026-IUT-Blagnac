@@ -139,13 +139,13 @@ image::../Diagrammes/Sequence/DSCompte.png[DSCompte]
 
 image::../Diagrammes/Sequence/DSNavEtFiltre.png[DSNavEtFiltre]
 
-==== 2.3.3 Consultation des produits
+==== 2.3.3 Achat
 
-image::../Diagrammes/Sequence/DSProduits.png[DSProduit]
+image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
 
 ==== 2.3.4 Achat
 
-image::../Diagrammes/Sequence/DSAchat.png[DSAchat]
+image::../Diagrammes/Sequence/DSProfil.png[DSProfil]
 
 ==== 3.3.5 Avis
 
