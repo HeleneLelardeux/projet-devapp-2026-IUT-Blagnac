@@ -1,15 +1,11 @@
-# projet_etudiant_complet_commentaires.py
-# Version étudiant très commentée : programme d'ordonnancement avec CPU et RAM
-# Chaque étape est expliquée pour que l'on comprenne tout.
 
 import os
 
 # afficher le répertoire courant juste pour savoir où on est
 print("Répertoire courant :", os.getcwd())
 
-# -------------------------------------------------------------
+
 # Fonction pour lire la liste des processus depuis un fichier CSV
-# -------------------------------------------------------------
 def lire_processus(fichier):
     # liste qui va contenir tous les processus
     liste = []
@@ -33,13 +29,12 @@ def lire_processus(fichier):
     f.close()  # fermer le fichier
     return liste  # renvoyer la liste complète
 
-# -------------------------------------------------------------
+
 # Fonction pour lire les ressources disponibles (CPU et RAM)
-# -------------------------------------------------------------
 def lire_ressources(fichier):
     r = {}  # dictionnaire pour stocker les ressources
-    r["cpus"] = 1  # valeur par défaut si non précisée
-    r["ram"] = 0   # valeur par défaut si non précisée
+    r["cpus"] = 1  # valeur par défaut 
+    r["ram"] = 0   # valeur par défaut
     f = open(fichier, "r")
     lignes = f.readlines()
     for l in lignes:
@@ -56,9 +51,8 @@ def lire_ressources(fichier):
     f.close()
     return r  # renvoyer le dictionnaire avec cpus et ram
 
-# -------------------------------------------------------------
+
 # Fonction pour lire le fichier de configuration
-# -------------------------------------------------------------
 def lire_config(fichier):
     config = {}
     f = open(fichier, "r")
@@ -73,168 +67,139 @@ def lire_config(fichier):
     f.close()
     return config
 
-# -------------------------------------------------------------
-# FIFO simple avec prise en compte des ressources
-# -------------------------------------------------------------
-def fifo(processus, ressources):
-    ncpu = ressources["cpus"]  # nombre de CPU disponibles
-    ramtot = ressources["ram"]  # RAM totale disponible
-    cpu_libre = []  # liste qui contient le temps jusqu'où chaque CPU est occupé
-    for i in range(ncpu):
-        cpu_libre.append(0)  # au départ tous les CPU sont libres à t=0
-    res = []  # liste pour stocker le résultat final
-
-    for p in processus:  # parcourir les processus dans l'ordre
-        t = p["arrivee"]  # temps d'arrivée du processus
-        d = p["duree"]    # durée du processus
-        ramp = p["ram"]   # RAM nécessaire pour ce processus
-
-        # chercher le CPU qui se libère le plus tôt
-        mini = 0
-        for i in range(ncpu):
-            if cpu_libre[i] < cpu_libre[mini]:
-                mini = i
-
-        debut = max(t, cpu_libre[mini])  # le début ne peut pas être avant l'arrivée
-
-        # vérifier la RAM disponible au moment du début
-        ramutil = 0
-        for s in res:  # regarder les processus déjà planifiés
-            if not (debut >= s[2] or debut + d <= s[1]):  # s'il y a chevauchement
-                for pp in processus:
-                    if pp["id"] == s[0]:
-                        ramutil += pp["ram"]  # ajouter la RAM utilisée
-                        break
-
-        # si la RAM n'est pas suffisante, on décale le début
-        while ramutil + ramp > ramtot:
-            debut += 1  # décaler d'une unité de temps
-            ramutil = 0
-            for s in res:
-                if not (debut >= s[2] or debut + d <= s[1]):
-                    for pp in processus:
-                        if pp["id"] == s[0]:
-                            ramutil += pp["ram"]
-                            break
-
-        fin = debut + d  # calculer le temps de fin
-        res.append((p["id"], debut, fin, mini))  # ajouter le segment à la liste
-        cpu_libre[mini] = fin  # mettre à jour le CPU choisi
-
-    return res
-
-# -------------------------------------------------------------
-# Round Robin simple avec CPU + RAM
-# -------------------------------------------------------------
-def round_robin(processus, quantum, ressources):
-    ncpu = ressources["cpus"]
-    ramtot = ressources["ram"]
-
-    # durée restante pour chaque processus
-    duree_rest = {}
+# FIFO
+def fifo(processus):
+    temps = 0
+    res = []
     for p in processus:
-        duree_rest[p["id"]] = p["duree"]
-
-    t = 0  # temps courant
-    res = []  # résultat final
-    file = []  # file des processus prêts
-    cpu_etat = []  # état des CPU : None ou (pid, fin_segment)
-    for i in range(ncpu):
-        cpu_etat.append(None)
-
-    # fonction interne pour calculer la RAM utilisée à un instant t
-    def ram_util(ti):
-        ru = 0
-        for s in res:
-            if s[1] <= ti < s[2]:
-                pid = s[0]
-                for pp in processus:
-                    if pp["id"] == pid:
-                        ru += pp["ram"]
-                        break
-        return ru
-
-    # boucle principale
-    while len(duree_rest) > 0:
-        # ajouter les processus arrivés à la file
-        for p in processus:
-            if p["arrivee"] <= t and p not in file and p["id"] in duree_rest:
-                file.append(p)
-
-        # libérer les CPU dont le segment est terminé
-        for i in range(ncpu):
-            if cpu_etat[i] != None and cpu_etat[i][1] <= t:
-                cpu_etat[i] = None
-
-        # affecter CPU libres
-        for i in range(ncpu):
-            if cpu_etat[i] == None and len(file) > 0:
-                pc = file.pop(0)
-                pid = pc["id"]
-                ramdisp = ramtot - ram_util(t)
-                if pc["ram"] <= ramdisp:
-                    dexec = min(quantum, duree_rest[pid])
-                    debut = t
-                    fin = t + dexec
-                    res.append((pid, debut, fin, i))
-                    cpu_etat[i] = (pid, fin)
-                    duree_rest[pid] -= dexec
-                    if duree_rest[pid] == 0:
-                        del duree_rest[pid]
-                    else:
-                        file.append(pc)
-                else:
-                    file.insert(0, pc)  # remettre le processus en tête si pas assez de RAM
-
-        # avancer le temps
-        fins = []
-        for i in range(ncpu):
-            if cpu_etat[i] != None:
-                fins.append(cpu_etat[i][1])
-        if len(fins) > 0:
-            t = min(fins)  # avancer au prochain événement
-        else:
-            t += 1  # sinon avancer de 1
-
+        # le début c'est le max entre l'arrivée et le temps courant
+        debut = max(temps, p["arrivee"])
+        fin = debut + p["duree"]
+        res.append((p["id"], debut, fin))
+        temps = fin  # avancer le temps
     return res
 
-# -------------------------------------------------------------
+# Round Robin 
+def round_robin(processus, quantum):
+    # créer un dictionnaire avec la durée restante pour chaque processus
+    duree_restante = {p["id"]: p["duree"] for p in processus}
+    
+    temps = 0  # temps courant
+    res = []   # liste pour stocker les segments d'exécution (id, début, fin)
+    
+    file = processus.copy()  # copie de la liste des processus pour simuler une file
+    
+    # boucle principale : tant qu'il reste des processus à exécuter
+    while len(duree_restante) > 0:
+        # parcourir tous les processus dans la file
+        for p in file.copy():  # copie pour pouvoir modifier la file pendant la boucle
+            pid = p["id"]  # identifiant du processus
+            # vérifier si le processus est arrivé et s'il reste du temps
+            if p["arrivee"] <= temps and pid in duree_restante:
+                # durée de ce segment = min(quantum, durée restante)
+                d = min(quantum, duree_restante[pid])
+                debut = temps  # début du segment = temps courant
+                fin = debut + d  # fin du segment
+                res.append((pid, debut, fin))  # ajouter le segment à la liste
+                temps += d  # avancer le temps après ce segment
+                duree_restante[pid] -= d  # réduire le temps restant
+                # supprimer le processus s'il est terminé
+                if duree_restante[pid] <= 0:
+                    del duree_restante[pid]
+
+        # avancer le temps si aucun processus n'est prêt
+        if all(p["arrivee"] > temps for p in file if p["id"] in duree_restante):
+            temps += 1  # incrémenter le temps pour continuer
+
+    return res  # retourner la liste de tous les segments exécutés
+
 # Calculer les métriques : attente moyenne, réponse moyenne, makespan
-# -------------------------------------------------------------
 def calculer_metriques(res, processus):
+    # initialiser les totaux à 0
     attente_total = 0
     reponse_total = 0
 
+    # parcourir tous les processus
     for p in processus:
         pid = p["id"]
-        debut_list = [s[1] for s in res if s[0] == pid]
-        fin_list = [s[2] for s in res if s[0] == pid]
-        if len(debut_list) > 0:
-            debut_eff = min(debut_list)
-            fin_eff = max(fin_list)
-            attente_total += debut_eff - p["arrivee"]
-            reponse_total += fin_eff - p["arrivee"]
 
+        # créer des listes pour stocker tous les débuts et fins du processus
+        debut_list = []
+        fin_list = []
+
+        # parcourir tous les segments exécutés
+        for s in res:
+            # vérifier si le segment correspond au processus courant
+            if s[0] == pid:
+                debut_list.append(s[1])  # ajouter le début
+                fin_list.append(s[2])    # ajouter la fin
+
+        # calculer les métriques pour ce processus
+        if len(debut_list) > 0:
+            debut_eff = debut_list[0]  # on prend le premier début
+            # chercher le plus petit début si plusieurs segments
+            for d in debut_list:
+                if d < debut_eff:
+                    debut_eff = d
+
+            fin_eff = fin_list[0]  # on prend la première fin
+            # chercher le plus grand fin si plusieurs segments
+            for f in fin_list:
+                if f > fin_eff:
+                    fin_eff = f
+
+            # calcul de l'attente et du temps de réponse
+            attente = debut_eff - p["arrivee"]
+            reponse = fin_eff - p["arrivee"]
+
+            attente_total += attente
+            reponse_total += reponse
+
+    # nombre de processus
     n = len(processus)
-    attente_moy = attente_total / n if n > 0 else 0
-    reponse_moy = reponse_total / n if n > 0 else 0
+
+    # calcul des moyennes
+    if n > 0:
+        attente_moy = attente_total / n
+        reponse_moy = reponse_total / n
+    else:
+        attente_moy = 0
+        reponse_moy = 0
+
+    # calcul du makespan = temps de fin du dernier processus
     makespan = 0
-    if len(res) > 0:
-        makespan = max([s[2] for s in res])
+    for s in res:
+        if s[2] > makespan:
+            makespan = s[2]
+
+    # retourner les résultats
     return attente_moy, reponse_moy, makespan
 
-# -------------------------------------------------------------
+
+
 # Écrire les résultats dans un fichier
-# -------------------------------------------------------------
 def ecrire_resultats(fichier, res):
     f = open(fichier, "w")
+    # parcourir tous les segments exécutés
     for s in res:
-        f.write(str(s[0]) + "," + str(s[1]) + "," + str(s[2]) + "," + str(s[3]) + "\n")
+        # récupérer chaque valeur séparément
+        pid = s[0]       # identifiant du processus
+        debut = s[1]     # temps de début
+        fin = s[2]       # temps de fin
+        # vérifier si le segment a un CPU 
+        if len(s) > 3:
+            cpu = s[3]   # numéro du CPU
+        else:
+            cpu = ""     # sinon laisser vide
+
+        # créer la ligne à écrire dans le fichier
+        ligne = str(pid) + "," + str(debut) + "," + str(fin) + "," + str(cpu) + "\n"
+
+        f.write(ligne)
+
     f.close()
 
-# -------------------------------------------------------------
 # Écrire les métriques dans un fichier
-# -------------------------------------------------------------
 def ecrire_metriques(fichier, nom_algo, attente, reponse, makespan):
     f = open(fichier, "a")
     f.write("== " + nom_algo + " ==\n")
@@ -244,9 +209,7 @@ def ecrire_metriques(fichier, nom_algo, attente, reponse, makespan):
     f.write("\n")
     f.close()
 
-# -------------------------------------------------------------
 # Programme principal
-# -------------------------------------------------------------
 def main():
     # lire la config
     config = lire_config("config.txt")
