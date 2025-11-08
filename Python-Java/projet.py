@@ -1,3 +1,22 @@
+# Projet d'ordonnancement de processus
+# --------------------------------------------------
+# Ce programme lit une liste de processus depuis un fichier CSV
+# Chaque processus a : identifiant, date de soumission, durée,
+# RAM nécessaire, priorité et date butoir.
+#
+# Le programme peut exécuter deux algorithmes d'ordonnancement :
+# - FIFO
+# - Round Robin avec un quantum de temps
+#
+# Après exécution, le programme écrit :
+# 1. Les résultats de l'ordonnancement dans des fichiers CSV
+#    (début, fin, CPU utilisé pour chaque processus)
+# 2. Les métriques globales : attente moyenne, temps de réponse
+#    moyen et makespan (fin du dernier processus)
+#
+# Le programme lit aussi un fichier de ressources (CPU et RAM)
+# mais il ne limite pas l'exécution en fonction des ressources
+# (je ne sais pas le faire)
 
 import os
 
