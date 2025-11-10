@@ -6,7 +6,8 @@
 == 1.Introduction
 == 2.La structure du code
 
-==3.Les étapes de lancement
+== 3.Les étapes de lancement
 
-==4.Les fichire nécessaires
-==5.Les cas de teste
+== 4.Les fichire nécessaires
+== 5.Les cas de teste
+
