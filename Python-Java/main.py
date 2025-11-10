@@ -1,0 +1,54 @@
+"""Point d'entrée du petit simulateur d'ordonnancement.
+
+Ce fichier lit la configuration, charge les processus et exécute les
+algorithmes demandés (FIFO, RR). Les résultats et métriques sont écrits
+dans les fichiers indiqués par la configuration.
+"""
+
+import os
+from entre_sortie import lire_config, lire_processus, ecrire_resultats, ecrire_metriques
+from ordonnanceurs import fifo, round_robin
+from metrique import calculer_metriques
+
+
+def main():
+    """Fonction principale: orchestrer la lecture, l'exécution et l'écriture.
+
+    Le comportement est piloté par `config.txt` (clé/valeur). Les clés
+    attendues incluent au minimum: process_file, result_file_fifo,
+    result_file_rr, metrics_file, algorithms. Le quantum est optionnel.
+    """
+    # afficher le répertoire courant pour information
+    print("Répertoire courant :", os.getcwd())
+
+    # lire la config
+    config = lire_config("config.txt")
+    file_proc = config["process_file"]
+    file_res_fifo = config["result_file_fifo"]
+    file_res_rr = config["result_file_rr"]
+    file_metrics = config["metrics_file"]
+    quantum = int(config.get("quantum", "2"))
+    algo = config["algorithms"].split(",")
+
+    # lire les processus
+    proc = lire_processus(file_proc)
+
+    # exécuter FIFO si demandé
+    if "FIFO" in algo:
+        r = fifo(proc)
+        ecrire_resultats(file_res_fifo, r)
+        att, rep, mk = calculer_metriques(r, proc)
+        ecrire_metriques(file_metrics, "FIFO", att, rep, mk)
+
+    # exécuter Round Robin si demandé
+    if "RR" in algo:
+        r = round_robin(proc, quantum)
+        ecrire_resultats(file_res_rr, r)
+        att, rep, mk = calculer_metriques(r, proc)
+        ecrire_metriques(file_metrics, "RR", att, rep, mk)
+
+    print("Fin du programme python !")
+
+
+if __name__ == "__main__":
+    main()
