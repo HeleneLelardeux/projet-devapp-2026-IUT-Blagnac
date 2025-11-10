@@ -46,8 +46,8 @@ def lire_processus(fichier):
             p["arrivee"] = int(pieces[1])  # temps d'arrivée
             p["duree"] = int(pieces[2])  # durée nécessaire pour exécuter
             p["ram"] = int(pieces[3])  # RAM nécessaire
-            p["prio"] = int(pieces[4])  # priorité (pas utilisé ici)
-            p["butoir"] = int(pieces[5])  # butoir ou deadline
+            p["r=priorite"] = int(pieces[4])  # priorité (pas utilisé ici)
+            p["deadline"] = int(pieces[5])  # butoir ou deadline
             liste.append(p)  # ajouter le processus à la liste
     f.close()  # fermer le fichier
     return liste  # renvoyer la liste complète
