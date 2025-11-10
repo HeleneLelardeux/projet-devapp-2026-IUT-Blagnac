@@ -1,8 +1,12 @@
 # Projet d'ordonnancement de processus
 # --------------------------------------------------
 # Ce programme lit une liste de processus depuis un fichier CSV
-# Chaque processus a : identifiant, date de soumission, durée,
-# RAM nécessaire, priorité et date butoir.
+# Chaque processus a : 
+# - identifiant
+# - date de soumission
+# - durée
+# - RAM nécessaire
+# - priorité et date butoir.
 #
 # Le programme peut exécuter deux algorithmes d'ordonnancement :
 # - FIFO
@@ -42,8 +46,8 @@ def lire_processus(fichier):
             p["arrivee"] = int(pieces[1])  # temps d'arrivée
             p["duree"] = int(pieces[2])  # durée nécessaire pour exécuter
             p["ram"] = int(pieces[3])  # RAM nécessaire
-            p["prio"] = int(pieces[4])  # priorité (pas utilisé ici)
-            p["butoir"] = int(pieces[5])  # butoir ou deadline
+            p["r=priorite"] = int(pieces[4])  # priorité (pas utilisé ici)
+            p["deadline"] = int(pieces[5])  # butoir ou deadline
             liste.append(p)  # ajouter le processus à la liste
     f.close()  # fermer le fichier
     return liste  # renvoyer la liste complète
