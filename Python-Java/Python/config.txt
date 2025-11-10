@@ -1,0 +1,20 @@
+# Fichier de configuration pour l'ordonnanceur Python
+
+# Chemin vers le fichier CSV des processus
+process_file = processes.csv
+
+# Chemin vers le fichier qui contient les ressources disponibles
+ressources_file = ressources.txt
+
+# Fichiers où stocker les résultats pour chaque algorithme
+result_file_fifo = resultat_fifo.csv
+result_file_rr = resultat_rr.csv
+
+# Fichier où stocker les métriques globales
+metrics_file = metriques.txt
+
+# Algorithmes à exécuter (FIFO et RR)
+algorithms = FIFO,RR
+
+# Quantum pour Round Robin (en unités de temps)
+quantum = 2
