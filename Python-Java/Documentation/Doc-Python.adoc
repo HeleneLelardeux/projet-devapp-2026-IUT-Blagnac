@@ -1,6 +1,4 @@
 = Document de Conception - Partie Système Python (SAÉ 3.01)
-:toc:
-:toclevels: 4
 
 [cols="1,1", options="header"]
 |===
