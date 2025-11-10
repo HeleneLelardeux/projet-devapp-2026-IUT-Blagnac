@@ -33,28 +33,28 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 [options="header"]
 |===
-| Date       | Nom                                       | Lien                                                               | Retour       
-|  07/11     | Doc. Conception. V0                       |                                                                    |
-|  16/11     | Doc. Tec. V0                              |                                                                    | 
-|            | Doc Util V0                               |  link:Documentation/V0/DocUtil-V0.adoc[Lien vers DocUtil V0]       |
-|            | Cahier Recette V0                         |                                                                    |     
-|            | Cahier Tests V0                           |                                                                    |     
-|   noté     | Release V0                                |                                                                    |     
-|  30/11     | Doc Util V1                               |                                                                    |     
-|            | Doc. Tech. V1 + code                      |                                                                    |    
-|            | Cahier Recette V1                         |                                                                    |     
-|            | Cahier Tests V1                           |                                                                    |   
-|   noté     | Release V1                                |                                                                    |     
-|  14/12     | Doc Util V2                               |                                                                    |   
-|            | Doc Tech V2 + code                        |                                                                    |   
-|            | Cahier Recette V2                         |                                                                    | 
-|            | Cahier Tests V2                           |                                                                    |   
-|   noté     | Release V2                                |                                                                    |     
-|  21/12     | Doc Util V3                               |                                                                    |   
-|            | Doc Tech V3 + code                        |                                                                    |   
-|            | Cahier Recette V3                         |                                                                    | 
-|            | Cahier Tests V3                           |                                                                    |     
-|   noté     | Release V3                                |                                                                    |     
+| Date       | Nom                                       | Lien                                                                         | Retour       
+|  07/11     | Doc. Conception. V0                       | link:BD-WEB/Documentation/DocConception-V0.adoc[Lien vers DocConception V0]  |
+|  16/11     | Doc. Tec. V0                              |                                                                              | 
+|            | Doc Util V0                               | link:BD-WEB/Documentation/V0/DocUtil-V0.adoc[Lien vers DocUtil V0]          |
+|            | Cahier Recette V0                         |                                                                              |     
+|            | Cahier Tests V0                           |                                                                              |     
+|   noté     | Release V0                                |                                                                              |     
+|  30/11     | Doc Util V1                               |                                                                              |     
+|            | Doc. Tech. V1 + code                      |                                                                              |    
+|            | Cahier Recette V1                         |                                                                              |     
+|            | Cahier Tests V1                           |                                                                              |   
+|   noté     | Release V1                                |                                                                              |     
+|  14/12     | Doc Util V2                               |                                                                              |   
+|            | Doc Tech V2 + code                        |                                                                              |   
+|            | Cahier Recette V2                         |                                                                              | 
+|            | Cahier Tests V2                           |                                                                              |   
+|   noté     | Release V2                                |                                                                              |     
+|  21/12     | Doc Util V3                               |                                                                              |   
+|            | Doc Tech V3 + code                        |                                                                              |   
+|            | Cahier Recette V3                         |                                                                              | 
+|            | Cahier Tests V3                           |                                                                              |     
+|   noté     | Release V3                                |                                                                              |     
 |====
 Les dépôts non notés permettent d'avoir un retour enseignant pour vous améliorer et participent à la note de suivi de projet. Les dépôts notés sont évalué.
 
