@@ -262,7 +262,7 @@ def main():
         att, rep, mk = calculer_metriques(r, proc)
         ecrire_metriques(file_metrics, "RR", att, rep, mk)
 
-    print("Terminé !")
+    print("Fin du programme python !")
 
 if __name__ == "__main__":
     main()
