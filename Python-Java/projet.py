@@ -1,8 +1,12 @@
 # Projet d'ordonnancement de processus
 # --------------------------------------------------
 # Ce programme lit une liste de processus depuis un fichier CSV
-# Chaque processus a : identifiant, date de soumission, durée,
-# RAM nécessaire, priorité et date butoir.
+# Chaque processus a : 
+# - identifiant
+# - date de soumission
+# - durée
+# - RAM nécessaire
+# - priorité et date butoir.
 #
 # Le programme peut exécuter deux algorithmes d'ordonnancement :
 # - FIFO
