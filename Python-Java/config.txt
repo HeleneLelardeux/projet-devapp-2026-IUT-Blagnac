@@ -1,6 +1,6 @@
 # Fichier de configuration pour l'ordonnanceur Python
 # Chemin vers le fichier CSV des processus
-process_file = processus.csv
+process_file = processes.csv
 
 # Chemin vers le fichier qui contient les ressources disponibles
 ressources_file = ressources.txt
