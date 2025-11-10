@@ -133,10 +133,10 @@ public class ConfigOrdonnanceurController implements Initializable {
         } else {
             // Construire la chaîne des algorithmes sélectionnés
             StringBuilder algos = new StringBuilder();
-            if (temp1.isSelected()) algos.append("FCFS,");
-            if (temp2.isSelected()) algos.append("SJF,");
-            if (temp3.isSelected()) algos.append("PRIORITE,");
-            if (temp4.isSelected()) algos.append("ROUND_ROBIN,");
+            if (temp1.isSelected()) algos.append("placeholder1,");
+            if (temp2.isSelected()) algos.append("placeholder2,");
+            if (temp3.isSelected()) algos.append("placeholder3,");
+            if (temp4.isSelected()) algos.append("placeholder4,");
             
             if (algos.length() > 0) {
                 algos.setLength(algos.length() - 1); // Supprimer la dernière virgule
@@ -193,7 +193,7 @@ public class ConfigOrdonnanceurController implements Initializable {
         
         if (temp4.isSelected()) {
             if (txtQuantum.getText().isEmpty()) {
-                erreurs.append("- Veuillez spécifier un quantum pour l'algorithme Round Robin\n");
+                erreurs.append("- Veuillez spécifier un quantum pour l'algorithme palceholder4 (le round robin(?))\n");
             } else {
                 try {
                     int quantum = Integer.parseInt(txtQuantum.getText());
