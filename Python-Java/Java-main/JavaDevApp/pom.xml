@@ -3,12 +3,12 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>ihm2025</groupId>
-    <artifactId>GestClub</artifactId>
-    <version>3.3</version>
-    <name>GestClub v2</name>
+    <artifactId>JavaDevApp</artifactId>
+    <version>1.0</version>
+    <name>JavaDevApp - Ordonnanceur</name>
 
     <properties>
-        <iut.ihm.mainClass>gestclub.Main</iut.ihm.mainClass>
+        <iut.ihm.mainClass>javadevapp.Main</iut.ihm.mainClass>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
