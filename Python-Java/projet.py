@@ -250,14 +250,14 @@ def main():
 
     # exécuter FIFO si demandé
     if "FIFO" in algo:
-        r = fifo(proc, ressource)
+        r = fifo(proc)
         ecrire_resultats(file_res_fifo, r)
         att, rep, mk = calculer_metriques(r, proc)
         ecrire_metriques(file_metrics, "FIFO", att, rep, mk)
 
     # exécuter Round Robin si demandé
     if "RR" in algo:
-        r = round_robin(proc, quantum, ressource)
+        r = round_robin(proc, quantum)
         ecrire_resultats(file_res_rr, r)
         att, rep, mk = calculer_metriques(r, proc)
         ecrire_metriques(file_metrics, "RR", att, rep, mk)
