@@ -36,7 +36,7 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 | Date       | Nom                                       | Lien                                                                         | Retour       
 |  07/11     | Doc. Conception. V0                       | link:BD-WEB/Documentation/DocConception-V0.adoc[Lien vers DocConception V0]  |
 |  16/11     | Doc. Tec. V0                              |                                                                              | 
-|            | Doc Util V0                               | link:BD-WEB/Documentation/V0/DocUtil-V0.adoc[Lien vers DocUtil V0]          |
+|            | Doc Util V0                               |                                                                              |
 |            | Cahier Recette V0                         |                                                                              |     
 |            | Cahier Tests V0                           |                                                                              |     
 |   noté     | Release V0                                |                                                                              |     
