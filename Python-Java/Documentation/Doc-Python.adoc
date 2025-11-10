@@ -1,0 +1,107 @@
+= Document de Conception - Partie Système Python (SAÉ 3.01)
+:toc:
+:toclevels: 4
+
+[cols="1,1", options="header"]
+|===
+| Version | Date
+| V1.0 | 10 Novembre 2025
+|===
+
+*Équipe :* Groupe 2B2-11
+
+[cols="1,1,1,1,1"]
+|===
+| Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-Andrei FENG
+|===
+
+== Sommaire
+* <<introduction,Introduction>>
+** <<contexte,Contexte>>
+** <<objectifs,Objectifs>>
+* <<structure_code,1. Structure du Code>>
+** <<organisation,1.1 Organisation des fichiers>>
+** <<fonctions,1.2 Description des fonctions principales>>
+* <<execution,2. Exécution du Programme>>
+** <<etapes_lancement,2.1 Étapes de lancement>>
+** <<config,2.2 Contenu du fichier config.txt>>
+* <<fichiers,3. Fichiers d’entrée et de sortie>>
+** <<entree,3.1 Fichiers d’entrée>>
+** <<sortie,3.2 Fichiers de sortie>>
+* <<algorithmes,4. Algorithmes d’ordonnancement>>
+** <<fifo,4.1 FIFO>>
+** <<rr,4.2 Round Robin>>
+* <<metriques,5. Calcul des métriques>>
+* <<tests,6. Cas de tests>>
+** <<nominal,6.1 Cas nominal>>
+** <<simultane,6.2 Arrivées simultanées>>
+** <<erreurs,6.3 Cas d’erreur>>
+* <<conclusion,Conclusion>>
+
+[[introduction]]
+== Introduction
+
+[[contexte]]
+=== Contexte
+
+Ce document décrit la conception et le fonctionnement de la **partie Python** du projet *Système – SAÉ 3.01*, dont l’objectif est de simuler et comparer différents algorithmes d’ordonnancement de processus (FIFO, Round Robin, etc.).  
+Le programme Python s’exécute de manière autonome et génère les fichiers de résultats nécessaires à la partie Java, qui se charge de la visualisation graphique.
+
+[[objectifs]]
+=== Objectifs
+
+- Implémenter deux politiques d’ordonnancement : **FIFO** et **Round Robin**.  
+- Calculer les **métriques globales** (attente moyenne, temps de réponse, makespan).  
+- Gérer la lecture et l’écriture des fichiers de configuration et de résultats.  
+- Permettre un lancement simple depuis un fichier `config.txt`.  
+- Fournir une documentation claire expliquant la structure, les fichiers et les tests.
+
+[[structure_code]]
+== 1. Structure du Code
+
+[[organisation]]
+=== 1.1 Organisation des fichiers
+
+Le dossier `Python-Java` contient les éléments suivants :
+
+|===
+| Fichier | Rôle
+
+| `projet.py` | Code principal de l’ordonnanceur Python.
+| `config.txt` | Fichier de configuration des paramètres du programme.
+| `processus.csv` | Liste des processus à exécuter.
+| `ressources.txt` | Description des ressources disponibles (RAM, CPU).
+| `resultat_fifo.csv` / `resultat_rr.csv` | Résultats d’exécution de chaque algorithme.
+| `metriques.txt` | Fichier contenant les métriques globales calculées.
+|===
+
+[[fonctions]]
+=== 1.2 Description des fonctions principales
+
+|===
+| Fonction | Description
+
+| `lire_processus(fichier)` | Lit les processus depuis le fichier CSV et retourne une liste de dictionnaires.
+| `lire_ressources(fichier)` | Récupère les ressources disponibles (RAM, CPU).
+| `lire_config(fichier)` | Lit les paramètres dans le fichier `config.txt`.
+| `fifo(processus)` | Applique l’ordonnancement **First In First Out**.
+| `round_robin(processus, quantum)` | Applique l’ordonnancement **Round Robin**.
+| `calculer_metriques(res, processus)` | Calcule les temps d’attente, de réponse et le makespan.
+| `ecrire_resultats(fichier, res)` | Écrit les résultats d’exécution dans un CSV.
+| `ecrire_metriques(fichier, algo, attente, reponse, makespan)` | Écrit les métriques globales.
+| `main()` | Fonction principale : exécution complète du programme.
+|===
+
+[[execution]]
+== 2. Exécution du Programme
+
+[[etapes_lancement]]
+=== 2.1 Étapes de lancement
+
+1. Placer tous les fichiers nécessaires dans le même dossier (`Python-Java`).  
+2. Vérifier les chemins indiqués dans `config.txt`.  
+3. Lancer le script en ligne de commande :
++
+```bash
+cd Python-Java
+python projet.py
