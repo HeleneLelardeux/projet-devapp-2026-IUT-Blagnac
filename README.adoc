@@ -12,7 +12,7 @@ Le Site Arcania est réalisé par::
 - https://github.com/MathisAmamou[Mathis Amamou] : Développeur
 - https://github.com/hanhai9[Jinhai-andrei Feng] : Développeur
 
-Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.fr[EP, LP]
+Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.fr[EP] / mailto:ludo.pradel@protonmail.com[LP]
 
 == Contexte général du projet
 
