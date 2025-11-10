@@ -27,6 +27,8 @@ import os
 # afficher le répertoire courant juste pour savoir où on est
 print("Répertoire courant :", os.getcwd())
 
+#########################################################################################################
+##### FONCTIONS DE LECTURE ET D'ÉCRITURE ##############################################################
 
 # Fonction pour lire la liste des processus depuis un fichier CSV
 def lire_processus(fichier):
@@ -90,6 +92,10 @@ def lire_config(fichier):
     f.close()
     return config
 
+
+######################################################################################################""
+##### LES POLITIQUES D'ORDONNANCEMENT ##############################################################
+
 # FIFO
 def fifo(processus):
     temps = 0
@@ -102,7 +108,7 @@ def fifo(processus):
         temps = fin  # avancer le temps
     return res
 
-# Round Robin 
+# ROUND ROBIN 
 def round_robin(processus, quantum):
     # créer un dictionnaire avec la durée restante pour chaque processus
     duree_restante = {p["id"]: p["duree"] for p in processus}
@@ -135,6 +141,10 @@ def round_robin(processus, quantum):
             temps += 1  # incrémenter le temps pour continuer
 
     return res  # retourner la liste de tous les segments exécutés
+
+
+#############################################################################################################
+##### FONCTIONS DE CALCUL DES MÉTRIQUES ET D'ÉCRITURE DES RÉSULTATS DANS LES FICHIERS CSV  #######################################
 
 # Calculer les métriques : attente moyenne, réponse moyenne, makespan
 def calculer_metriques(res, processus):
@@ -232,7 +242,9 @@ def ecrire_metriques(fichier, nom_algo, attente, reponse, makespan):
     f.write("\n")
     f.close()
 
-# Programme principal
+###########################################################################################################
+##### PROGRAMME PRINCIPAL ###########################################################################
+
 def main():
     # lire la config
     config = lire_config("config.txt")
