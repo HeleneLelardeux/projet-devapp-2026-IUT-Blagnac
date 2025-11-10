@@ -42,14 +42,14 @@
 [[contexte]]
 === Contexte
 
-Ce document décrit la conception et le fonctionnement de la **partie Python** du projet *Système – SAÉ 3.01*, dont l’objectif est de simuler et comparer différents algorithmes d’ordonnancement de processus (FIFO, Round Robin, etc.).  
-Le programme Python s’exécute de manière autonome et génère les fichiers de résultats nécessaires à la partie Java, qui se charge de la visualisation graphique.
+Ce document décrit la conception et le fonctionnement de la partie Python du projet Système – SAÉ 3.01, dont l’objectif est de simuler et comparer différents algorithmes d’ordonnancement de processus (FIFO, Round Robin, etc.).  
+Le programme Python s’exécute de manière autonome et génère les fichiers de résultats nécessaires à la partie Java, qui se chargera dans une seconde partie de la visualisation graphique.
 
 [[objectifs]]
 === Objectifs
 
-- Implémenter deux politiques d’ordonnancement : **FIFO** et **Round Robin**.  
-- Calculer les **métriques globales** (attente moyenne, temps de réponse, makespan).  
+- Implémenter deux politiques d’ordonnancement minimum: FIFO et Round Robin.  
+- Calculer les métriques globales (attente moyenne, temps de réponse, makespan).  
 - Gérer la lecture et l’écriture des fichiers de configuration et de résultats.  
 - Permettre un lancement simple depuis un fichier `config.txt`.  
 - Fournir une documentation claire expliquant la structure, les fichiers et les tests.
@@ -68,7 +68,6 @@ Le dossier `Python-Java` contient les éléments suivants :
 | `projet.py` | Code principal de l’ordonnanceur Python.
 | `config.txt` | Fichier de configuration des paramètres du programme.
 | `processus.csv` | Liste des processus à exécuter.
-| `ressources.txt` | Description des ressources disponibles (RAM, CPU).
 | `resultat_fifo.csv` / `resultat_rr.csv` | Résultats d’exécution de chaque algorithme.
 | `metriques.txt` | Fichier contenant les métriques globales calculées.
 |===
