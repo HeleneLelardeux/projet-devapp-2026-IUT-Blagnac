@@ -156,12 +156,25 @@ Contient les chemins et paramètres du programme (voir section précédente).
 ==== resultat_fifo.csv / resultat_rr.csv
 Contiennent les segments d’exécution au format :
 
-[source,csv]
+[resultat_fifo.csv]
 ----
 pid,debut,fin
 P1,0,5
 P2,5,8
-P3,8,10
+P3,8,14
+----
+
+[resultat_rr.csv]
+----
+pid,debut,fin
+P1	0	2	
+P2	2	4	
+P3	4	6	
+P1	6	8	
+P2	8	9	
+P3	9	11	
+P1	11	12	
+P3	12	14
 ----
 
 ==== metriques.txt
@@ -169,14 +182,15 @@ P3,8,10
 [source,txt]
 ----
 == FIFO ==
-attente_moy: 1.0
-reponse_moy: 6.0
-makespan: 10
+attente_moy: 3.3333333333333335
+reponse_moy: 8.0
+makespan: 14
 
 == RR ==
-attente_moy: 2.33
-reponse_moy: 7.0
-makespan: 10
+attente_moy: 1.0
+reponse_moy: 10.666666666666666
+makespan: 14
+
 ----
 
 [[algorithmes]]
