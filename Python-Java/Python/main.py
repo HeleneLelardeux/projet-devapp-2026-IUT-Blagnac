@@ -1,7 +1,7 @@
 """Point d'entrée du petit simulateur d'ordonnancement.
 
 Ce fichier lit la configuration, charge les processus et exécute les
-algorithmes demandés (FIFO, RR). Les résultats et métriques sont écrits
+algorithmes demandés. Les résultats et métriques sont écrits
 dans les fichiers indiqués par la configuration.
 """
 
