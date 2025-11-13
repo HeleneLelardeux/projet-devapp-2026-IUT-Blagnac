@@ -323,8 +323,8 @@ RR garantit une alternance équitable entre les processus disponibles.
 [[erreur]]
 === 6.3 Cas d’erreur
 
-- Fichier de configuration manquant → erreur Python.  
-- Fichier de processus vide → makespan = 0.  
+- Fichier de configuration manquant → FileNotFoundError: [Errno 2] No such file or directory: 'config.txt' 
+- Fichier de processus vide → attente_moy: 0 reponse_moy: 0 makespan = 0.  
 - Quantum non numérique → exception lors de la conversion `int()`.
 
 [[conclusion]]
