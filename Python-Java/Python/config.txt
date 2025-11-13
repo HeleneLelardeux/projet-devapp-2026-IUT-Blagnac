@@ -9,12 +9,13 @@ ressources_file = ressources.txt
 # Fichiers où stocker les résultats pour chaque algorithme
 result_file_fifo = resultat_fifo.csv
 result_file_rr = resultat_rr.csv
+result_file_priorite = resultat_priorite.csv
 
 # Fichier où stocker les métriques globales
 metrics_file = metriques.txt
 
-# Algorithmes à exécuter (FIFO et RR)
-algorithms = FIFO,RR
+# Algorithmes à exécuter (FIFO, RR et PRIORITE)
+algorithms = FIFO,RR,PRIORITE
 
 # Quantum pour Round Robin (en unités de temps)
 quantum = 2
