@@ -99,6 +99,35 @@ Le dossier `Python-Java` contient les éléments suivants :
 2. Vérifier les chemins indiqués dans `config.txt`.  
 3. Lancer le script en ligne de commande :
 +
-```bash
+bash
+----
 cd Python-Java
 python projet.py
+----
+
+[[config]]
+=== 2.2 Contenu du fichier `config.txt`
+
+[source,ini]
+----
+# Fichier de configuration pour l'ordonnanceur Python
+
+process_file = processes.csv
+ressources_file = ressources.txt
+
+result_file_fifo = resultat_fifo.csv
+result_file_rr = resultat_rr.csv
+metrics_file = metriques.txt
+
+algorithms = FIFO,RR
+quantum = 2
+----
+
+*Explications :*
+
+- `process_file` : nom du fichier CSV contenant les processus.  
+- `result_file_fifo` / `result_file_rr` : fichiers de résultats pour chaque algorithme.  
+- `metrics_file` : fichier où les moyennes sont enregistrées.  
+- `algorithms` : liste des algorithmes à exécuter.  
+- `quantum` : quantum de temps pour Round Robin (par défaut : 2).  
+
