@@ -7,7 +7,7 @@ dans les fichiers indiqués par la configuration.
 
 import os
 from entre_sortie import lire_config, lire_processus, ecrire_resultats, ecrire_metriques
-from ordonnanceurs import fifo, round_robin
+from ordonnanceurs import fifo, priorite, round_robin
 from metrique import calculer_metriques
 
 
@@ -26,6 +26,7 @@ def main():
     file_proc = config["process_file"]
     file_res_fifo = config["result_file_fifo"]
     file_res_rr = config["result_file_rr"]
+    file_res_priorite = config["result_file_priorite"]
     file_metrics = config["metrics_file"]
     quantum = int(config.get("quantum", "2"))
     algo = config["algorithms"].split(",")
@@ -46,6 +47,12 @@ def main():
         ecrire_resultats(file_res_rr, r)
         att, rep, mk = calculer_metriques(r, proc)
         ecrire_metriques(file_metrics, "RR", att, rep, mk)
+
+    if "PRIORITE" in algo:
+        r = priorite(proc)
+        ecrire_resultats(file_res_priorite, r)
+        att, rep, mk = calculer_metriques(r, proc)
+        ecrire_metriques(file_metrics, "PRIORITE", att, rep, mk)
 
     print("Fin du programme python !")
 

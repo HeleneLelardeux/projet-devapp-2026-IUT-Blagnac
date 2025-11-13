@@ -62,3 +62,21 @@ def round_robin(processus, quantum):
             temps += 1
 
     return res
+
+def priorite(processus):
+    fich_attente = processus.copy()
+    res = []
+    temps = 0
+
+    while fich_attente:
+        max_p = fich_attente[0]
+        for p in fich_attente:
+            if p["priorite"] > max_p["priorite"]:
+                max_p = p
+        debut = temps
+        fin = debut + max_p["duree"]
+        res.append((max_p["id"], debut, fin))
+        temps = fin
+        fich_attente.remove(max_p)
+
+    return res

@@ -80,7 +80,7 @@ def ecrire_resultats(fichier, res):
             cpu = s[3]
         else:
             cpu = ""
-        ligne = str(pid) + "," + str(debut) + "," + str(fin) + "," + str(cpu) + "\n"
+        ligne = str(pid) + ";" + str(debut) + ";" + str(fin) + ";" + str(cpu) + "\n"
         f.write(ligne)
     f.close()
 
