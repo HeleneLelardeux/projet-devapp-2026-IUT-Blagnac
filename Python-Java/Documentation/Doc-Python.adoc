@@ -99,6 +99,164 @@ Le dossier `Python-Java` contient les éléments suivants :
 2. Vérifier les chemins indiqués dans `config.txt`.  
 3. Lancer le script en ligne de commande :
 +
-```bash
+bash
+----
 cd Python-Java
 python projet.py
+----
+
+[[config]]
+=== 2.2 Contenu du fichier `config.txt`
+
+[source,ini]
+----
+# Fichier de configuration pour l'ordonnanceur Python
+
+process_file = processes.csv
+ressources_file = ressources.txt
+
+result_file_fifo = resultat_fifo.csv
+result_file_rr = resultat_rr.csv
+metrics_file = metriques.txt
+
+algorithms = FIFO,RR
+quantum = 2
+----
+
+*Explications :*
+
+- `process_file` : nom du fichier CSV contenant les processus.  
+- `result_file_fifo` / `result_file_rr` : fichiers de résultats pour chaque algorithme.  
+- `metrics_file` : fichier où les moyennes sont enregistrées.  
+- `algorithms` : liste des algorithmes à exécuter.  
+- `quantum` : quantum de temps pour Round Robin (par défaut : 2).  
+
+[[fichiers]]
+== 3. Fichiers d’entrée et de sortie
+
+[[entree]]
+=== 3.1 Fichiers d’entrée
+
+==== processes.csv
+
+[cols="1,1,1,1,1,1", options="header"]
+|===
+| id | arrivee | duree | ram | priorite | deadline
+| P1 | 0 | 5 | 512 | 10 | 20
+| P2 | 1 | 3 | 256 | 5 | 15
+| P3 | 2 | 6 | 1024 | 7 | 30
+|===
+
+==== config.txt
+Contient les chemins et paramètres du programme (voir section précédente).
+
+[[sortie]]
+=== 3.2 Fichiers de sortie
+
+==== resultat_fifo.csv / resultat_rr.csv
+Contiennent les segments d’exécution au format :
+
+[source,csv]
+----
+pid,debut,fin
+P1,0,5
+P2,5,8
+P3,8,10
+----
+
+==== metriques.txt
+
+[source,txt]
+----
+== FIFO ==
+attente_moy: 1.0
+reponse_moy: 6.0
+makespan: 10
+
+== RR ==
+attente_moy: 2.33
+reponse_moy: 7.0
+makespan: 10
+----
+
+[[algorithmes]]
+== 4. Algorithmes d’ordonnancement
+
+[[fifo]]
+=== 4.1 FIFO (First In, First Out)
+
+*Principe :*  
+Les processus sont exécutés dans l’ordre de leur arrivée.  
+Chaque processus s’exécute jusqu’à sa fin avant le suivant.
+
+*Avantages :* simple et déterministe.  
+*Inconvénient :* défavorable aux petits processus (effet de convoyage).
+
+[[rr]]
+=== 4.2 Round Robin (RR)
+
+*Principe :*  
+Chaque processus reçoit une *tranche de temps* (quantum).  
+Lorsqu’un processus n’a pas terminé, il retourne à la fin de la file.
+
+*Avantages :* équitable et réactif.  
+*Inconvénients :* nombreux changements de contexte, dépend du quantum.
+
+[[métriques]]
+== 5. Calcul des métriques
+
+Les métriques sont calculées à partir de la liste des segments `(pid, debut, fin)` et de la définition initiale des processus.
+
+Formules utilisées :
+
+- Temps d’attente (Wi) = début_exécution − arrivée  
+- Temps de réponse (Ri) = fin_exécution − arrivée  
+- Makespan (M) = temps de fin du dernier processus  
+
+Les moyennes sont calculées comme suit :
+
+[source,python]
+----
+attente_moy = sum(Wi) / n
+reponse_moy = sum(Ri) / n
+----
+
+[[tests]]
+== 6. Cas de tests
+
+[[nominal]]
+=== 6.1 Cas nominal
+
+Processus avec arrivées décalées :
+
+[cols="1,1,1", options="header"]
+|===
+| id | arrivee | duree
+| P1 | 0 | 4
+| P2 | 2 | 3
+| P3 | 4 | 1
+|===
+
+*Résultats attendus :*
+
+- **FIFO :** exécution séquentielle (P1 → P2 → P3)  
+- **RR (quantum=2)** : alternance P1–P2–P1–P3...
+
+[[simultane]]
+=== 6.2 Arrivées simultanées
+
+Si plusieurs processus arrivent au même moment, ils sont exécutés dans l’ordre d’apparition dans le fichier CSV.  
+RR garantit une alternance équitable entre les processus disponibles.
+
+[[erreur]]
+=== 6.3 Cas d’erreur
+
+- Fichier de configuration manquant → erreur Python.  
+- Fichier de processus vide → makespan = 0.  
+- Quantum non numérique → exception lors de la conversion `int()`.
+
+[[conclusion]]
+== Conclusion
+
+Ce simulateur Python implémente les principes fondamentaux de l’ordonnancement de processus :  
+lecture des fichiers, gestion du temps, exécution séquentielle, et calcul des métriques.  
