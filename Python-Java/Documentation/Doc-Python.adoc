@@ -131,8 +131,10 @@ quantum = 2
 - `algorithms` : liste des algorithmes à exécuter.  
 - `quantum` : quantum de temps pour Round Robin (par défaut : 2).  
 
+[[fichiers]]
 == 3. Fichiers d’entrée et de sortie
 
+[[entree]]
 === 3.1 Fichiers d’entrée
 
 ==== processes.csv
@@ -148,6 +150,7 @@ quantum = 2
 ==== config.txt
 Contient les chemins et paramètres du programme (voir section précédente).
 
+[[sortie]]
 === 3.2 Fichiers de sortie
 
 ==== resultat_fifo.csv / resultat_rr.csv
@@ -176,8 +179,10 @@ reponse_moy: 7.0
 makespan: 10
 ----
 
+[[algorithmes]]
 == 4. Algorithmes d’ordonnancement
 
+[[fifo]]
 === 4.1 FIFO (First In, First Out)
 
 *Principe :*  
@@ -187,6 +192,7 @@ Chaque processus s’exécute jusqu’à sa fin avant le suivant.
 *Avantages :* simple et déterministe.  
 *Inconvénient :* défavorable aux petits processus (effet de convoyage).
 
+[[rr]]
 === 4.2 Round Robin (RR)
 
 *Principe :*  
@@ -196,6 +202,7 @@ Lorsqu’un processus n’a pas terminé, il retourne à la fin de la file.
 *Avantages :* équitable et réactif.  
 *Inconvénients :* nombreux changements de contexte, dépend du quantum.
 
+[[métriques]]
 == 5. Calcul des métriques
 
 Les métriques sont calculées à partir de la liste des segments `(pid, debut, fin)` et de la définition initiale des processus.
@@ -214,8 +221,10 @@ attente_moy = sum(Wi) / n
 reponse_moy = sum(Ri) / n
 ----
 
+[[tests]]
 == 6. Cas de tests
 
+[[nominal]]
 === 6.1 Cas nominal
 
 Processus avec arrivées décalées :
@@ -233,17 +242,20 @@ Processus avec arrivées décalées :
 - **FIFO :** exécution séquentielle (P1 → P2 → P3)  
 - **RR (quantum=2)** : alternance P1–P2–P1–P3...
 
+[[simultane]]
 === 6.2 Arrivées simultanées
 
 Si plusieurs processus arrivent au même moment, ils sont exécutés dans l’ordre d’apparition dans le fichier CSV.  
 RR garantit une alternance équitable entre les processus disponibles.
 
+[[erreur]]
 === 6.3 Cas d’erreur
 
 - Fichier de configuration manquant → erreur Python.  
 - Fichier de processus vide → makespan = 0.  
 - Quantum non numérique → exception lors de la conversion `int()`.
 
+[[conclusion]]
 == Conclusion
 
 Ce simulateur Python implémente les principes fondamentaux de l’ordonnancement de processus :  
