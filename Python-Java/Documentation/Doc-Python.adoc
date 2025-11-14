@@ -473,7 +473,8 @@ Si plusieurs processus arrivent au même moment :
 - **Fichier de processus vide** → attente_moy: 0, reponse_moy: 0, makespan: 0.  
 - **Quantum non numérique** → exception lors de la conversion `int()`.
 - **Clé manquante dans config.txt** → `KeyError` lors de l'accès aux paramètres.
-- **
+- **Si cpu=0**→ ZeroDivisionError: integer modulo by zero
+- **Si RAM n'est pas suffisante.**
 
 [[conclusion]]
 == Conclusion
