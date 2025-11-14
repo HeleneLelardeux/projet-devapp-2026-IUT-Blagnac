@@ -6,7 +6,7 @@ dans les fichiers indiqués par la configuration.
 """
 
 import os
-from entre_sortie import lire_config, lire_processus, ecrire_resultats, ecrire_metriques
+from entre_sortie import lire_config, lire_processus, ecrire_resultats, ecrire_metriques , lire_ressources
 from ordonnanceurs import fifo, priorite, round_robin
 from metrique import calculer_metriques
 
