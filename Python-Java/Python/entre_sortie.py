@@ -2,7 +2,7 @@
 
 Ce module fournit des fonctions simples de lecture/écriture pour le projet:
 - lire_processus: lire la liste des processus depuis un fichier CSV
-- lire_config: lire les paires cle=valeur depuis un fichier de configuration
+- lire_config: lire les paires cle/valeur depuis un fichier de configuration
 - ecrire_resultats: écrire les segments d'exécution (pid, debut, fin, cpu)
 - ecrire_metriques: append des métriques calculées dans un fichier
 
@@ -80,7 +80,7 @@ def ecrire_resultats(fichier, res):
             cpu = s[3]
         else:
             cpu = ""
-        ligne = str(pid) + ";" + str(debut) + ";" + str(fin) + ";" + str(cpu) + "\n"
+        ligne = str(pid) + "," + str(debut) + "," + str(fin) + "," + str(cpu) + "\n"
         f.write(ligne)
     f.close()
 

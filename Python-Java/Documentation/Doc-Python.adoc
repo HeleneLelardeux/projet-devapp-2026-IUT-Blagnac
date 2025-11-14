@@ -3,7 +3,7 @@
 [cols="1,1", options="header"]
 |===
 | Version | Date
-| V1.0 | 10 Novembre 2025
+| V0 | 10 Novembre 2025
 |===
 
 *Équipe :* Groupe 2B2-11
@@ -23,17 +23,18 @@
 * <<execution,2. Exécution du Programme>>
 ** <<etapes_lancement,2.1 Étapes de lancement>>
 ** <<config,2.2 Contenu du fichier config.txt>>
-* <<fichiers,3. Fichiers d’entrée et de sortie>>
-** <<entree,3.1 Fichiers d’entrée>>
+* <<fichiers,3. Fichiers d'entrée et de sortie>>
+** <<entree,3.1 Fichiers d'entrée>>
 ** <<sortie,3.2 Fichiers de sortie>>
-* <<algorithmes,4. Algorithmes d’ordonnancement>>
+* <<algorithmes,4. Algorithmes d'ordonnancement>>
 ** <<fifo,4.1 FIFO>>
 ** <<rr,4.2 Round Robin>>
+** <<priorite,4.3 Priorité>>
 * <<metriques,5. Calcul des métriques>>
 * <<tests,6. Cas de tests>>
 ** <<nominal,6.1 Cas nominal>>
 ** <<simultane,6.2 Arrivées simultanées>>
-** <<erreurs,6.3 Cas d’erreur>>
+** <<erreurs,6.3 Cas d'erreur>>
 * <<conclusion,Conclusion>>
 
 [[introduction]]
@@ -42,15 +43,15 @@
 [[contexte]]
 === Contexte
 
-Ce document décrit la conception et le fonctionnement de la partie Python du projet Système – SAÉ 3.01, dont l’objectif est de simuler et comparer différents algorithmes d’ordonnancement de processus (FIFO, Round Robin, etc.).  
-Le programme Python s’exécute de manière autonome et génère les fichiers de résultats nécessaires à la partie Java, qui se chargera dans une seconde partie de la visualisation graphique.
+Ce document décrit la conception et le fonctionnement de la partie Python du projet Système – SAÉ 3.01, dont l'objectif est de simuler et comparer différents algorithmes d'ordonnancement de processus (FIFO, Round Robin, Priorité).  
+Le programme Python s'exécute de manière autonome et génère les fichiers de résultats nécessaires à la partie Java, qui se chargera dans une seconde partie de la visualisation graphique.
 
 [[objectifs]]
 === Objectifs
 
-- Implémenter deux politiques d’ordonnancement minimum: FIFO et Round Robin.  
+- Implémenter trois politiques d'ordonnancement : FIFO, Round Robin et Priorité.  
 - Calculer les métriques globales (attente moyenne, temps de réponse, makespan).  
-- Gérer la lecture et l’écriture des fichiers de configuration et de résultats.  
+- Gérer la lecture et l'écriture des fichiers de configuration et de résultats.  
 - Permettre un lancement simple depuis un fichier `config.txt`.  
 - Fournir une documentation claire expliquant la structure, les fichiers et les tests.
 
@@ -60,33 +61,59 @@ Le programme Python s’exécute de manière autonome et génère les fichiers d
 [[organisation]]
 === 1.1 Organisation des fichiers
 
-Le dossier `Python-Java` contient les éléments suivants :
+Le projet contient les fichiers suivants :
 
 |===
 | Fichier | Rôle
 
-| `projet.py` | Code principal de l’ordonnanceur Python.
+| `main.py` | Point d'entrée du programme - orchestre l'exécution.
+| `ordonnanceurs.py` | Implémente les algorithmes FIFO, Round Robin et Priorité.
+| `metrique.py` | Calcule les métriques d'ordonnancement.
+| `entre_sortie.py` | Gère la lecture/écriture des fichiers.
 | `config.txt` | Fichier de configuration des paramètres du programme.
-| `processus.csv` | Liste des processus à exécuter.
-| `resultat_fifo.csv` / `resultat_rr.csv` | Résultats d’exécution de chaque algorithme.
+| `processes.csv` | Liste des processus à exécuter.
+| `resultat_fifo.csv` / `resultat_rr.csv` / `resultat_priorite.csv` | Résultats d'exécution de chaque algorithme.
 | `metriques.txt` | Fichier contenant les métriques globales calculées.
 |===
 
 [[fonctions]]
 === 1.2 Description des fonctions principales
 
+==== Module entre_sortie.py
+
 |===
 | Fonction | Description
 
-| `lire_processus(fichier)` | Lit les processus depuis le fichier CSV et retourne une liste de dictionnaires.
-| `lire_ressources(fichier)` | Récupère les ressources disponibles (RAM, CPU).
-| `lire_config(fichier)` | Lit les paramètres dans le fichier `config.txt`.
-| `fifo(processus)` | Applique l’ordonnancement **First In First Out**.
-| `round_robin(processus, quantum)` | Applique l’ordonnancement **Round Robin**.
-| `calculer_metriques(res, processus)` | Calcule les temps d’attente, de réponse et le makespan.
-| `ecrire_resultats(fichier, res)` | Écrit les résultats d’exécution dans un CSV.
-| `ecrire_metriques(fichier, algo, attente, reponse, makespan)` | Écrit les métriques globales.
-| `main()` | Fonction principale : exécution complète du programme.
+| `lire_processus(fichier)` | Lit les processus depuis le fichier CSV et retourne une liste de dictionnaires avec les champs : id, arrivee, duree, ram, priorite, deadline.
+| `lire_config(fichier)` | Lit les paramètres dans le fichier `config.txt` (format clé=valeur).
+| `ecrire_resultats(fichier, res)` | Écrit les segments d'exécution (pid, debut, fin, cpu) dans un fichier CSV.
+| `ecrire_metriques(fichier, algo, attente, reponse, makespan)` | Ajoute (append) les métriques calculées dans le fichier de sortie.
+|===
+
+==== Module ordonnanceurs.py
+
+|===
+| Fonction | Description
+
+| `fifo(processus)` | Applique l'ordonnancement **First In First Out**.
+| `round_robin(processus, quantum)` | Applique l'ordonnancement **Round Robin** avec un quantum configurable.
+| `priorite(processus)` | Applique l'ordonnancement par **Priorité** (valeur la plus élevée = priorité maximale).
+|===
+
+==== Module metrique.py
+
+|===
+| Fonction | Description
+
+| `calculer_metriques(res, processus)` | Calcule les temps d'attente moyen, de réponse moyen et le makespan à partir des segments d'exécution.
+|===
+
+==== Module main.py
+
+|===
+| Fonction | Description
+
+| `main()` | Fonction principale : lit la configuration, charge les processus, exécute les algorithmes demandés et écrit les résultats.
 |===
 
 [[execution]]
@@ -95,15 +122,16 @@ Le dossier `Python-Java` contient les éléments suivants :
 [[etapes_lancement]]
 === 2.1 Étapes de lancement
 
-1. Placer tous les fichiers nécessaires dans le même dossier (`Python-Java`).  
+1. Placer tous les fichiers nécessaires dans le même dossier.  
 2. Vérifier les chemins indiqués dans `config.txt`.  
 3. Lancer le script en ligne de commande :
 +
-bash
+[source,bash]
 ----
-cd Python-Java
-python projet.py
+python main.py
 ----
+
+Le programme affiche le répertoire courant et confirme la fin de l'exécution.
 
 [[config]]
 === 2.2 Contenu du fichier `config.txt`
@@ -112,40 +140,54 @@ python projet.py
 ----
 # Fichier de configuration pour l'ordonnanceur Python
 
+# Chemin vers le fichier CSV des processus
 process_file = processes.csv
+
+# Chemin vers le fichier qui contient les ressources disponibles
 ressources_file = ressources.txt
 
+# Fichiers où stocker les résultats pour chaque algorithme
 result_file_fifo = resultat_fifo.csv
 result_file_rr = resultat_rr.csv
+result_file_priorite = resultat_priorite.csv
+
+# Fichier où stocker les métriques globales
 metrics_file = metriques.txt
 
-algorithms = FIFO,RR
+# Algorithmes à exécuter (FIFO, RR et PRIORITE)
+algorithms = FIFO,RR,PRIORITE
+
+# Quantum pour Round Robin (en unités de temps)
 quantum = 2
 ----
 
 *Explications :*
 
 - `process_file` : nom du fichier CSV contenant les processus.  
-- `result_file_fifo` / `result_file_rr` : fichiers de résultats pour chaque algorithme.  
-- `metrics_file` : fichier où les moyennes sont enregistrées.  
-- `algorithms` : liste des algorithmes à exécuter.  
+- `ressources_file` : fichier contenant les ressources disponibles (non utilisé actuellement).
+- `result_file_fifo` / `result_file_rr` / `result_file_priorite` : fichiers de résultats pour chaque algorithme.  
+- `metrics_file` : fichier où les moyennes sont enregistrées (mode append).  
+- `algorithms` : liste des algorithmes à exécuter séparés par des virgules.  
 - `quantum` : quantum de temps pour Round Robin (par défaut : 2).  
 
 [[fichiers]]
-== 3. Fichiers d’entrée et de sortie
+== 3. Fichiers d'entrée et de sortie
 
 [[entree]]
-=== 3.1 Fichiers d’entrée
+=== 3.1 Fichiers d'entrée
 
 ==== processes.csv
 
-[cols="1,1,1,1,1,1", options="header"]
-|===
-| id | arrivee | duree | ram | priorite | deadline
-| P1 | 0 | 5 | 512 | 10 | 20
-| P2 | 1 | 3 | 256 | 5 | 15
-| P3 | 2 | 6 | 1024 | 7 | 30
-|===
+Format attendu avec en-tête :
+
+----
+id_processus,date_soumission,duree_execution,ram_necessaire,priorite,date_butoir
+P1,0,5,512,10,20
+P2,1,3,256,5,15
+P3,2,6,1024,7,30
+----
+
+*Note :* Les noms de colonnes dans le CSV peuvent différer, mais l'ordre doit correspondre à : id, arrivee, duree, ram, priorite, deadline.
 
 ==== config.txt
 Contient les chemins et paramètres du programme (voir section précédente).
@@ -153,31 +195,22 @@ Contient les chemins et paramètres du programme (voir section précédente).
 [[sortie]]
 === 3.2 Fichiers de sortie
 
-==== resultat_fifo.csv / resultat_rr.csv
-Contiennent les segments d’exécution au format :
+==== resultat_fifo.csv / resultat_rr.csv / resultat_priorite.csv
+Contiennent les segments d'exécution au format CSV sans en-tête :
 
-[resultat_fifo.csv]
+[source]
 ----
-pid,debut,fin
-P1,0,5
-P2,5,8
-P3,8,14
+pid,debut,fin,cpu
+P1,0,5,
+P2,5,8,
+P3,8,14,
 ----
 
-[resultat_rr.csv]
-----
-pid,debut,fin
-P1	0	2	
-P2	2	4	
-P3	4	6	
-P1	6	8	
-P2	8	9	
-P3	9	11	
-P1	11	12	
-P3	12	14
-----
+*Note :* Le champ cpu est actuellement vide mais prévu pour une extension future.
 
 ==== metriques.txt
+
+Le fichier est en mode append, permettant d'accumuler les résultats de plusieurs exécutions :
 
 [source,txt]
 ----
@@ -191,14 +224,20 @@ attente_moy: 1.0
 reponse_moy: 10.666666666666666
 makespan: 14
 
+== PRIORITE ==
+attente_moy: 4.333333333333333
+reponse_moy: 9.0
+makespan: 14
+
 ----
 
 [[algorithmes]]
-== 4. Algorithmes d’ordonnancement
+== 4. Algorithmes d'ordonnancement
 
 [[fifo]]
 === 4.1 FIFO (First In, First Out)
 
+[source,python]
 ----
 def fifo(processus):
     """Ordonnancement FIFO (first-in, first-out).
@@ -220,8 +259,8 @@ def fifo(processus):
 ----
 
 *Principe :*  
-Les processus sont exécutés dans l’ordre de leur arrivée.  
-Chaque processus s’exécute jusqu’à sa fin avant le suivant.
+Les processus sont exécutés dans l'ordre de leur arrivée.  
+Chaque processus s'exécute jusqu'à sa fin avant le suivant.
 
 *Avantages :* simple et déterministe.  
 *Inconvénient :* défavorable aux petits processus (effet de convoyage).
@@ -229,6 +268,7 @@ Chaque processus s’exécute jusqu’à sa fin avant le suivant.
 [[rr]]
 === 4.2 Round Robin (RR)
 
+[source,python]
 ----
 def round_robin(processus, quantum):
     """Ordonnancement Round-Robin simple.
@@ -269,21 +309,96 @@ def round_robin(processus, quantum):
 
 *Principe :*  
 Chaque processus reçoit une *tranche de temps* (quantum).  
-Lorsqu’un processus n’a pas terminé, il retourne à la fin de la file.
+Lorsqu'un processus n'a pas terminé, il retourne à la fin de la file.
 
 *Avantages :* équitable et réactif.  
 *Inconvénients :* nombreux changements de contexte, dépend du quantum.
+
+[[priorite]]
+=== 4.3 Priorité
+
+[source,python]
+----
+def priorite(processus):
+    fich_attente = processus.copy()
+    res = []
+    temps = 0
+
+    while fich_attente:
+        max_p = fich_attente[0]
+        for p in fich_attente:
+            if p["priorite"] > max_p["priorite"]:
+                max_p = p
+        debut = temps
+        fin = debut + max_p["duree"]
+        res.append((max_p["id"], debut, fin))
+        temps = fin
+        fich_attente.remove(max_p)
+
+    return res
+----
+
+*Principe :*  
+Les processus sont exécutés par ordre de priorité décroissante.  
+Le processus avec la priorité la plus élevée (valeur numérique maximale) est exécuté en premier.
+
+*Avantages :* permet de favoriser les processus critiques.  
+*Inconvénients :* risque de famine pour les processus de faible priorité, ne prend pas en compte les dates d'arrivée dans l'implémentation actuelle.
+
+*Note :* L'implémentation actuelle est non-préemptive et ne gère pas les arrivées échelonnées de manière optimale.
 
 [[métriques]]
 == 5. Calcul des métriques
 
 Les métriques sont calculées à partir de la liste des segments `(pid, debut, fin)` et de la définition initiale des processus.
 
+[source,python]
+----
+def calculer_metriques(res, processus):
+    """Calculer les métriques d'ordonnancement.
+
+    Args:
+        res (list of tuple): liste des segments d'exécution (pid, debut, fin)
+        processus (list of dict): descriptions des processus (avec 'id' et 'arrivee')
+
+    Returns:
+        tuple: (attente_moy, reponse_moy, makespan)
+    """
+    attente_total = 0
+    reponse_total = 0
+
+    for p in processus:
+        pid = p["id"]
+        debut_list = []
+        fin_list = []
+
+        for s in res:
+            if s[0] == pid:
+                debut_list.append(s[1])
+                fin_list.append(s[2])
+
+        if len(debut_list) > 0:
+            debut_eff = min(debut_list)
+            fin_eff = max(fin_list)
+            attente = debut_eff - p["arrivee"]
+            reponse = fin_eff - p["arrivee"]
+            attente_total += attente
+            reponse_total += reponse
+
+    n = len(processus)
+    attente_moy = attente_total / n if n > 0 else 0
+    reponse_moy = reponse_total / n if n > 0 else 0
+
+    makespan = max([s[2] for s in res]) if res else 0
+
+    return attente_moy, reponse_moy, makespan
+----
+
 Formules utilisées :
 
-- Temps d’attente (Wi) = début_exécution − arrivée  
-- Temps de réponse (Ri) = fin_exécution − arrivée  
-- Makespan (M) = temps de fin du dernier processus  
+- **Temps d'attente (Wi)** = premier_debut_exécution − arrivée  
+- **Temps de réponse (Ri)** = dernière_fin_exécution − arrivée  
+- **Makespan (M)** = temps de fin du dernier processus  
 
 Les moyennes sont calculées comme suit :
 
@@ -299,36 +414,60 @@ reponse_moy = sum(Ri) / n
 [[nominal]]
 === 6.1 Cas nominal
 
-Processus avec arrivées décalées :
+Processus avec arrivées décalées (données actuelles) :
 
-[cols="1,1,1", options="header"]
+[cols="1,1,1,1,1,1", options="header"]
 |===
-| id | arrivee | duree
-| P1 | 0 | 4
-| P2 | 2 | 3
-| P3 | 4 | 1
+| id | arrivee | duree | ram | priorite | deadline
+| P1 | 0 | 5 | 512 | 10 | 20
+| P2 | 1 | 3 | 256 | 5 | 15
+| P3 | 2 | 6 | 1024 | 7 | 30
 |===
 
 *Résultats attendus :*
 
-- **FIFO :** exécution séquentielle (P1 → P2 → P3)  
-- **RR (quantum=2)** : alternance P1–P2–P1–P3...
+- **FIFO :** P1(0-5) → P2(5-8) → P3(8-14)
+  * attente_moy: 3.33
+  * reponse_moy: 8.0
+  * makespan: 14
+
+- **RR (quantum=2)** : alternance équitable entre les processus
+  * attente_moy: 1.0
+  * reponse_moy: 10.67
+  * makespan: 14
+
+- **PRIORITE :** P1(0-5) → P3(5-11) → P2(11-14) (ordre décroissant de priorité)
+  * attente_moy: 4.33
+  * reponse_moy: 9.0
+  * makespan: 14
 
 [[simultane]]
 === 6.2 Arrivées simultanées
 
-Si plusieurs processus arrivent au même moment, ils sont exécutés dans l’ordre d’apparition dans le fichier CSV.  
-RR garantit une alternance équitable entre les processus disponibles.
+Si plusieurs processus arrivent au même moment :
+- **FIFO** : ils sont exécutés dans l'ordre d'apparition dans le fichier CSV.
+- **RR** : garantit une alternance équitable entre les processus disponibles.
+- **Priorité** : le processus avec la priorité la plus élevée est exécuté en premier.
 
-[[erreur]]
-=== 6.3 Cas d’erreur
+[[erreurs]]
+=== 6.3 Cas d'erreur
 
-- Fichier de configuration manquant → FileNotFoundError: [Errno 2] No such file or directory: 'config.txt' 
-- Fichier de processus vide → attente_moy: 0 reponse_moy: 0 makespan = 0.  
-- Quantum non numérique → exception lors de la conversion `int()`.
+- **Fichier de configuration manquant** → `FileNotFoundError: [Errno 2] No such file or directory: 'config.txt'`
+- **Fichier de processus vide** → attente_moy: 0, reponse_moy: 0, makespan: 0.  
+- **Quantum non numérique** → exception lors de la conversion `int()`.
+- **Clé manquante dans config.txt** → `KeyError` lors de l'accès aux paramètres.
 
 [[conclusion]]
 == Conclusion
 
-Ce simulateur Python implémente les principes fondamentaux de l’ordonnancement de processus :  
-lecture des fichiers, gestion du temps, exécution séquentielle, et calcul des métriques.  
+Ce simulateur Python implémente les principes fondamentaux de l'ordonnancement de processus :  
+lecture des fichiers, gestion du temps, exécution de trois algorithmes (FIFO, Round Robin, Priorité), et calcul des métriques.
+
+L'architecture modulaire facilite l'ajout de nouveaux algorithmes et l'évolution du projet. Les résultats générés sont directement exploitables par la partie Java pour la visualisation graphique.
+
+*Points d'amélioration possibles :*
+- Gestion des arrivées dans l'algorithme de priorité
+- Préemption pour l'algorithme de priorité
+- Gestion des ressources (RAM, CPU)
+- Prise en compte des deadlines
+- Optimisation du Round Robin pour les arrivées différées
