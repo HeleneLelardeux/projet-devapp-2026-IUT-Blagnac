@@ -1,1 +1,31 @@
 
+== FIFO ==
+attente_moy: 3.3333333333333335
+reponse_moy: 8.0
+makespan: 14
+
+== RR ==
+attente_moy: 1.0
+reponse_moy: 10.666666666666666
+makespan: 14
+
+== PRIORITE ==
+attente_moy: 4.333333333333333
+reponse_moy: 9.0
+makespan: 14
+
+== FIFO ==
+attente_moy: 3.3333333333333335
+reponse_moy: 8.0
+makespan: 14
+
+== RR ==
+attente_moy: 1.0
+reponse_moy: 10.666666666666666
+makespan: 14
+
+== PRIORITE ==
+attente_moy: 4.333333333333333
+reponse_moy: 9.0
+makespan: 14
+
