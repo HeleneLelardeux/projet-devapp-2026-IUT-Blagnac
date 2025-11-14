@@ -17,66 +17,72 @@ def fifo(processus):
     Returns:
         list[tuple]: liste des segments (pid, debut, fin)
     """
+   def fifo(processus, nb_cpu=1, ram_totale=123):
     temps = 0
     res = []
+    cpu = 0
     for p in processus:
-        debut = max(temps, p["arrivee"])  # attendre si le processus n'est pas arrivé
-        fin = debut + p["duree"]
-        res.append((p["id"], debut, fin))
-        temps = fin
+        debut = max(temps, p["arrivee"])
+        if p["ram"] <= ram_totale:
+            fin = debut + p["duree"]
+            res.append((p["id"], debut, fin, cpu))
+            temps = fin
+            cpu = (cpu + 1) % nb_cpu
+        else:
+            print(f"Processus {p['id']} ignoré (RAM insuffisante)")
     return res
 
 
-def round_robin(processus, quantum):
-    """Ordonnancement Round-Robin simple.
-
-    Args:
-        processus (list[dict]): liste de processus (avec 'id','arrivee','duree')
-        quantum (int): quantum de temps pour chaque tranche
-
-    Returns:
-        list[tuple]: liste des segments (pid, debut, fin)
-    """
+def round_robin(processus, quantum, nb_cpu=1, ram_totale=123):
     duree_restante = {p["id"]: p["duree"] for p in processus}
     temps = 0
     res = []
     file = processus.copy()
+    cpu = 0
 
-    # boucle principale: tant qu'il reste des tâches non terminées
     while len(duree_restante) > 0:
         for p in file.copy():
             pid = p["id"]
-            # ne traiter que les processus déjà arrivés et toujours actifs
             if p["arrivee"] <= temps and pid in duree_restante:
-                d = min(quantum, duree_restante[pid])
-                debut = temps
-                fin = debut + d
-                res.append((pid, debut, fin))
-                temps += d
-                duree_restante[pid] -= d
-                if duree_restante[pid] <= 0:
+                if p["ram"] <= ram_totale:
+                    d = min(quantum, duree_restante[pid])
+                    debut = temps
+                    fin = debut + d
+                    res.append((pid, debut, fin, cpu))
+                    temps += d
+                    duree_restante[pid] -= d
+                    cpu = (cpu + 1) % nb_cpu
+                    if duree_restante[pid] <= 0:
+                        del duree_restante[pid]
+                else:
+                    print(f"Processus {pid} ignoré (RAM insuffisante)")
                     del duree_restante[pid]
 
-        # si aucun processus présent n'est prêt, avancer le temps d'une unité
         if all(p["arrivee"] > temps for p in file if p["id"] in duree_restante):
             temps += 1
 
     return res
 
-def priorite(processus):
+
+def priorite(processus, nb_cpu=1, ram_totale=123):
     fich_attente = processus.copy()
     res = []
     temps = 0
+    cpu = 0
 
     while fich_attente:
         max_p = fich_attente[0]
         for p in fich_attente:
             if p["priorite"] > max_p["priorite"]:
                 max_p = p
-        debut = temps
-        fin = debut + max_p["duree"]
-        res.append((max_p["id"], debut, fin))
-        temps = fin
+        if max_p["ram"] <= ram_totale:
+            debut = temps
+            fin = debut + max_p["duree"]
+            res.append((max_p["id"], debut, fin, cpu))
+            temps = fin
+            cpu = (cpu + 1) % nb_cpu
+        else:
+            print(f"Processus {max_p['id']} ignoré (RAM insuffisante)")
         fich_attente.remove(max_p)
 
     return res
