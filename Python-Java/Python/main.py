@@ -34,6 +34,12 @@ def main():
     # lire les processus
     proc = lire_processus(file_proc)
 
+    # lire les processus et les ressources
+    proc = lire_processus(file_proc)
+    ressources = lire_ressources(config["ressources_file"])
+    nb_cpu = ressources["cpu"]
+    ram_totale = ressources["ram"]
+    
     # exécuter FIFO si demandé
     if "FIFO" in algo:
         r = fifo(proc)
