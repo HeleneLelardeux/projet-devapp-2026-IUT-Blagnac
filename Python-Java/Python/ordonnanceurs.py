@@ -1,29 +1,22 @@
-"""Module ordonnanceurs
+"""
+Module ordonnanceurs
 
 Implémente des politiques d'ordonnancement simples utilisées par le
-projet: FIFO et Round-Robin. Les fonctions acceptent une liste de
-processus (dictionnaires avec au moins 'id','arrivee','duree') et
-retournent une liste de tuples (pid, debut, fin) représentant les
+projet: FIFO, Round-Robin et Priorité.
+Les fonctions acceptent une liste de processus (dictionnaires avec au moins
+'id','arrivee','duree', et éventuellement 'ram','priorite') et
+retournent une liste de tuples (pid, debut, fin, cpu) représentant les
 segments d'exécution.
 """
 
-
-def fifo(processus):
-    """Ordonnancement FIFO (first-in, first-out).
-
-    Args:
-        processus (list[dict]): liste de processus triée par arrivée
-
-    Returns:
-        list[tuple]: liste des segments (pid, debut, fin)
-    """
-   def fifo(processus, nb_cpu=1, ram_totale=123):
+def fifo(processus, nb_cpu=1, ram_totale=123):
+    """Ordonnancement FIFO (first-in, first-out)."""
     temps = 0
     res = []
     cpu = 0
     for p in processus:
         debut = max(temps, p["arrivee"])
-        if p["ram"] <= ram_totale:
+        if p.get("ram", 0) <= ram_totale:
             fin = debut + p["duree"]
             res.append((p["id"], debut, fin, cpu))
             temps = fin
@@ -31,7 +24,6 @@ def fifo(processus):
         else:
             print(f"Processus {p['id']} ignoré (RAM insuffisante)")
     return res
-
 
 def round_robin(processus, quantum, nb_cpu=1, ram_totale=123):
     duree_restante = {p["id"]: p["duree"] for p in processus}
