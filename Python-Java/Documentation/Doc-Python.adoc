@@ -200,13 +200,32 @@ Contiennent les segments d'exécution au format CSV sans en-tête :
 
 [source]
 ----
-pid,debut,fin,cpu
-P1,0,5,
-P2,5,8,
-P3,8,14,
-----
+resultat_fifo.csv:
 
-*Note :* Le champ cpu est actuellement vide mais prévu pour une extension future.
+pid,debut,fin,cpu
+P1;0;5;0
+P2;5;8;1
+P3;8;14;0
+
+resultat_rr.csv:
+
+pid,debut,fin,cpu
+P1;0;2;0
+P2;2;4;1
+P3;4;6;0
+P1;6;8;1
+P2;8;9;0
+P3;9;11;1
+P1;11;12;0
+P3;12;14;1
+
+resultat_priorite.csv:
+
+pid,debut,fin,cpu
+P1;0;5;0
+P3;5;11;1
+P2;11;14;0
+----
 
 ==== metriques.txt
 
@@ -456,6 +475,7 @@ Si plusieurs processus arrivent au même moment :
 - **Fichier de processus vide** → attente_moy: 0, reponse_moy: 0, makespan: 0.  
 - **Quantum non numérique** → exception lors de la conversion `int()`.
 - **Clé manquante dans config.txt** → `KeyError` lors de l'accès aux paramètres.
+- **
 
 [[conclusion]]
 == Conclusion
@@ -468,6 +488,5 @@ L'architecture modulaire facilite l'ajout de nouveaux algorithmes et l'évolutio
 *Points d'amélioration possibles :*
 - Gestion des arrivées dans l'algorithme de priorité
 - Préemption pour l'algorithme de priorité
-- Gestion des ressources (RAM, CPU)
 - Prise en compte des deadlines
 - Optimisation du Round Robin pour les arrivées différées
