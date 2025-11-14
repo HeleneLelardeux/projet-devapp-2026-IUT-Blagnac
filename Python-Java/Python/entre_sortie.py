@@ -84,6 +84,20 @@ def ecrire_resultats(fichier, res):
         f.write(ligne)
     f.close()
 
+def lire_ressources(fichier):
+    """Lire le fichier des ressources (cpu et ram)."""
+    ressources = {}
+    f = open(fichier, "r")
+    lignes = f.readlines()
+    for l in lignes:
+        l = l.strip()
+        if "=" in l:
+            cle, val = l.split("=")
+            ressources[cle.strip()] = int(val.strip())
+    f.close()
+    return ressources
+
+
 
 def ecrire_metriques(fichier, nom_algo, attente, reponse, makespan):
     """Ajouter (append) les métriques calculées au fichier de sortie.
