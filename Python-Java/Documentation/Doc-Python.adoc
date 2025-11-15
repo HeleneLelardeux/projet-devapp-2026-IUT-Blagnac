@@ -474,7 +474,7 @@ Si plusieurs processus arrivent au même moment :
 - **Quantum non numérique** → exception lors de la conversion `int()`.
 - **Clé manquante dans config.txt** → `KeyError` lors de l'accès aux paramètres.
 - **Si cpu=0**→ ZeroDivisionError: integer modulo by zero
-- **Si RAM n'est pas suffisante.**
+- **Si RAM n'est pas suffisante.→ processus ignoré (RAM insuffisante)**
 
 [[conclusion]]
 == Conclusion
