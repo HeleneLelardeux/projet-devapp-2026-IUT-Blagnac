@@ -1,0 +1,5 @@
+== RR ==
+attente_moy: 1.0
+reponse_moy: 11.333333333333334
+makespan: 15
+

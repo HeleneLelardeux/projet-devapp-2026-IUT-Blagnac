@@ -1,26 +1,33 @@
 package javadevapp;
 
 import java.io.IOException;
-
-import javadevapp.view.ConfigOrdonnanceurController;
+// import javadevapp.view.ConfigOrdonnanceurController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 
-public class GestClubApp extends Application {
+/**
+ * Classe principale de l'application JavaFX pour la configuration de l'ordonnanceur de processus
+ */
+public class JavaDevApp extends Application {
     
     private BorderPane rootPane;
     private Stage primaryStage;
     
+    /**
+     * Démarre et charge l'interface graphique de l'application
+     * 
+     * @param primaryStage fenêtre principale de l'app
+     */
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         
         try {
             FXMLLoader loader = new FXMLLoader();
-            loader.setLocation(GestClubApp.class.getResource("view/ConfigOrdonnanceur.fxml"));
+            loader.setLocation(JavaDevApp.class.getResource("view/ConfigOrdonnanceur.fxml"));
             
             this.rootPane = loader.load();
             
@@ -37,12 +44,22 @@ public class GestClubApp extends Application {
         }
     }
     
+    /**
+     * Ferme proprement l'app
+     * 
+     * @throws Exception si une erreur apparaît lors de la fermeture
+     */
     @Override
     public void stop() throws Exception {
         this.primaryStage.close();
     }
     
-    public static void main2(String[] args) {
+    /**
+     * Démarrage de l'application
+     * 
+     * @param args les arguments de ligne de commande
+     */
+    public static void main(String[] args) {
         launch(args);
     }
 }

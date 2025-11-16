@@ -62,28 +62,7 @@
                         <HBox alignment="CENTER_LEFT" spacing="5">
                            <children>
                               <Label text="Chemin : " />
-                              <Label fx:id="cheminDescProcess" style="-fx-font-style: italic;" text="Aucun fichier sélectionné" textFill="#7f8c8d" wrapText="true" HBox.hgrow="ALWAYS" />
-                           </children>
-                        </HBox>
-                     </children>
-                     <padding>
-                        <Insets bottom="10" left="10" right="10" top="10" />
-                     </padding>
-                  </VBox>
-                  
-                  <!-- Section Fichier Résultats -->
-                  <VBox spacing="10" styleClass="insetblock">
-                     <children>
-                        <Label text="Résultats" textFill="#2c3e50">
-                           <font>
-                              <Font name="System Bold" size="14" />
-                           </font>
-                        </Label>
-                        <Button maxWidth="1280" mnemonicParsing="false" onAction="#actionChoisirResultats" text="Choisir le fichier de sortie" />
-                        <HBox alignment="CENTER_LEFT" spacing="5">
-                           <children>
-                              <Label text="Chemin : " />
-                              <Label fx:id="cheminResult" style="-fx-font-style: italic;" text="Aucun fichier sélectionné" textFill="#7f8c8d" wrapText="true" HBox.hgrow="ALWAYS" />
+                              <Label fx:id="cheminRessources" style="-fx-font-style: italic;" text="Aucun fichier sélectionné" textFill="#7f8c8d" wrapText="true" HBox.hgrow="ALWAYS" />
                            </children>
                         </HBox>
                      </children>
@@ -123,10 +102,9 @@
                               <Font name="System Bold" size="14" />
                            </font>
                         </Label>
-                        <CheckBox fx:id="temp1" mnemonicParsing="false" text="placeholder 1" />
-                        <CheckBox fx:id="temp2" mnemonicParsing="false" text="placeholder 2" />
-                        <CheckBox fx:id="temp3" mnemonicParsing="false" text="placeholder 3" />
-                        <CheckBox fx:id="temp4" mnemonicParsing="false" text="placeholder 4" />
+                        <CheckBox fx:id="FIFO" mnemonicParsing="false" text="FIFO" />
+                        <CheckBox fx:id="PRIORITE" mnemonicParsing="false" text="Priorité" />
+                        <CheckBox fx:id="RR" mnemonicParsing="false" text="Round Robin" />
                         
                         <HBox alignment="CENTER_LEFT" spacing="10">
                            <children>
