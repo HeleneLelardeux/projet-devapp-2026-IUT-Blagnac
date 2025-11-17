@@ -68,11 +68,12 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |===
 | Date | Nom de l'issue | Lien
 
-| | | 
-| | | 
-| | | 
-| | | 
-| | | 
+| |[US]: #3 Suivre mes commandes | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/3[#3]
+| |[US]: #5 Adapter l'affichage (mode sombre) | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/6[#5]
+| |[US]: #6 Evaluer les produits | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/7[#6]
+| |[US]: #8 Sélectionner le mode de livraison | link:[US]: #14 Gestion des produits en tant qu'administrateur[#14]
+| |[US]: #16 Modifier mes informations utilisateur | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/84[#16]
+| |[US]: #18 Adapter le site pour tous types d’écrans | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/106[#18]
 |===
 
 === 5.2 Planning des livrables
