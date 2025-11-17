@@ -36,12 +36,12 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 ==== Sprint 1
 [options="header"]
 |===
-| Date       | Nom de l'issue                                       | Lien  
-|            |                                                      |  
-|            |                                                      |  
-|            |                                                      |  
-|            |                                                      |  
-|            |                                                      |  
+| Date       | Nom de l'issue                                    | Lien  
+|            |   [US]: #4 Créer un compte utilisateur            |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[#4]
+|            | [US]: #9 Afficher le catalogue complet            |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[#9]
+|            | [US]: #13 Se connecter en tant qu’administrateur  |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/81[#13]
+|            | [US]: #17 Accéder à la page d’accueil             | link: https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[#17] 
+|            |  [US]: #12 Accéder au panier                      |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/76[#12]
 |====
 
 ==== Sprint 2
