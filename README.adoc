@@ -37,72 +37,204 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 ==== 5.1.1 Sprint 1
 
-[options="header"]
+[cols="1,3,2", options="header"]
 |===
-| Date | Nom de l'issue | Lien
+| Date 
+| Nom de l'issue 
+| Lien
 
-| | [US]: #4 Créer un compte utilisateur | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[#4]
-| | [US]: #9 Afficher le catalogue complet | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[#9]
-| | [US]: #13 Se connecter en tant qu'administrateur | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/81[#13]
-| | [US]: #17 Accéder à la page d'accueil | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[#17]
-| | [US]: #12 Accéder au panier | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/76[#12]
+| 
+| [US]: #4 Créer un compte utilisateur 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[#4]
+
+| 
+| [US]: #9 Afficher le catalogue complet 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[#9]
+
+| 
+| [US]: #13 Se connecter en tant qu'administrateur 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/81[#13]
+
+| 
+| [US]: #17 Accéder à la page d'accueil 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[#17]
+
+| 
+| [US]: #12 Accéder au panier 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/76[#12]
 |===
 
 ==== 5.1.2 Sprint 2
 
-[options="header"]
+[cols="1,3,2", options="header"]
 |===
-| Date | Nom de l'issue | Lien
+| Date 
+| Nom de l'issue 
+| Lien
 
-| | [US]: #1 Consulter les produits sur la page d'accueil | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/2[#1]
-| | [US]: #2 Filtrer les produits | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/5[#2]
-| | [US]: #7 Ajuster la quantité dans le panier | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/8[#7]
-| | [US]: #10 Page produit détaillée | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/62[#10]
-| | [US]: #11 Afficher mon profil | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/71[#11]
-| | [US]: #15 Gérer les stocks en tant qu'administrateur | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/83[#15]
+| 
+| [US]: #1 Consulter les produits sur la page d'accueil 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/2[#1]
+
+| 
+| [US]: #2 Filtrer les produits 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/5[#2]
+
+| 
+| [US]: #7 Ajuster la quantité dans le panier 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/8[#7]
+
+| 
+| [US]: #10 Page produit détaillée 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/62[#10]
+
+| 
+| [US]: #11 Afficher mon profil 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/71[#11]
+
+| 
+| [US]: #15 Gérer les stocks en tant qu'administrateur 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/83[#15]
 |===
 
 ==== 5.1.3 Sprint 3
 
-[options="header"]
+[cols="1,3,2", options="header"]
 |===
-| Date | Nom de l'issue | Lien
+| Date 
+| Nom de l'issue 
+| Lien
 
-| |[US]: #3 Suivre mes commandes | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/3[#3]
-| |[US]: #5 Adapter l'affichage (mode sombre) | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/6[#5]
-| |[US]: #6 Evaluer les produits | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/7[#6]
-| |[US]: #8 Sélectionner le mode de livraison | link:[US]: #14 Gestion des produits en tant qu'administrateur[#14]
-| |[US]: #16 Modifier mes informations utilisateur | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/84[#16]
-| |[US]: #18 Adapter le site pour tous types d’écrans | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/106[#18]
+| 
+| [US]: #3 Suivre mes commandes 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/3[#3]
+
+| 
+| [US]: #5 Adapter l'affichage (mode sombre) 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/6[#5]
+
+| 
+| [US]: #6 Evaluer les produits 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/7[#6]
+
+| 
+| [US]: #8 Sélectionner le mode de livraison 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/9[#8]
+
+| 
+| [US]: #14 Gestion des produits en tant qu'administrateur 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/82[#14]
+
+| 
+| [US]: #16 Modifier mes informations utilisateur 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/84[#16]
+
+| 
+| [US]: #18 Adapter le site pour tous types d'écrans 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/106[#18]
 |===
 
 === 5.2 Planning des livrables
 
-[options="header"]
+[cols="1,2,2,2", options="header"]
 |===
-| Date | Nom | Lien | Retour
+| Date 
+| Nom 
+| Lien 
+| Retour
 
-| 07/11 | Doc. Conception. V0 | link:BD-WEB/Documentation/DocConception-V0.adoc[Lien vers DocConception V0] |
-| 14/11 | ODJ 1 | link:Reunions/ODJ1.pdf[Lien vers ODJ 1] |
-| 17/11 | CR 1 | link:Reunions/CR1.pdf[Lien vers CR 1] |
-| 30/11 | Doc. Tec. V0 + code | | 
-| 30/11 | Doc Util V0 | |
-| 30/11 | Cahier Recette V0 | |
-| 30/11 | Cahier Tests V0 | |
-| 30/11 | Release V0 (noté) | |
-| 14/12 | Doc Util V1 | |
-| 14/12 | Doc. Tech. V1 + code | |
-| 14/12 | Cahier Recette V1 | |
-| 14/12 | Cahier Tests V1 | |
-| 14/12 | Release V1 (noté) | |
-| 11/01 | Doc Util V2 | |
-| 11/01 | Doc Tech V2 + code | |
-| 11/01 | Cahier Recette V2 | |
-| 11/01 | Cahier Tests V2 | |
-| 11/01 | Release V2 (noté) | |
+| 07/11 
+| Doc. Conception. V0 
+| link:BD-WEB/Documentation/DocConception-V0.adoc[Lien vers DocConception V0] 
+|
+
+| 14/11 
+| ODJ 1 
+| link:Reunions/ODJ1.pdf[Lien vers ODJ 1] 
+|
+
+| 17/11 
+| CR 1 
+| link:Reunions/CR1.pdf[Lien vers CR 1] 
+|
+
+| 30/11 
+| Doc. Tec. V0 + code 
+| 
+|
+
+| 30/11 
+| Doc Util V0 
+| 
+|
+
+| 30/11 
+| Cahier Recette V0 
+| 
+|
+
+| 30/11 
+| Cahier Tests V0 
+| 
+|
+
+| 30/11 
+| Release V0 (noté) 
+| 
+|
+
+| 14/12 
+| Doc Util V1 
+| 
+|
+
+| 14/12 
+| Doc. Tech. V1 + code 
+| 
+|
+
+| 14/12 
+| Cahier Recette V1 
+| 
+|
+
+| 14/12 
+| Cahier Tests V1 
+| 
+|
+
+| 14/12 
+| Release V1 (noté) 
+| 
+|
+
+| 11/01 
+| Doc Util V2 
+| 
+|
+
+| 11/01 
+| Doc Tech V2 + code 
+| 
+|
+
+| 11/01 
+| Cahier Recette V2 
+| 
+|
+
+| 11/01 
+| Cahier Tests V2 
+| 
+|
+
+| 11/01 
+| Release V2 (noté) 
+| 
+|
 |===
 
-Les dépôts non notés permettent d'avoir un retour enseignant pour vous améliorer et participent à la note de suivi de projet. Les dépôts notés sont évalués.
+NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous améliorer et participent à la note de suivi de projet. Les dépôts notés sont évalués.
 
 === 5.3 Informations complémentaires
 
