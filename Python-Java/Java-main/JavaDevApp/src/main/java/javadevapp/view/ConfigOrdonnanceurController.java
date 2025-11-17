@@ -147,9 +147,9 @@ public class ConfigOrdonnanceurController implements Initializable {
         } else {
             // Ici la chaîne des algorithmes
             StringBuilder algos = new StringBuilder();
-            if (FIFO.isSelected()) algos.append("FIFO;");
-            if (PRIORITE.isSelected()) algos.append("PRIORITE;");
-            if (RR.isSelected()) algos.append("RR;");
+            if (FIFO.isSelected()) algos.append("FIFO,");
+            if (PRIORITE.isSelected()) algos.append("PRIORITE,");
+            if (RR.isSelected()) algos.append("RR,");
             
             if (algos.length() > 0) {
                 algos.setLength(algos.length() - 1);
