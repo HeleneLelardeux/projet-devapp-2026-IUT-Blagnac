@@ -2,7 +2,7 @@
 
 //---------------------------------------------------------------
 
-== Présentation de l’équipe et rôles respectifs
+== 1. Présentation de l’équipe et rôles respectifs
 
 Le Site Arcania est réalisé par::
 
@@ -14,45 +14,48 @@ Le Site Arcania est réalisé par::
 
 Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.fr[EP] / mailto:ludo.pradel@protonmail.com[LP]
 
-== Contexte général du projet
+== 2. Contexte général du projet
 
 A FAIRE 
 
-== Réalisations 
+== 3. Réalisations 
 
-=== Pour accéder au site 
+=== 3.1 Pour accéder au site 
 
 TIP: Mettez ici toutes les informations nécessaire à l'utilisation de votre dépôt (comment on installe votre application, où sont les docs, etc.)
 
-== Gestion de projet & Qualité
+== 4. Gestion de projet & Qualité
 
 Chaque sprint (2 semaines environ), nous avons dû livrer une nouvelle version de notre site.
 Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.github.com/en/repositories/releasing-projects-on-github[Releases].
 
-== Livrables, répartition des tâches et état d'avancement (à compléter)
+== 5. Livrables, répartition des tâches et état d'avancement (à compléter)
 
-=== Backlog produit: Sprint IT
+=== 5.1 Backlog produit: Sprint IT
 
-==== Sprint 1
+==== 5.1.1 Sprint 1
+
 [options="header"]
 |===
 | Date       | Nom de l'issue                                    | Lien  
 |            |   [US]: #4 Créer un compte utilisateur            |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[#4]
 |            | [US]: #9 Afficher le catalogue complet            |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[#9]
 |            | [US]: #13 Se connecter en tant qu’administrateur  |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/81[#13]
-|            | [US]: #17 Accéder à la page d’accueil             | link: https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[#17] 
+|            | [US]: #17 Accéder à la page d’accueil             | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[#17] 
 |            |  [US]: #12 Accéder au panier                      |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/76[#12]
 |====
 
-==== Sprint 2
+==== 5.1.2 Sprint 2
+
 [options="header"]
 |===
 | Date       | Nom de l'issue                                       | Lien  
-|            |                                                      |  
-|            |                                                      |  
-|            |                                                      |  
-|            |                                                      |  
-|            |                                                      |  
+|            | [US]:#1 Consulter les produits sur la page d'accueil |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/2[#1]
+|            | [US]: #2 Filtrer les produits                        | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/5[#2] 
+|            | [US]: #7 Ajuster la quantité dans le panier          | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/8[#7]  
+|            |  [US]: #10 Page produit détaillée                    |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/62[#10]
+|            |   [US]: #11 Afficher mon profil                      | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/71 [#11]
+|            | [US]: #15 Gérer les stocks en tant qu’administrateur |  link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/83[#15]
 |====
 
 ==== Sprint 3
