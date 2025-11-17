@@ -1,67 +1,3 @@
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
 
 <<<<<<< HEAD
 == FIFO ==
@@ -74,63 +10,12 @@ attente_moy: 1.0
 reponse_moy: 10.666666666666666
 makespan: 14
 
+== PRIORITE ==
+attente_moy: 4.333333333333333
+reponse_moy: 9.0
+makespan: 14
+
 =======
->>>>>>> c8b2fa45bd10fb50a0d3ffab69d4c76bb24cde3b
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== PRIORITE ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
 == FIFO ==
 attente_moy: 3.3333333333333335
 reponse_moy: 8.0
@@ -161,33 +46,4 @@ attente_moy: 4.333333333333333
 reponse_moy: 9.0
 makespan: 14
 
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== PRIORITE ==
-attente_moy: 4.333333333333333
-reponse_moy: 9.0
-makespan: 14
-
-== FIFO ==
-attente_moy: 3.3333333333333335
-reponse_moy: 8.0
-makespan: 14
-
-== RR ==
-attente_moy: 1.0
-reponse_moy: 10.666666666666666
-makespan: 14
-
-== PRIORITE ==
-attente_moy: 4.333333333333333
-reponse_moy: 9.0
-makespan: 14
-
+>>>>>>> a6e0740a40ee580188af880f9764612ebcd353d0

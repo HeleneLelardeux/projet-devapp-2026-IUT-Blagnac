@@ -6,7 +6,7 @@ dans les fichiers indiqués par la configuration.
 """
 
 import os
-from entre_sortie import lire_config, lire_processus, ecrire_resultats, ecrire_metriques
+from entre_sortie import lire_config, lire_processus, ecrire_resultats, ecrire_metriques , lire_ressources
 from ordonnanceurs import fifo, priorite, round_robin
 from metrique import calculer_metriques
 
@@ -34,22 +34,28 @@ def main():
     # lire les processus
     proc = lire_processus(file_proc)
 
+    # lire les processus et les ressources
+    proc = lire_processus(file_proc)
+    ressources = lire_ressources(config["ressources_file"])
+    nb_cpu = ressources["cpu"]
+    ram_totale = ressources["ram"]
+    
     # exécuter FIFO si demandé
     if "FIFO" in algo:
-        r = fifo(proc)
+        r = fifo(proc, nb_cpu, ram_totale)
         ecrire_resultats(file_res_fifo, r)
         att, rep, mk = calculer_metriques(r, proc)
         ecrire_metriques(file_metrics, "FIFO", att, rep, mk)
 
     # exécuter Round Robin si demandé
     if "RR" in algo:
-        r = round_robin(proc, quantum)
+        r = round_robin(proc, quantum, nb_cpu, ram_totale)
         ecrire_resultats(file_res_rr, r)
         att, rep, mk = calculer_metriques(r, proc)
         ecrire_metriques(file_metrics, "RR", att, rep, mk)
 
     if "PRIORITE" in algo:
-        r = priorite(proc)
+        r = priorite(proc, nb_cpu, ram_totale)
         ecrire_resultats(file_res_priorite, r)
         att, rep, mk = calculer_metriques(r, proc)
         ecrire_metriques(file_metrics, "PRIORITE", att, rep, mk)
