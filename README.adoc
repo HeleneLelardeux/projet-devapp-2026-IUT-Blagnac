@@ -78,21 +78,16 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |            | Cahier Recette V0                         |                                                                              |     
 |            | Cahier Tests V0                           |                                                                              |     
 |   noté     | Release V0                                |                                                                              |
-|  ?     | Doc Util V1                               |                                                                              |     
+|  14/12     | Doc Util V1                               |                                                                              |     
 |            | Doc. Tech. V1 + code                      |                                                                              |    
 |            | Cahier Recette V1                         |                                                                              |     
 |            | Cahier Tests V1                           |                                                                              |   
 |   noté     | Release V1                                |                                                                              |     
-|  ?     | Doc Util V2                               |                                                                              |   
+|  11/01     | Doc Util V2                               |                                                                              |   
 |            | Doc Tech V2 + code                        |                                                                              |   
 |            | Cahier Recette V2                         |                                                                              | 
 |            | Cahier Tests V2                           |                                                                              |   
-|   noté     | Release V2                                |                                                                              |     
-|  ?     | Doc Util V3                               |                                                                              |   
-|            | Doc Tech V3 + code                        |                                                                              |   
-|            | Cahier Recette V3                         |                                                                              | 
-|            | Cahier Tests V3                           |                                                                              |     
-|   noté     | Release V3                                |                                                                              |     
+|   noté     | Release V2                                |                                                                              |   
 |====
 Les dépôts non notés permettent d'avoir un retour enseignant pour vous améliorer et participent à la note de suivi de projet. Les dépôts notés sont évalué.
 
