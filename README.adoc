@@ -31,6 +31,42 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 == Livrables, répartition des tâches et état d'avancement (à compléter)
 
+=== Backlog produit: Sprint IT
+
+==== Sprint 1
+[options="header"]
+|===
+| Date       | Nom de l'issue                                       | Lien  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|====
+
+==== Sprint 2
+[options="header"]
+|===
+| Date       | Nom de l'issue                                       | Lien  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|====
+
+==== Sprint 3
+[options="header"]
+|===
+| Date       | Nom de l'issue                                       | Lien  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|            |                                                      |  
+|====
+
+
 [options="header"]
 |===
 | Date       | Nom                                       | Lien                                                                         | Retour       
