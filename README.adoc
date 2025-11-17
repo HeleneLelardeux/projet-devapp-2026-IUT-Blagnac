@@ -35,13 +35,13 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |===
 | Date       | Nom                                       | Lien                                                                         | Retour       
 |  07/11     | Doc. Conception. V0                       | link:BD-WEB/Documentation/DocConception-V0.adoc[Lien vers DocConception V0]  |
+|  14/11     | ODJ 1                                     | link:Reunions/ODJ1.pdf[Lien vers ODJ 1]                                      |
+|            | CR 1                                      | link:Reunions/CR1.pdf[Lien vers CR 1]                                       |
 |  16/11     | Doc. Tec. V0                              |                                                                              | 
 |            | Doc Util V0                               |                                                                              |
 |            | Cahier Recette V0                         |                                                                              |     
 |            | Cahier Tests V0                           |                                                                              |     
 |   noté     | Release V0                                |                                                                              |
-|            | ODJ 1                                     | link:Reunions/ODJ1.pdf[Lien vers ODJ 1]                                      |
-|            | CR 1                                      | link:Reunions/CR1.pdf[Lien vers CR 1]                                       |
 |  30/11     | Doc Util V1                               |                                                                              |     
 |            | Doc. Tech. V1 + code                      |                                                                              |    
 |            | Cahier Recette V1                         |                                                                              |     
