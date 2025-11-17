@@ -39,7 +39,8 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |            | Doc Util V0                               |                                                                              |
 |            | Cahier Recette V0                         |                                                                              |     
 |            | Cahier Tests V0                           |                                                                              |     
-|   noté     | Release V0                                |                                                                              |     
+|   noté     | Release V0                                |                                                                              |
+|            | ODJ 1                                     |                                                                              |
 |  30/11     | Doc Util V1                               |                                                                              |     
 |            | Doc. Tech. V1 + code                      |                                                                              |    
 |            | Cahier Recette V1                         |                                                                              |     
