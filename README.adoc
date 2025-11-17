@@ -40,7 +40,7 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |            | Cahier Recette V0                         |                                                                              |     
 |            | Cahier Tests V0                           |                                                                              |     
 |   noté     | Release V0                                |                                                                              |
-|            | ODJ 1                                     |                                                                              |
+|            | ODJ 1                                     | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/Reunions/ODJ1.pdf[ODJ 1]    |
 |  30/11     | Doc Util V1                               |                                                                              |     
 |            | Doc. Tech. V1 + code                      |                                                                              |    
 |            | Cahier Recette V1                         |                                                                              |     
