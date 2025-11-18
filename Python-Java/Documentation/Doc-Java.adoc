@@ -17,20 +17,14 @@
 * <<introduction, Introduction>>
 * <<Presentation, 1. Presentation>>
 ** <<contexte, Contexte>>
-** <<Public, Public cible>>
-** <<But, But de l'application>>
-** <<Fonctionnalités, Fonctionnalités couvertes>>
+*** <<Public, Public cible>>
+*** <<But, But de l'application>>
+** <<Perim, Périmètre>>
 ** <<Terminologie, Terminologie>>
 ** <<UC, Use Case>>
-** <<Acteurs, Acteurs>>
-** <<Scenar, Scénariaux principaux>>
-*** <<Load, Charger les données>>
-*** <<Lancer, Lancer le python>>
-*** <<Recup, Récup les résultats>>
-*** <<Afficher, Afficher les graphiques>>
-** <<Limite, Cas limites>>
-*** <<Manque, Données manquantes>>
-*** <<Important, Volumes importants>>
+*** <<Acteurs, Acteurs>>
+*** <<Scenar, Scénariaux principaux>>
+*** <<Limite, Cas limites>>
 * <<Architect, 2. Architecture d’ensemble>>
 ** <<Schema, schéma de haut niveau>>
 ** <<Composant, principaux composants et dépendances>>
@@ -56,8 +50,6 @@
 ** <<Interact, Interactions>>
 ** <<Descript, Description de chaque fonctionnalité>>
 ** <<InterfInit, Interface d'initialisation>>
-*** <<DocInit, Initialisation des documents>>
-*** <<DocSave, Création du fichier de configuration>>
 ** <<Notes, Points notables>>
 * <<Valid, 8. Tests et validation>>
 ** <<Strat, Stratégie>>
@@ -82,17 +74,18 @@ ici une introduction très introductive hum hum...
 Ce document décrit la conception et le fonctionnement de la partie Java du projet Système – SAÉ 3.01 .
 
 [[Public]]
-===  public cible (développeurs)
+====  public cible (développeurs)
 
 le public est ..................
 
 [[But]]
-=== But de l'application
+==== But de l'application
 
 L'objectif de cette partie du projet est d'avoir une application Java compilée avec une interface de configuration pour la partie Python et une interface avec des graphiques des résultats.
 
-[[Fonctionnalités]]
-=== Fonctionnalités couvertes
+[[Perim]]
+=== Périmètre
+==== Fonctionnalités couvertes
 
 - Afficher deux boutons permettant de choisir les fichiers de configuration (process.csv / ressources.txt)
 - Afficher un bouton permettant de choisir le fichier de résultat final (métriques.txt)
@@ -113,14 +106,14 @@ définitions clés (processus, CPU, quantum, etc.).
 Use Case ici 
 
 [[Acteurs]]
-=== Acteurs
+==== Acteurs
 
 types d’utilisateurs de l'app
 
 [[Scenar]]
-=== Scénarios principaux
+==== Scénarios principaux
+texte scenar principal
 
-[[Load]]
 ==== Charger les données
 Ajout d'un fichier process.csv / ressources.txt / métriques.txt
 Choix du type d'ordonnancement
@@ -129,27 +122,23 @@ Sauvegarder les params
 
 en gros il charge en mémoire nos choix 
 
-[[Lancer]]
 ==== Lancer le python
 copie du code python dans le dossier ressources dans un dossier Temp et le lire
 
-[[Recup]]
 ==== Récup les résultats
 après avoir sauvegarder les params
 récupération du contenu de métriques.txt et process_result_xx.csv (ne pas mettre de code)
 
-[[Afficher]]
 ==== Afficher les graphiques
 On utilise les résultats pour afficher les graphiques dans une nouvelle fenetre
 
 [[Limite]]
-=== Cas limites
+==== Cas limites
+exemple de cas limite
 
-[[Manque]]
 ==== Données manquantes 
 Le Quantum ne peut pas être null pour le RR, il est par défaut égal à 2.
 
-[[Important]]
 ==== Volumes importants
 texte
 
@@ -248,9 +237,7 @@ sélections, filtres, zoom, tooltips, raccourcis
 [[InterfInit]]
 === Interface d'initialisation 
 
-[[DocInit]]
-==== Initialisation des documents
-
+==== Charger le fichier contenant les processus à trier
 |===
 | Fonctionnalité | Description
 | 'Charger process.csv' | Charge dans le prgm les processus à traiter
@@ -260,32 +247,41 @@ PIQUEPE Alexis
 Classes impliquées : par package (contrôleurs, services, modèles, utilitaires, etc.).
 Séquence‑type : diagramme de séquence minimal (flux principal).
 
+==== Charger le fichier contenant les ressources disponibles 
 |===
 | Fonctionnalité | Description
 | 'Charger ressources.txt' | Charge dans le prgm les ressources à transmettre au python
 |===
 PIQUEPE Alexis
 
+Classes impliquées : 
+
+==== Choisir le fichier de métriques
 |===
 | Fonctionnalité | Description
 | 'Charger métriques.txt' | Charge dans le prgm le fichier de lecture pour les graphiques
 |===
 PIQUEPE Alexis
 
-[[DocSave]]
-==== Création du fichier de configuration
+Classes impliquées : 
 
+==== Création du fichier de configuration
 |===
 | Fonctionnalité | Description
 | 'Sauvegarder config' | Enregistre 
 |===
 PIQUEPE Alexis
 
-| Fonctionnalité | Rôle
+Classes impliquées : 
 
+==== titre de la méthode ici
+|===
+| Fonctionnalité | Rôle
 | 'méthode' | texte
 |===
 nom prenom
+
+Classes impliquées : 
 
 [[Notes]]
 === Points notables
@@ -319,3 +315,4 @@ points connus restant à corriger ou développer, priorisation, risques
 
 [[Conclusion]]
 == Conclusion
+texte de conclusion
