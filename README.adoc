@@ -33,7 +33,7 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 == 5. Livrables, répartition des tâches et état d'avancement (à compléter)
 
-=== 5.1 Backlog produit: Sprint IT
+=== 5.1 Backlog produit: Arcania
 
 ==== 5.1.1 Sprint 1
 
