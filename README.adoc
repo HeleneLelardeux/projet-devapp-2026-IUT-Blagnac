@@ -54,7 +54,7 @@ Mettez ici toutes les informations nécessaire à l'utilisation de votre dépôt
 Chaque sprint (2 semaines environ), nous avons dû livrer une nouvelle version de notre site.
 Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.github.com/en/repositories/releasing-projects-on-github[Releases].
 
-== 5. Livrables, répartition des tâches et état d'avancement (à compléter)
+== 5. Livrables et état d'avancement (à compléter)
 
 === 5.1 Backlog produit: Arcania
 
