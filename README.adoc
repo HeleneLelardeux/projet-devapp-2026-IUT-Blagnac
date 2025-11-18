@@ -46,6 +46,7 @@ Le projet consiste donc à analyser les besoins du client, à concevoir l’arch
 === 3.1 Pour accéder au site 
 
 A initialiser lorsqu'on aura un site ...
+
 Mettez ici toutes les informations nécessaire à l'utilisation de votre dépôt (comment on installe votre application, où sont les docs, etc.)
 
 == 4. Gestion de projet & Qualité
