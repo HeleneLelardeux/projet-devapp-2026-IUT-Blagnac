@@ -14,9 +14,9 @@
 |===
 
 == Sommaire
-* <<introduction,Introduction>>
-* <<Presentation,1. Presentation>>
-** <<contexte,Contexte>>
+* <<introduction, Introduction>>
+* <<Presentation, 1. Presentation>>
+** <<contexte, Contexte>>
 ** <<Public, Public cible>>
 ** <<But, But de l'application>>
 ** <<Fonctionnalités, Fonctionnalités couvertes>>
@@ -31,7 +31,7 @@
 ** <<Limite, Cas limites>>
 *** <<Manque, Données manquantes>>
 *** <<Important, Volumes importants>>
-* <<Architect, Architecture d’ensemble>>
+* <<Architect, 2. Architecture d’ensemble>>
 ** <<Schema, schéma de haut niveau>>
 ** <<Composant, principaux composants et dépendances>>
 ** <<Tech, Technologies utilisées>>
@@ -39,19 +39,19 @@
 ** <<SSyst, Sous‑systèmes>>
 ** <<Package, Structuration en packages>>
 ** <<Essentiel, Éléments essentiels>>
-* <<Env, Environnements et prérequis>>
+* <<Env, 3. Environnements et prérequis>>
 ** <<Prereq, Prérequis>>
 ** <<Compatibilité, Compatibilité OS>>
-* <<Proced, Procédures d’installation>>
+* <<Proced, 4. Procédures d’installation>>
 ** <<FDev, Pour le développement>>
 ** <<FUtil, Pour le poste utilisateur final>>
 ** <<Config, Configuration de l’application>>
 ** <<Format, Formats>>
 ** <<Repert, Structure des répertoires nécessaire>>
-* <<Données, Données>>
+* <<Données, 6. Données>>
 ** <<ModeInterne, Modèle de données interne>>
 ** <<LimApp, Limites applicatives>>
-* <<Interf, Interfaces utilisateur>>
+* <<Interf, 7. Interfaces utilisateur>>
 ** <<Ecran, Écrans>>
 ** <<Interact, Interactions>>
 ** <<Descript, Description de chaque fonctionnalité>>
@@ -59,11 +59,11 @@
 *** <<DocInit, Initialisation des documents>>
 *** <<DocSave, Création du fichier de configuration>>
 ** <<Notes, Points notables>>
-* <<Valid, Tests et validation>>
+* <<Valid, 8. Tests et validation>>
 ** <<Strat, Stratégie>>
 ** <<Tests, Jeux de tests>>
 ** <<Accept, Critères d’acceptation>>
-* <<Roadmap, 10. Roadmap et dettes>>
+* <<Roadmap, 9. Roadmap et dettes>>
 ** <<Evol, Évolutions prévues>>
 ** <<Dettes, Dettes techniques>>
 * <<Conclusion, Conclusion>>
@@ -185,7 +185,7 @@ découpage, responsabilités, justification des choix
 séquence‑type (chargement → parsing → modèles → rendu UI) illustrée par un diagramme de séquence minimal
 
 [[Env]]
-== 4. Environnements et prérequis
+== 3. Environnements et prérequis
 
 [[Prereq]]
 === Prérequis
@@ -196,7 +196,7 @@ JDK, gestionnaire de build (Maven/Gradle), outils (Git, JavaFX SDK si nécessair
 Windows/Linux/macOS, particularités connues
 
 [[Proced]]
-== 5. Procédures d’installation
+== 4. Procédures d’installation
 
 [[FDev]]
 === Pour le développement
@@ -220,7 +220,7 @@ fichiers de config (ex. CSV key/value, JSON, properties), fichiers utilisés (st
 fichiers, python
 
 [[Données]]
-== 6. Données
+== 5. Données
 
 [[ModeInterne]]
 === Modèle de données interne
@@ -232,7 +232,7 @@ gestion des données manquantes/invalides, stratégie d’ignorance ou d’arrê
 Quantum null alors Quantum = 2
 
 [[Interf]]
-== 7. Interfaces utilisateur
+== 6. Interfaces utilisateur
 
 [[Ecran]]
 === Écrans
@@ -243,7 +243,7 @@ liste des vues, buts, navigation (diagramme simple de flux
 sélections, filtres, zoom, tooltips, raccourcis
 
 [[Descript]]
-== 8. Description de chaque fonctionnalité
+== 7. Description de chaque fonctionnalité
 
 [[InterfInit]]
 === Interface d'initialisation 
@@ -292,7 +292,7 @@ nom prenom
 choix techniques, contraintes, performances/UX
 
 [[Valid]]
-== 9. Tests et validation
+== 8. Tests et validation
 
 [[Strat]]
 === Stratégie
@@ -307,7 +307,7 @@ données d’exemple, fichiers CSV de référence
 cas nominaux, cas limites, erreurs connues/attendues
 
 [[Roadmap]]
-== 10. Roadmap et dettes
+== 9. Roadmap et dettes
 
 [[Evol]]
 === Évolutions prévues
