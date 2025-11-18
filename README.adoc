@@ -20,12 +20,12 @@ Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.f
 
 La SAE DevApp réunit plusieurs matières et est séparée en plusieurs parties : 
 
-- Gestion de projet et qualité (appel d'offre)
-- Communication et travail d'équipe (ODJ, CR et diapo de soutenance de proje)
-- Droit (Analyse d'impact)
-- Base de données et Développement Web (PHP)
-- JavaFx et Systèmme (oral)
-- Systeme : Python et Java (ordonnancement)
+- **Gestion de projet et qualité** (appel d'offre)
+- **Communication et travail d'équipe** (ODJ, CR et diapo de soutenance de proje)
+- **Droit** (Analyse d'impact)
+- **Base de données et Développement Web (PHP) **
+- **JavaFx et Systèmme** (oral)
+- **Systeme : Python et Java** (ordonnancement)
 
 L'objectif de cette SAE est de développer le site d'e-commerce d’Arcania, une entreprise spécialisée dans la vente en ligne d’objets fantastiques, d’accessoires médiévaux et de produits inspirés de l’univers de la fantasy.
 
