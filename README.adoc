@@ -174,12 +174,12 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 | 14/11 
 | ODJ 1 
 | link:Reunions/ODJ1.pdf[Lien vers ODJ 1] 
-|
+| Attention le nom de votre repository devrait contenir votre numéro d'équipe (11) comme tous les autres, voir avec M. Pradel si c'est encore modifiable.  ODJ : ok pensez à minuter chaque partie. 0,4/0,5
 
 | 17/11 
 | CR 1 
 | link:Reunions/CR1.pdf[Lien vers CR 1] 
-|
+| CR : Précisez abs/présents. Il me manque l'attribution des tâches (ce qui a été décidé précisemment, ex répartition en python ), les aspects analyse (difficultés, réussites, inquiétudes ...). Il me faut les rôles scrum pour le sprint et qui sera responsable de la prochaine réunion (les rôles tournent pour rappel !). note : 2,7/3,5
 
 | 30/11 
 | Doc. Tec. V0 + code 
