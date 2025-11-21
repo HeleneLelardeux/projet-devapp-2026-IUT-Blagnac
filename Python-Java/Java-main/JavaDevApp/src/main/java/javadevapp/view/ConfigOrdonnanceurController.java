@@ -1,6 +1,23 @@
 package javadevapp.view;
 
+import javadevapp.model.ConfigOrdonnanceur;
+import javadevapp.model.Metrique;
+import javadevapp.service.ConfigValidator;
+import javadevapp.service.MetriqueService;
+import javadevapp.service.EcrivainFichierConfig;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.Scene;
+import javafx.scene.chart.BarChart;
+import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -9,242 +26,219 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
-import javadevapp.model.ConfigOrdonnanceur;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.stage.FileChooser;
-
 /**
- * Contrôleur de l'interface de config de l'ordonnanceur (de l'application).
- * Il gère le choix de fichiers, données et l'exécution du script Python
+ * Contrôleur principal de l'interface de configuration de l'ordonnanceur.
+ * <p>
+ * Responsabilités :
+ * <ul>
+ * <li>Gestion des sélecteurs de fichiers</li>
+ * <li>Validation de la configuration via {@link ConfigValidator}</li>
+ * <li>Création du fichier config.txt via {@link EcrivainFichierConfig}</li>
+ * <li>Exécution du script Python via {@link ExecuteurPython}</li>
+ * <li>Lecture et affichage des métriques via {@link MetriqueService}</li>
+ * </ul>
  */
 public class ConfigOrdonnanceurController implements Initializable {
-    
+
     @FXML
     private Label cheminProcess;
+    @FXML
+    private VBox graphiqueBox;
     @FXML
     private Label cheminRessources;
     @FXML
     private Label cheminBackupMetrique;
-    
     @FXML
     private CheckBox FIFO;
     @FXML
     private CheckBox PRIORITE;
     @FXML
     private CheckBox RR;
-    
     @FXML
     private TextField txtQuantum;
-    
+
+    @FXML
+    private Button btnListeProcessus;
+    @FXML
+    private Button btnInfoProcessus;
+    @FXML
+    private Button btnDiagrammeGantt;
+    @FXML
+    private Button btnTemps;
+    @FXML
+    private Button btnProcesseur;
+    @FXML
+    private Button btnMetriques;
+
     private ConfigOrdonnanceur config;
-    
-    /**
-     * Constructeur par défaut
-     * Initialise la config de l'ordonnanceur
-     */
+
+    private Stage metriqueStage;
+    private VBox metriqueRoot;
+
     public ConfigOrdonnanceurController() {
         this.config = new ConfigOrdonnanceur();
     }
-    
-    /**
-     * Initialise le contrôleur et configure les valeurs par défaut
-     * 
-     * @param location l'URL de localisation du FXML
-     * @param resources les ressources utilisées
-     */
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         cheminProcess.setText("Aucun fichier sélectionné");
         cheminRessources.setText("Aucun fichier sélectionné");
         cheminBackupMetrique.setText("Aucun fichier sélectionné");
-        
         txtQuantum.setDisable(true);
-        
+
         RR.selectedProperty().addListener((obs, oldVal, newVal) -> {
             txtQuantum.setDisable(!newVal);
-            if (!newVal) {
+            if (!newVal)
                 txtQuantum.clear();
-            }
         });
     }
-    
-    /**
-     * Ouvre un sélecteur de fichier pour choisir le fichier CSV des processus
-     */
+
     @FXML
     private void actionChoisirProcessus() {
         FileChooser choixProcess = new FileChooser();
         choixProcess.setTitle("Sélectionner le fichier des processus");
         choixProcess.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter("Fichiers CSV", "*.csv")
-        );
-        
+                new FileChooser.ExtensionFilter("Fichiers CSV", "*.csv"));
         File process = choixProcess.showOpenDialog(cheminProcess.getScene().getWindow());
         if (process != null) {
             config.setFichierProcessus(process.getAbsolutePath());
             cheminProcess.setText(process.getAbsolutePath());
         }
     }
-    
-    /**
-     * Ouvre un sélecteur de fichier pour choisir le fichier des ressources
-     */
+
     @FXML
     private void actionChoisirRessources() {
         FileChooser choixRessources = new FileChooser();
         choixRessources.setTitle("Sélectionner le fichier des ressources");
         choixRessources.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter("Fichiers texte", "*.txt")
-        );
-        
+                new FileChooser.ExtensionFilter("Fichiers texte", "*.txt"));
         File ressources = choixRessources.showOpenDialog(cheminRessources.getScene().getWindow());
         if (ressources != null) {
             config.setFichierRessources(ressources.getAbsolutePath());
             cheminRessources.setText(ressources.getAbsolutePath());
         }
     }
-    
-    /**
-     * Ouvre un sélecteur de fichier pour choisir l'emplacement de sortie des métriques
-     */
+
     @FXML
     private void actionChoisirMetriques() {
         FileChooser choixMetriques = new FileChooser();
         choixMetriques.setTitle("Sélectionner le fichier de sortie des métriques");
         choixMetriques.getExtensionFilters().add(
-            new FileChooser.ExtensionFilter("Fichiers texte", "*.txt")
-        );
-        
+                new FileChooser.ExtensionFilter("Fichiers texte", "*.txt"));
         File metriques = choixMetriques.showSaveDialog(cheminBackupMetrique.getScene().getWindow());
         if (metriques != null) {
             config.setFichierMetriques(metriques.getAbsolutePath());
             cheminBackupMetrique.setText(metriques.getAbsolutePath());
         }
     }
-    
-    /**
-     * Sauvegarde la configuration et lance l'exécution du script Python
-     * Vérification de la config avant de continuer
-     */
+
     @FXML
     private void actionSauvegarder() {
-        String erreurs = validerConfiguration();
-        
+        ConfigValidator validator = new ConfigValidator();
+        String erreurs = validator.validerConfiguration(
+                config,
+                FIFO.isSelected(),
+                PRIORITE.isSelected(),
+                RR.isSelected(),
+                txtQuantum.getText());
+
         if (!erreurs.isEmpty()) {
-            Alert alert = new Alert(AlertType.ERROR);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Configuration incomplète");
             alert.setHeaderText("Veuillez corriger les erreurs suivantes :");
             alert.setContentText(erreurs);
             alert.showAndWait();
-        } else {
-            // Ici la chaîne des algorithmes
-            StringBuilder algos = new StringBuilder();
-            if (FIFO.isSelected()) algos.append("FIFO,");
-            if (PRIORITE.isSelected()) algos.append("PRIORITE,");
-            if (RR.isSelected()) algos.append("RR,");
-            
-            if (algos.length() > 0) {
-                algos.setLength(algos.length() - 1);
-                config.setAlgorithme(algos.toString());
-            }
-            
-            // Gérer le quantum
-            if (RR.isSelected() && !txtQuantum.getText().isEmpty()) {
-                try {
-                    config.setQuantum(Integer.parseInt(txtQuantum.getText()));
-                } catch (NumberFormatException e) {
-                    config.setQuantum(2); // quantum par défaut s'il est null (impossible normalement mais bon...)
-                }
-            } 
+            return;
+        }
 
-            // Toute la manipulation pour créer un fichier de config et exécuter le script Python
+        StringBuilder algos = new StringBuilder();
+        if (FIFO.isSelected())
+            algos.append("FIFO,");
+        if (PRIORITE.isSelected())
+            algos.append("PRIORITE,");
+        if (RR.isSelected())
+            algos.append("RR,");
+        if (algos.length() > 0) {
+            algos.setLength(algos.length() - 1);
+            config.setAlgorithme(algos.toString());
+        }
+
+        if (RR.isSelected() && !txtQuantum.getText().isEmpty()) {
             try {
-                creerFichierConfig();
-                executerPython();
-            } catch (IOException e) {
-                System.err.println("Erreur lors de l'exécution de l'ordonnanceur main.py : " + e.getMessage());
+                config.setQuantum(Integer.parseInt(txtQuantum.getText()));
+            } catch (NumberFormatException e) {
+                config.setQuantum(2);
             }
+        }
+
+        try {
+            EcrivainFichierConfig.creerFichierConfig(config);
+
+            try (PrintWriter pw = new PrintWriter(config.getFichierMetriques())) {
+            }
+
+            new Thread(() -> {
+                try {
+                    executerPython(); // attend la fin du script Python
+                    MetriqueService metriqueService = new MetriqueService();
+                    List<Metrique> metriques = metriqueService.lireMetriquesDepuisFichier(config.getFichierMetriques());
+                    BarChart<String, Number> chart = metriqueService.creerDiagramme(metriques);
+
+                    javafx.application.Platform.runLater(() -> {
+                        // si la fenêtre métriques est ouverte, rafraîchir
+                        if (metriqueStage != null && metriqueStage.isShowing()) {
+                            metriqueRoot.getChildren().setAll(chart);
+                        }
+                    });
+                } catch (IOException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }).start();
+
+            btnListeProcessus.setDisable(false);
+            btnInfoProcessus.setDisable(false);
+            btnDiagrammeGantt.setDisable(false);
+            btnTemps.setDisable(false);
+            btnProcesseur.setDisable(false);
+            btnMetriques.setDisable(false);
+
+        } catch (
+
+        IOException e) {
+            System.err.println("Erreur : " + e.getMessage());
         }
     }
 
-    /**
-     * Crée le fichier config.txt avec les paramètres de configuration
-     * Le fichier est créé dans un répertoire temporaire
-     * 
-     * @throws IOException s'il y a une erreur d'écriture
-     */
-    private void creerFichierConfig() throws IOException {
-        // Créer un répertoire temporaire pour le fichier config
-        Path tempConfig = Files.createTempDirectory("config python");
-        Path cheminConfig = tempConfig.resolve("config.txt");
-        
-        // Ici toute la partie pour écrire le fichier config.txt (de la même manière que celui de Jinhai (de base))
-        try (PrintWriter writer = new PrintWriter(cheminConfig.toFile())) {
-            writer.println("# Fichier de configuration pour l'ordonnanceur Python");
-            writer.println();
-            writer.println("# Chemin vers le fichier CSV des processus");
-            writer.println("process_file = " + config.getFichierProcessus());
-            writer.println();
-            writer.println("# Chemin vers le fichier qui contient les ressources disponibles");
-            writer.println("ressources_file = " + config.getFichierRessources());
-            writer.println();
-            writer.println("# Fichiers où stocker les résultats pour chaque algorithme");
-            
-            // Générer les noms de fichiers de résultats basés sur le fichier de métriques
-            String baseMetrics = config.getFichierMetriques();
-            String dir = new File(baseMetrics).getParent();
-            if (dir == null) dir = ".";
-            
-            writer.println("result_file_fifo = " + dir + File.separator + "resultat_fifo.csv");
-            writer.println("result_file_rr = " + dir + File.separator + "resultat_rr.csv");
-            writer.println("result_file_priorite = " + dir + File.separator + "resultat_priorite.csv");
-            writer.println();
-            writer.println("# Fichier où stocker les métriques globales");
-            writer.println("metrics_file = " + config.getFichierMetriques());
-            writer.println();
-            writer.println("# Algorithmes à exécuter (FIFO, RR et PRIORITE)");
-            writer.println("algorithms = " + config.getAlgorithme());
-            writer.println();
-            writer.println("# Quantum pour Round Robin (en unités de temps)");
-            writer.println("quantum = " + config.getQuantum());
-        }
-        
-        // Stocker le chemin pour l'utiliser dans executerPython
-        System.setProperty("python.config.path", cheminConfig.toString());
-    }
-    
     /**
      * Exécute le script Python main.py
      * Extrait les ressources Python du .JAR dans un répertoire temporaire
      * 
      * @throws IOException s'il y a une erreur lors de l'exécution
      */
-    private void executerPython() throws IOException {
-
-        // Récupère le script 'python/main.py' depuis les ressources 
+    private void executerPython() throws IOException, InterruptedException {
+        // Récupère le script 'python/main.py' depuis les ressources
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("python/main.py")) {
             if (inputStream == null) {
                 throw new IOException("Impossible de trouver main.py dans les ressources.");
             }
 
-            // Lancer uniquement si au moins un algorithme est sélectionné (encore une fois impossible mais bon...)
+            // Vérifier qu'au moins un algorithme est sélectionné
             boolean algoSelected = FIFO.isSelected() || PRIORITE.isSelected() || RR.isSelected();
             if (!algoSelected) {
                 return;
             }
 
+            // Créer le processus Python
             ProcessBuilder pb = new ProcessBuilder("python", "-");
             Process process = pb.start();
 
-            // Consommer stdout et stderr du processus pour éviter les blocages (au secours hahaha)
+            // Thread pour lire stdout
             Thread stdoutReader = new Thread(() -> {
                 try (InputStream is = process.getInputStream()) {
                     byte[] buf = new byte[8192];
@@ -258,17 +252,31 @@ public class ConfigOrdonnanceurController implements Initializable {
             stdoutReader.setDaemon(true);
             stdoutReader.start();
 
-            // Créer un répertoire temporaire pour y extraire tous les modules Python du .JAR
+            // Thread pour lire stderr (important pour voir les erreurs Python)
+            Thread stderrReader = new Thread(() -> {
+                try (InputStream es = process.getErrorStream()) {
+                    byte[] buf = new byte[8192];
+                    int r;
+                    while ((r = es.read(buf)) != -1) {
+                        System.err.write(buf, 0, r);
+                    }
+                } catch (IOException ignored) {
+                }
+            }, "python-stderr-reader");
+            stderrReader.setDaemon(true);
+            stderrReader.start();
+
+            // Créer un répertoire temporaire pour les modules Python
             Path tempPython = Files.createTempDirectory("python-modules");
             tempPython.toFile().deleteOnExit();
-            
-            // Extraire tous les fichiers .py du dossier python/ du .JAR
+
+            // Extraire les modules Python du JAR
             String[] modulesPython = {
-                "python/entre_sortie.py",
-                "python/ordonnanceurs.py",
-                "python/metrique.py"
+                    "python/entre_sortie.py",
+                    "python/ordonnanceurs.py",
+                    "python/metrique.py"
             };
-            
+
             for (String cheminPython : modulesPython) {
                 try (InputStream res = getClass().getClassLoader().getResourceAsStream(cheminPython)) {
                     if (res != null) {
@@ -287,16 +295,15 @@ public class ConfigOrdonnanceurController implements Initializable {
                 Files.copy(sourceConfig, targetConfig, StandardCopyOption.REPLACE_EXISTING);
             }
 
-            // Envoyer le contenu du script dans stdin du process avec sys.path configuré
+            // Envoyer le contenu du script dans stdin du process
             try (OutputStream procIn = process.getOutputStream()) {
                 // Injecter du code Python pour configurer sys.path
                 String setupCode = String.format(
-                    "import sys%nsys.path.insert(0, '%s')%n",
-                    tempPython.toString().replace("\\", "\\\\")
-                );
+                        "import sys%nsys.path.insert(0, '%s')%n",
+                        tempPython.toString().replace("\\", "\\\\"));
                 procIn.write(setupCode.getBytes());
                 procIn.flush();
-                
+
                 // Puis envoyer le contenu du script main.py
                 byte[] buffer = new byte[8192];
                 int len;
@@ -305,56 +312,116 @@ public class ConfigOrdonnanceurController implements Initializable {
                 }
                 procIn.flush();
             }
+
+            // Attendre la fin du processus Python
+            int exitCode = process.waitFor();
+            System.out.println("Python terminé avec code " + exitCode);
+        }
+
+    }
+
+    @FXML
+    private void actionAfficherMetriques() {
+        if (metriqueStage == null) {
+            metriqueStage = new Stage();
+            metriqueRoot = new VBox();
+            Scene scene = new Scene(metriqueRoot, 600, 400);
+            metriqueStage.setTitle("Métriques");
+            metriqueStage.setScene(scene);
+        }
+        rafraichirMetriques(); // 🔑 recharge les données
+        metriqueStage.show();
+    }
+
+    private void rafraichirMetriques() {
+        try {
+            MetriqueService metriqueService = new MetriqueService();
+            List<Metrique> metriques = metriqueService.lireMetriquesDepuisFichier(config.getFichierMetriques());
+
+            if (metriques.isEmpty()) {
+                Label vide = new Label("Aucune métrique disponible pour l'instant.");
+                metriqueRoot.getChildren().setAll(vide);
+                return;
+            }
+
+            BarChart<String, Number> chart = metriqueService.creerDiagramme(metriques);
+            metriqueRoot.getChildren().setAll(chart);
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
-    /**
-     * Valide la config actuelle en vérifiant que tous les champs requis sont remplis et corrects
-     * 
-     * @return une chaîne contenant les erreurs de validation, elle est cependant vide si aucune erreur
-     */
-    private String validerConfiguration() {
-        StringBuilder erreurs = new StringBuilder();
-        
-        if (config.getFichierProcessus().isEmpty()) {
-            erreurs.append("- Veuillez sélectionner le fichier des processus\n");
-        }
-        
-        if (config.getFichierRessources().isEmpty()) {
-            erreurs.append("- Veuillez sélectionner le fichier des ressources\n");
-        }
-        
-        if (config.getFichierMetriques().isEmpty()) {
-            erreurs.append("- Veuillez sélectionner le fichier de sortie des métriques\n");
-        }
-        
-        if (!FIFO.isSelected() && !PRIORITE.isSelected() && !RR.isSelected()) {
-            erreurs.append("- Veuillez sélectionner au moins un algorithme d'ordonnancement\n");
-        }
-        
-        if (RR.isSelected()) {
-            if (txtQuantum.getText().isEmpty()) {
-                erreurs.append("- Veuillez spécifier un quantum pour l'algorithme Round Robin\n");
-            } else {
-                try {
-                    int quantum = Integer.parseInt(txtQuantum.getText());
-                    if (quantum <= 0) {
-                        erreurs.append("- Le quantum doit être un entier positif\n");
-                    }
-                } catch (NumberFormatException e) {
-                    erreurs.append("- Le quantum doit être un nombre entier valide\n");
+    @FXML
+private void actionAfficherInfoProcessus() {
+    Stage infoStage = new Stage();
+    VBox root = new VBox(10);
+    root.setStyle("-fx-padding: 15;");
+
+    try {
+        // Lire les processus depuis le fichier CSV
+        List<Map<String, String>> processus = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierProcessus()))) {
+            String ligne;
+            boolean first = true;
+            while ((ligne = br.readLine()) != null) {
+                if (first) { // ignorer l'en-tête
+                    first = false;
+                    continue;
                 }
+                String[] parts = ligne.split(",");
+                Map<String, String> p = new HashMap<>();
+                p.put("id", parts[0]);
+                p.put("arrivee", parts[1]);
+                p.put("duree", parts[2]);
+                processus.add(p);
             }
-        } 
-        return erreurs.toString();
+        }
+
+        // Lire les résultats (segments d’exécution) produits par Python
+        List<String[]> segments = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", "resultat_fifo.csv")))) {
+            String ligne;
+            while ((ligne = br.readLine()) != null) {
+                String[] parts = ligne.split(";");
+                segments.add(parts); // pid;debut;fin;cpu
+            }
+        }
+
+        // Construire un tableau
+        TableView<String[]> table = new TableView<>();
+        TableColumn<String[], String> colId = new TableColumn<>("Processus");
+        colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+
+        TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
+        colArrivee.setCellValueFactory(data -> {
+            String pid = data.getValue()[0];
+            String arrivee = processus.stream()
+                    .filter(p -> p.get("id").equals(pid))
+                    .map(p -> p.get("arrivee"))
+                    .findFirst().orElse("?");
+            return new SimpleStringProperty(arrivee);
+        });
+
+        TableColumn<String[], String> colDebut = new TableColumn<>("Début");
+        colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
+
+        TableColumn<String[], String> colFin = new TableColumn<>("Fin");
+        colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
+
+        table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
+        table.getItems().addAll(segments);
+
+        root.getChildren().add(table);
+
+    } catch (Exception e) {
+        root.getChildren().add(new Label("Erreur lors de la lecture des données : " + e.getMessage()));
+        e.printStackTrace();
     }
-    
-    /**
-     * Retourne la configuration de l'ordonnanceur
-     * 
-     * @return la configuration de l'ordonnanceur
-     */
-    public ConfigOrdonnanceur getConfig() {
-        return config;
-    }
+
+    Scene scene = new Scene(root, 600, 400);
+    infoStage.setTitle("Infos des Processus");
+    infoStage.setScene(scene);
+    infoStage.show();
+}
 }
