@@ -353,7 +353,7 @@ public class ConfigOrdonnanceurController implements Initializable {
     }
 
     @FXML
-private void actionAfficherInfoProcessus() {
+private void actionAfficherListeProcessus() {
     Stage infoStage = new Stage();
     VBox root = new VBox(10);
     root.setStyle("-fx-padding: 15;");
@@ -370,17 +370,34 @@ private void actionAfficherInfoProcessus() {
                     continue;
                 }
                 String[] parts = ligne.split(",");
+                if (parts.length < 1) continue;
                 Map<String, String> p = new HashMap<>();
                 p.put("id", parts[0]);
-                p.put("arrivee", parts[1]);
-                p.put("duree", parts[2]);
+                if (parts.length > 1) p.put("arrivee", parts[1]);
+                if (parts.length > 2) p.put("duree", parts[2]);
+                // si présente, stocker la ram (colonne 4)
+                if (parts.length > 3 && parts[3] != null && !parts[3].isEmpty()) {
+                    p.put("ram", parts[3]);
+                }
                 processus.add(p);
             }
         }
 
         // Lire les résultats (segments d’exécution) produits par Python
         List<String[]> segments = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", "resultat_fifo.csv")))) {
+        String fichierResult;
+
+        if (FIFO.isSelected()) {
+            fichierResult = "resultat_fifo.csv";
+        }else if (PRIORITE.isSelected()) {
+            fichierResult = "resultat_priorite.csv";
+        } else if (RR.isSelected()){
+            fichierResult = "resultat_rr.csv";
+        } else {
+            throw new IOException("Aucun algorithme sélectionné pour afficher les processus.");
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
             String ligne;
             while ((ligne = br.readLine()) != null) {
                 String[] parts = ligne.split(";");
@@ -397,7 +414,7 @@ private void actionAfficherInfoProcessus() {
         colArrivee.setCellValueFactory(data -> {
             String pid = data.getValue()[0];
             String arrivee = processus.stream()
-                    .filter(p -> p.get("id").equals(pid))
+                    .filter(p -> pid.equals(p.get("id")))
                     .map(p -> p.get("arrivee"))
                     .findFirst().orElse("?");
             return new SimpleStringProperty(arrivee);
@@ -409,7 +426,29 @@ private void actionAfficherInfoProcessus() {
         TableColumn<String[], String> colFin = new TableColumn<>("Fin");
         colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
 
-        table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
+        TableColumn<String[], String> colRam = new TableColumn<>("RAM nécessaire");
+        colRam.setCellValueFactory(data -> {
+            String pid = data.getValue()[0];
+            // Cherche la RAM dans process.csv
+            String ram = processus.stream()
+                    .filter(p -> pid.equals(p.get("id")))
+                    .map(p -> p.get("ram"))
+                    .filter(r -> r != null && !r.isEmpty())
+                    .findFirst().orElse(null);
+
+            if (ram != null) {
+                return new SimpleStringProperty(ram);
+            }
+
+            // fallback : utiliser la valeur du segment si présente (index 3)
+            String[] row = data.getValue();
+            if (row.length > 3 && row[3] != null && !row[3].isEmpty()) {
+                return new SimpleStringProperty(row[3]);
+            }
+            return new SimpleStringProperty("?");
+        });
+
+        table.getColumns().addAll(colId, colArrivee, colDebut, colFin, colRam);
         table.getItems().addAll(segments);
 
         root.getChildren().add(table);

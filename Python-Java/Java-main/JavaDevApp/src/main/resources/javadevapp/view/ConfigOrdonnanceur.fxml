@@ -139,8 +139,8 @@
 
 <center>
    <VBox fx:id="menuBox" alignment="CENTER" spacing="15" BorderPane.alignment="CENTER">
-      <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true"/>
-     <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus"/>
+      <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus"/>
+     <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" />
       <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true"/>
       <Button fx:id="btnTemps" text="Au cours du temps" disable="true"/>
       <Button fx:id="btnProcesseur" text="Processeur" disable="true"/>
