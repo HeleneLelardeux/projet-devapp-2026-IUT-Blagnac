@@ -5,6 +5,7 @@ import javadevapp.model.Metrique;
 import javadevapp.service.ConfigValidator;
 import javadevapp.service.MetriqueService;
 import javadevapp.service.EcrivainFichierConfig;
+import javadevapp.service.GanttService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -82,6 +83,8 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     private Stage metriqueStage;
     private VBox metriqueRoot;
+    // Service dédié au Gantt pour déléguer la logique système et Python
+    private GanttService ganttService = new GanttService();
 
     public ConfigOrdonnanceurController() {
         this.config = new ConfigOrdonnanceur();
@@ -434,11 +437,78 @@ public class ConfigOrdonnanceurController implements Initializable {
             e.printStackTrace();
         }
 
-    Scene scene = new Scene(root, 600, 400);
-    infoStage.setTitle("Infos des Processus");
-    infoStage.setScene(scene);
-    infoStage.show();
-}
+        Scene scene = new Scene(root, 600, 400);
+        infoStage.setTitle("Infos des Processus");
+        infoStage.setScene(scene);
+        infoStage.show();
+    }
+
+    @FXML
+    private void actionAfficherListeProcessus() {
+        Stage listStage = new Stage();
+        VBox root = new VBox(10);
+        root.setStyle("-fx-padding: 10;");
+
+        try {
+            List<String[]> processus = new ArrayList<>();
+            try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierProcessus()))) {
+                String ligne;
+                boolean first = true;
+                while ((ligne = br.readLine()) != null) {
+                    if (first) { // ignorer l'en-tête
+                        first = false;
+                        continue;
+                    }
+                    if (ligne.trim().isEmpty()) continue;
+                    String[] parts = ligne.split(",");
+                    // Normaliser la longueur pour éviter IndexOutOfBounds
+                    if (parts.length < 4) {
+                        String[] ext = new String[4];
+                        for (int i = 0; i < 4; i++) {
+                            ext[i] = i < parts.length ? parts[i] : "";
+                        }
+                        processus.add(ext);
+                    } else {
+                        processus.add(parts);
+                    }
+                }
+            }
+
+            TableView<String[]> table = new TableView<>();
+
+            TableColumn<String[], String> colId = new TableColumn<>("Processus");
+            colId.setCellValueFactory(data -> new SimpleStringProperty(
+                    data.getValue() != null && data.getValue().length > 0 ? data.getValue()[0] : ""));
+
+            TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
+            colArrivee.setCellValueFactory(data -> new SimpleStringProperty(
+                    data.getValue() != null && data.getValue().length > 1 ? data.getValue()[1] : ""));
+
+            TableColumn<String[], String> colDuree = new TableColumn<>("Durée");
+            colDuree.setCellValueFactory(data -> new SimpleStringProperty(
+                    data.getValue() != null && data.getValue().length > 2 ? data.getValue()[2] : ""));
+
+            TableColumn<String[], String> colRam = new TableColumn<>("RAM");
+            colRam.setCellValueFactory(data -> new SimpleStringProperty(
+                    data.getValue() != null && data.getValue().length > 3 ? data.getValue()[3] : ""));
+
+            table.getColumns().addAll(colId, colArrivee, colDuree, colRam);
+
+            table.getItems().addAll(processus);
+
+            root.getChildren().add(table);
+
+        } catch (Exception e) {
+            root.getChildren().add(new Label("Erreur lors de la lecture du fichier : " + e.getMessage()));
+            e.printStackTrace();
+        }
+
+        Scene scene = new Scene(root, 600, 400);
+        listStage.setTitle("Liste des processus");
+        listStage.setScene(scene);
+        listStage.show();
+    }
+    
     @FXML
     private void actionAfficherGantt() {
         try {
@@ -512,38 +582,8 @@ public class ConfigOrdonnanceurController implements Initializable {
      * @return fichier image PNG généré ou null en cas d'échec
      */
     private File genererImageGantt(File csvFile) throws IOException, InterruptedException {
-        // Vérifie et installe matplotlib si besoin
-        verifierEtInstallerMatplotlib();
-
-        // Prépare un dossier temporaire pour le script et la sortie
-        File tempDir = Files.createTempDirectory("gantt-script").toFile();
-        tempDir.deleteOnExit();
-
-        // Extrait le script gantt.py depuis les ressources
-        File scriptFile = new File(tempDir, "gantt.py");
-        try (InputStream in = getClass().getClassLoader().getResourceAsStream("python/gantt.py")) {
-            if (in == null) throw new IOException("Ressource python/gantt.py introuvable");
-            Files.copy(in, scriptFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        }
-
-        // Fichier de sortie image
-        File outputPng = new File(tempDir, "gantt.png");
-
-        // Lance le script Python pour générer l'image
-        ProcessBuilder pb = new ProcessBuilder("python", scriptFile.getAbsolutePath(), "--file", csvFile.getAbsolutePath(), "--output", outputPng.getAbsolutePath(), "--no-show");
-        pb.redirectErrorStream(true);
-        Process p = pb.start();
-
-        // Affiche la sortie du script pour debug
-        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
-            String line; while ((line = br.readLine()) != null) System.out.println("[gantt] " + line);
-        }
-
-        int code = p.waitFor();
-        if (code != 0 && !outputPng.exists()) {
-            System.err.println("Script gantt terminé avec code " + code + " et aucun fichier PNG généré");
-        }
-        return outputPng.exists() ? outputPng : null;
+        // Délègue la génération d'image Gantt au service dédié
+        return ganttService.generateImageFromCsv(csvFile);
     }
 
     /**
@@ -594,36 +634,84 @@ public class ConfigOrdonnanceurController implements Initializable {
      * Affiche la progression dans la console Java.
      */
     private void verifierEtInstallerMatplotlib() throws IOException, InterruptedException {
-        // Tente d'importer matplotlib pour vérifier la présence
-        ProcessBuilder testPb = new ProcessBuilder("python", "-c", "import matplotlib");
-        testPb.redirectErrorStream(true);
-        Process testProc = testPb.start();
-        int exitCode = testProc.waitFor();
-
-        if (exitCode == 0) {
-            System.out.println("[Gantt] matplotlib déjà installé");
-            return;
+        // Détection de l'exécutable Python (python / python3 / py).
+        String pythonExe = trouverPython();
+        if (pythonExe == null) {
+            throw new IOException("Aucun interpréteur Python trouvé (python / python3 / py). Installez Python et ajoutez-le au PATH.");
         }
 
-        // matplotlib manquant, installation automatique
-        System.out.println("[Gantt] Installation de matplotlib...");
-        ProcessBuilder installPb = new ProcessBuilder("python", "-m", "pip", "install", "matplotlib");
-        installPb.redirectErrorStream(true);
-        Process installProc = installPb.start();
+        // Test import matplotlib.
+        int importCode = lancerEtAttendre(new ProcessBuilder(pythonExe, "-c", "import matplotlib"));
+        if (importCode == 0) {
+            System.out.println("[Gantt] matplotlib déjà installé");
+            return; // rien à faire
+        }
 
-        // Affiche la progression de l'installation dans la console
-        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(installProc.getInputStream()))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                System.out.println("[pip] " + line);
+        System.out.println("[Gantt] matplotlib absent, tentative d'installation...");
+
+        // Vérifier pip disponible. (python -m pip --version)
+        int pipCheck = lancerEtAttendre(new ProcessBuilder(pythonExe, "-m", "pip", "--version"));
+        if (pipCheck != 0) {
+            System.out.println("[Gantt] pip absent, tentative bootstrap ensurepip...");
+            int ensurePipCode = lancerEtAttendre(new ProcessBuilder(pythonExe, "-m", "ensurepip", "--upgrade"));
+            if (ensurePipCode != 0) {
+                throw new IOException("Impossible d'initialiser pip (code " + ensurePipCode + ").");
             }
         }
 
-        int installCode = installProc.waitFor();
-        if (installCode == 0) {
-            System.out.println("[Gantt] matplotlib installé avec succès");
-        } else {
-            throw new IOException("Échec installation matplotlib (code " + installCode + ")");
+        // Upgrade pip (meilleure compatibilité wheel)
+        lancerEtAfficher(new ProcessBuilder(pythonExe, "-m", "pip", "install", "--upgrade", "pip"));
+
+        // Installer matplotlib.
+        int installCode = lancerEtAfficher(new ProcessBuilder(pythonExe, "-m", "pip", "install", "matplotlib"));
+        if (installCode != 0) {
+            if (installCode == 9009) {
+                // 9009 est typiquement "commande introuvable" sur Windows quand l'exécutable est introuvable
+                throw new IOException("Échec installation matplotlib : code 9009 (exécutable introuvable). Vérifiez PATH Python / pip.");
+            }
+            throw new IOException("Échec installation matplotlib (code " + installCode + ").");
         }
+        System.out.println("[Gantt] matplotlib installé avec succès");
+    }
+
+    /**
+     * Tente de trouver un interpréteur Python accessible.
+     * @return nom de commande si trouvée sinon null.
+     */
+    private String trouverPython() {
+        String[] candidats = {"python", "python3", "py"};
+        for (String c : candidats) {
+            try {
+                ProcessBuilder pb = new ProcessBuilder(c, "--version");
+                pb.redirectErrorStream(true);
+                Process p = pb.start();
+                int code = p.waitFor();
+                if (code == 0) {
+                    return c; // trouvé
+                }
+            } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
+    /**
+     * Lance un ProcessBuilder, affiche sa sortie (stdout+stderr) et retourne le code.
+     */
+    private int lancerEtAfficher(ProcessBuilder pb) throws IOException, InterruptedException {
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+            String line; while ((line = br.readLine()) != null) System.out.println("[python] " + line);
+        }
+        return p.waitFor();
+    }
+
+    /**
+     * Lance un ProcessBuilder sans affichage détaillé, retourne juste son code sortie.
+     */
+    private int lancerEtAttendre(ProcessBuilder pb) throws IOException, InterruptedException {
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+        return p.waitFor();
     }
 }
