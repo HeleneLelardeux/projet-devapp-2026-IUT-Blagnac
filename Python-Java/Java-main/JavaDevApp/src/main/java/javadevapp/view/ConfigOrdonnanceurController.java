@@ -778,6 +778,12 @@ public class ConfigOrdonnanceurController implements Initializable {
         fenetreSaisie.show();
     }
 
+    @FXML
+    private void actionAfficherProcesseur() {
+        // Affiche les tableaux pour tous les processeurs sans filtrage temporel
+        creerEtAfficherTableaux(0, Integer.MAX_VALUE);
+    }
+
     private void creerEtAfficherTableaux(int debutTemps, int finTemps) {
         String fichierResultat;
         String nomAlgo;

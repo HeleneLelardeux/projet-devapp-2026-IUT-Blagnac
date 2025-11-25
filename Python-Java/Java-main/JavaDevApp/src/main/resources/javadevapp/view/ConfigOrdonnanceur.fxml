@@ -135,18 +135,21 @@
 
    <center>
    <VBox fx:id="graphiqueBox" alignment="CENTER" spacing="20" style="-fx-background-color: #ecf0f1;" BorderPane.alignment="CENTER"/>
+
 </center>
 
-<center>
-   <VBox fx:id="menuBox" alignment="CENTER" spacing="15" BorderPane.alignment="CENTER">
-      <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus"/>
-     <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus" />
-      <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true" onAction="#actionAfficherGantt"/>
-      <Button fx:id="btnTemps" text="Au cours du temps" disable="true"/>
-      <Button fx:id="btnProcesseur" text="Processeur" disable="true"/>
-      <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques"/>
-   </VBox>
-</center>
+   <right>
+      <VBox fx:id="menuBox" alignment="CENTER" spacing="15" BorderPane.alignment="CENTER">
+         <children>
+            <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus"/>
+            <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus" />
+            <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true" onAction="#actionAfficherGantt"/>
+            <Button fx:id="btnTemps" text="Au cours du temps" disable="true" onAction="#actionAfficherTempsProcesseur"/>
+            <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherProcesseur"/>
+            <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques"/>
+         </children>
+      </VBox>
+   </right>
 
 
 
