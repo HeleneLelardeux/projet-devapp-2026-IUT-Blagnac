@@ -5,6 +5,7 @@ import javadevapp.model.Metrique;
 import javadevapp.service.ConfigValidator;
 import javadevapp.service.MetriqueService;
 import javadevapp.service.EcrivainFichierConfig;
+import javadevapp.service.GanttService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -83,6 +84,8 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     private Stage metriqueStage;
     private VBox metriqueRoot;
+    // Service dédié au Gantt pour déléguer la logique système et Python
+    private GanttService ganttService = new GanttService();
 
     public ConfigOrdonnanceurController() {
         this.config = new ConfigOrdonnanceur();
@@ -526,45 +529,25 @@ public class ConfigOrdonnanceurController implements Initializable {
     @FXML
     private void actionAfficherGantt() {
         try {
-            // Collecter tous les algorithmes cochés et leurs fichiers CSV
+            // Liste des noms d'algorithmes et fichiers CSV associés
             List<String> algorithmes = new ArrayList<>();
             List<File> fichiersCsv = new ArrayList<>();
-            
-            File metriquesFile = new File(config.getFichierMetriques());
-            File dossier = metriquesFile.getParentFile();
-            
-            if (FIFO.isSelected()) {
-                File csvFifo = new File(dossier, "resultat_fifo.csv");
-                if (csvFifo.exists()) {
-                    algorithmes.add("FIFO");
-                    fichiersCsv.add(csvFifo);
-                }
-            }
-            
-            if (PRIORITE.isSelected()) {
-                File csvPriorite = new File(dossier, "resultat_priorite.csv");
-                if (csvPriorite.exists()) {
-                    algorithmes.add("PRIORITE");
-                    fichiersCsv.add(csvPriorite);
-                }
-            }
-            
-            if (RR.isSelected()) {
-                File csvRR = new File(dossier, "resultat_rr.csv");
-                if (csvRR.exists()) {
-                    algorithmes.add("Round Robin");
-                    fichiersCsv.add(csvRR);
-                }
-            }
-            
+
+            // Dossier où se trouvent les résultats
+            File dossier = new File(config.getFichierMetriques()).getParentFile();
+
+            // Ajout des algorithmes sélectionnés et de leur fichier CSV
+            ajouterAlgoEtCsv(FIFO, "FIFO", "resultat_fifo.csv", algorithmes, fichiersCsv, dossier);
+            ajouterAlgoEtCsv(PRIORITE, "PRIORITE", "resultat_priorite.csv", algorithmes, fichiersCsv, dossier);
+            ajouterAlgoEtCsv(RR, "Round Robin", "resultat_rr.csv", algorithmes, fichiersCsv, dossier);
+
             if (fichiersCsv.isEmpty()) {
-                Alert a = new Alert(Alert.AlertType.INFORMATION, "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.");
-                a.setHeaderText("Pas de données pour Gantt");
-                a.show();
+                // Aucun résultat à afficher
+                showAlert(Alert.AlertType.INFORMATION, "Pas de données pour Gantt", "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.");
                 return;
             }
 
-            // Générer toutes les images Gantt
+            // Générer les images Gantt pour chaque CSV
             List<File> imagesGantt = new ArrayList<>();
             for (File csvFile : fichiersCsv) {
                 File imageGantt = genererImageGantt(csvFile);
@@ -572,93 +555,91 @@ public class ConfigOrdonnanceurController implements Initializable {
                     imagesGantt.add(imageGantt);
                 }
             }
-            
+
             if (imagesGantt.isEmpty()) {
-                Alert a = new Alert(Alert.AlertType.ERROR, "Échec génération des diagrammes de Gantt.");
-                a.setHeaderText("Erreur Python / Matplotlib");
-                a.show();
+                showAlert(Alert.AlertType.ERROR, "Erreur Python / Matplotlib", "Échec génération des diagrammes de Gantt.");
                 return;
             }
 
             // Afficher toutes les images dans une seule fenêtre
             afficherImagesGanttDansStage(imagesGantt, algorithmes);
-            
+
         } catch (Exception e) {
             e.printStackTrace();
-            Alert a = new Alert(Alert.AlertType.ERROR, "Erreur: " + e.getMessage());
-            a.setHeaderText("Exception lors de l'affichage Gantt");
-            a.show();
+            showAlert(Alert.AlertType.ERROR, "Exception lors de l'affichage Gantt", "Erreur: " + e.getMessage());
         }
     }
 
-    private File genererImageGantt(File csvFile) throws IOException, InterruptedException {
-        // Vérifier et installer matplotlib si nécessaire
-        verifierEtInstallerMatplotlib();
-        
-        // Extraire le script gantt.py des ressources vers un fichier temporaire
-        File tempDir = Files.createTempDirectory("gantt-script").toFile();
-        tempDir.deleteOnExit();
-        File scriptFile = new File(tempDir, "gantt.py");
-        try (InputStream in = getClass().getClassLoader().getResourceAsStream("python/gantt.py")) {
-            if (in == null) {
-                throw new IOException("Ressource python/gantt.py introuvable");
+    /**
+     * Ajoute un algorithme et son fichier CSV à la liste si la case est cochée et le fichier existe.
+     */
+    private void ajouterAlgoEtCsv(CheckBox box, String nomAlgo, String nomCsv, List<String> algos, List<File> csvs, File dossier) {
+        if (box.isSelected()) {
+            File csv = new File(dossier, nomCsv);
+            if (csv.exists()) {
+                algos.add(nomAlgo);
+                csvs.add(csv);
             }
-            Files.copy(in, scriptFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
         }
-
-        File outputPng = new File(tempDir, "gantt.png");
-
-        ProcessBuilder pb = new ProcessBuilder("python", scriptFile.getAbsolutePath(), "--file", csvFile.getAbsolutePath(), "--output", outputPng.getAbsolutePath(), "--no-show");
-        pb.redirectErrorStream(true);
-        Process p = pb.start();
-
-        // Lire la sortie pour debug (optionnel)
-        new Thread(() -> {
-            try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
-                String line; while ((line = br.readLine()) != null) System.out.println("[gantt] " + line);
-            } catch (IOException ignored) {}
-        }).start();
-
-        int code = p.waitFor();
-        if (code != 0 && !outputPng.exists()) {
-            // N'afficher l'erreur que si le PNG n'a pas été généré
-            System.err.println("Script gantt terminé avec code " + code + " et aucun fichier PNG généré");
-        }
-        return outputPng.exists() ? outputPng : null;
     }
 
-    private void afficherImagesGanttDansStage(List<File> imagesFiles, List<String> algorithmes) throws IOException {
-        VBox container = new VBox(20);
+    /**
+     * Affiche une alerte JavaFX simplifiée.
+     */
+    private void showAlert(Alert.AlertType type, String header, String content) {
+        Alert a = new Alert(type, content);
+        a.setHeaderText(header);
+        a.show();
+    }
+
+    /**
+     * Génère une image de diagramme de Gantt à partir d'un fichier CSV de résultats.
+     * Si matplotlib n'est pas installé, l'installe automatiquement.
+     * @param csvFile fichier CSV d'entrée
+     * @return fichier image PNG généré ou null en cas d'échec
+     */
+    private File genererImageGantt(File csvFile) throws IOException, InterruptedException {
+        // Délègue la génération d'image Gantt au service dédié
+        return ganttService.generateImageFromCsv(csvFile);
+    }
+
+    /**
+     * Affiche les images de diagrammes de Gantt dans une nouvelle fenêtre JavaFX.
+     * @param imagesFiles liste des fichiers images PNG
+     * @param algorithmes noms des algorithmes associés
+     */
+    private void afficherImagesGanttDansStage(List<File> imagesFiles, List<String> algorithmes) {
+        VBox container = new VBox(20); // conteneur vertical avec espace
         container.setStyle("-fx-padding: 15; -fx-background-color: #f5f5f5;");
-        
+
         for (int i = 0; i < imagesFiles.size(); i++) {
             File imageFile = imagesFiles.get(i);
             String algoName = algorithmes.get(i);
-            
+
             // Titre de l'algorithme
             Label titre = new Label("Algorithme : " + algoName);
             titre.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
-            
-            // Image du Gantt
+
+            // Image du diagramme
             Image img = new Image(imageFile.toURI().toString());
             ImageView iv = new ImageView(img);
             iv.setPreserveRatio(true);
             iv.setFitWidth(850);
-            
-            // Séparateur visuel
-            Separator sep = new Separator();
-            sep.setStyle("-fx-padding: 10 0 10 0;");
-            
+
+            // Séparateur visuel sauf après le dernier
             container.getChildren().addAll(titre, iv);
             if (i < imagesFiles.size() - 1) {
+                Separator sep = new Separator();
+                sep.setStyle("-fx-padding: 10 0 10 0;");
                 container.getChildren().add(sep);
             }
         }
-        
+
+        // ScrollPane pour permettre le défilement si beaucoup d'images
         ScrollPane sp = new ScrollPane(container);
         sp.setFitToWidth(true);
         sp.setStyle("-fx-background: #f5f5f5;");
-        
+
         Stage stage = new Stage();
         stage.setTitle("Diagrammes de Gantt - " + algorithmes.size() + " algorithme(s)");
         stage.setScene(new Scene(sp, 950, 700));
@@ -666,39 +647,216 @@ public class ConfigOrdonnanceurController implements Initializable {
     }
 
     /**
-     * Vérifie si matplotlib est installé et l'installe automatiquement si nécessaire
+     * Vérifie si matplotlib est installé, sinon l'installe automatiquement via pip.
+     * Affiche la progression dans la console Java.
      */
     private void verifierEtInstallerMatplotlib() throws IOException, InterruptedException {
-        // Test rapide : essayer d'importer matplotlib
-        ProcessBuilder testPb = new ProcessBuilder("python", "-c", "import matplotlib");
-        testPb.redirectErrorStream(true);
-        Process testProc = testPb.start();
-        int exitCode = testProc.waitFor();
-        
-        if (exitCode == 0) {
-            System.out.println("[Gantt] matplotlib déjà installé");
-            return;
+        // Détection de l'exécutable Python (python / python3 / py).
+        String pythonExe = trouverPython();
+        if (pythonExe == null) {
+            throw new IOException("Aucun interpréteur Python trouvé (python / python3 / py). Installez Python et ajoutez-le au PATH.");
         }
-        
-        // matplotlib manquant, installer via pip
-        System.out.println("[Gantt] Installation de matplotlib...");
-        ProcessBuilder installPb = new ProcessBuilder("python", "-m", "pip", "install", "matplotlib");
-        installPb.redirectErrorStream(true);
-        Process installProc = installPb.start();
-        
-        // Afficher la progression dans la console
-        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(installProc.getInputStream()))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                System.out.println("[pip] " + line);
+
+        // Test import matplotlib.
+        int importCode = lancerEtAttendre(new ProcessBuilder(pythonExe, "-c", "import matplotlib"));
+        if (importCode == 0) {
+            System.out.println("[Gantt] matplotlib déjà installé");
+            return; // rien à faire
+        }
+
+        System.out.println("[Gantt] matplotlib absent, tentative d'installation...");
+
+        // Vérifier pip disponible. (python -m pip --version)
+        int pipCheck = lancerEtAttendre(new ProcessBuilder(pythonExe, "-m", "pip", "--version"));
+        if (pipCheck != 0) {
+            System.out.println("[Gantt] pip absent, tentative bootstrap ensurepip...");
+            int ensurePipCode = lancerEtAttendre(new ProcessBuilder(pythonExe, "-m", "ensurepip", "--upgrade"));
+            if (ensurePipCode != 0) {
+                throw new IOException("Impossible d'initialiser pip (code " + ensurePipCode + ").");
             }
         }
-        
-        int installCode = installProc.waitFor();
-        if (installCode == 0) {
-            System.out.println("[Gantt] matplotlib installé avec succès");
-        } else {
-            throw new IOException("Échec installation matplotlib (code " + installCode + ")");
+
+        // Upgrade pip (meilleure compatibilité wheel)
+        lancerEtAfficher(new ProcessBuilder(pythonExe, "-m", "pip", "install", "--upgrade", "pip"));
+
+        // Installer matplotlib.
+        int installCode = lancerEtAfficher(new ProcessBuilder(pythonExe, "-m", "pip", "install", "matplotlib"));
+        if (installCode != 0) {
+            if (installCode == 9009) {
+                // 9009 est typiquement "commande introuvable" sur Windows quand l'exécutable est introuvable
+                throw new IOException("Échec installation matplotlib : code 9009 (exécutable introuvable). Vérifiez PATH Python / pip.");
+            }
+            throw new IOException("Échec installation matplotlib (code " + installCode + ").");
         }
+        System.out.println("[Gantt] matplotlib installé avec succès");
+    }
+
+    /**
+     * Tente de trouver un interpréteur Python accessible.
+     * @return nom de commande si trouvée sinon null.
+     */
+    private String trouverPython() {
+        String[] candidats = {"python", "python3", "py"};
+        for (String c : candidats) {
+            try {
+                ProcessBuilder pb = new ProcessBuilder(c, "--version");
+                pb.redirectErrorStream(true);
+                Process p = pb.start();
+                int code = p.waitFor();
+                if (code == 0) {
+                    return c; // trouvé
+                }
+            } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
+    /**
+     * Lance un ProcessBuilder, affiche sa sortie (stdout+stderr) et retourne le code.
+     */
+    private int lancerEtAfficher(ProcessBuilder pb) throws IOException, InterruptedException {
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+            String line; while ((line = br.readLine()) != null) System.out.println("[python] " + line);
+        }
+        return p.waitFor();
+    }
+
+    /**
+     * Lance un ProcessBuilder sans affichage détaillé, retourne juste son code sortie.
+     */
+    private int lancerEtAttendre(ProcessBuilder pb) throws IOException, InterruptedException {
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+        return p.waitFor();
+    }
+
+    @FXML
+    private void actionAfficherTempsProcesseur() {
+        Stage fenetreSaisie = new Stage();
+        fenetreSaisie.setTitle("Intervalle de Temps");
+        
+        VBox racineSaisie = new VBox(15);
+        racineSaisie.setStyle("-fx-padding: 20;");
+        
+        GridPane grille = new GridPane();
+        grille.setHgap(10);
+        grille.setVgap(10);
+
+        TextField champDebut = new TextField("0");
+        TextField champFin = new TextField();
+        champFin.setPromptText("Max"); 
+
+        grille.add(new Label("Début (t) :"), 0, 0);
+        grille.add(champDebut, 1, 0);
+        grille.add(new Label("Fin (t) :"), 0, 1);
+        grille.add(champFin, 1, 1);
+        
+        Button boutonAfficher = new Button("Afficher l'Exécution");
+        
+        boutonAfficher.setOnAction(evenement -> {
+            try {
+                int debut = Integer.parseInt(champDebut.getText());
+                int fin = champFin.getText().isEmpty() ? Integer.MAX_VALUE : Integer.parseInt(champFin.getText());
+
+                if (debut < 0 || debut >= fin) {
+                    new Alert(Alert.AlertType.ERROR, "Intervalle invalide.").showAndWait();
+                    return;
+                }
+
+                fenetreSaisie.close();
+                creerEtAfficherTableaux(debut, fin); 
+                
+            } catch (NumberFormatException e) {
+                new Alert(Alert.AlertType.ERROR, "Les temps doivent être des entiers.").showAndWait();
+            }
+        });
+        
+        racineSaisie.getChildren().addAll(grille, boutonAfficher);
+        fenetreSaisie.setScene(new Scene(racineSaisie, 300, 150));
+        fenetreSaisie.show();
+    }
+
+    private void creerEtAfficherTableaux(int debutTemps, int finTemps) {
+        String fichierResultat;
+        String nomAlgo;
+        
+        if (FIFO.isSelected()) {
+            fichierResultat = "resultat_fifo.csv";
+            nomAlgo = "FIFO";
+        } else if (PRIORITE.isSelected()) {
+            fichierResultat = "resultat_priorite.csv";
+            nomAlgo = "Priorité";
+        } else if (RR.isSelected()) {
+            fichierResultat = "resultat_rr.csv";
+            nomAlgo = "Round Robin";
+        } else {
+            new Alert(Alert.AlertType.WARNING, "Sélectionnez un algorithme !").showAndWait();
+            return;
+        }
+
+        Stage fenetreResultat = new Stage(); 
+        VBox racineResultat = new VBox(10);
+        racineResultat.setStyle("-fx-padding: 15;");
+
+        Map<String, List<String[]>> segmentsParProcesseur = new HashMap<>();
+        String cheminFichierResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
+
+        try (BufferedReader lecteur = new BufferedReader(new FileReader(cheminFichierResultat))) {
+            String ligne;
+            while ((ligne = lecteur.readLine()) != null) {
+                String[] parties = ligne.split(";");
+                if (parties.length >= 4) {
+                    int debutSegment = Integer.parseInt(parties[1]); 
+                    int finSegment = Integer.parseInt(parties[2]);
+                    
+                    if (debutSegment < finTemps && finSegment > debutTemps) { 
+                        String processeur = "Processeur " + parties[3];
+                        segmentsParProcesseur.computeIfAbsent(processeur, k -> new ArrayList<>()).add(parties);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Erreur de lecture du fichier : " + e.getMessage()).showAndWait();
+            return;
+        }
+
+        Label titre = new Label(String.format("Exécution de %s sur [%d - %d]", nomAlgo, debutTemps, finTemps));
+        titre.setStyle("-fx-font-weight: bold; -fx-font-size: 14pt;");
+        racineResultat.getChildren().add(titre);
+
+        if (segmentsParProcesseur.isEmpty()) {
+            racineResultat.getChildren().add(new Label("Aucune activité trouvée."));
+        } else {
+            for (Map.Entry<String, List<String[]>> entree : segmentsParProcesseur.entrySet()) {
+                String nomProcesseur = entree.getKey();
+                List<String[]> segments = entree.getValue();
+
+                Label etiquetteProcesseur = new Label(nomProcesseur);
+                etiquetteProcesseur.setStyle("-fx-font-weight: bold; -fx-padding: 5 0 0 0;");
+                racineResultat.getChildren().add(etiquetteProcesseur);
+
+                TableView<String[]> tableau = new TableView<>();
+                tableau.setPrefHeight(Math.min(250, 30 + segments.size() * 30)); 
+                
+                TableColumn<String[], String> colId = new TableColumn<>("PID");
+                colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+
+                TableColumn<String[], String> colDebut = new TableColumn<>("Début");
+                colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
+
+                TableColumn<String[], String> colFin = new TableColumn<>("Fin");
+                colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
+
+                tableau.getColumns().addAll(colId, colDebut, colFin);
+                tableau.getItems().addAll(segments);
+                racineResultat.getChildren().add(tableau);
+            }
+        }
+
+        fenetreResultat.setScene(new Scene(racineResultat, 650, 700));
+        fenetreResultat.setTitle("Détails d'Exécution Filtrée");
+        fenetreResultat.show();
     }
 }
