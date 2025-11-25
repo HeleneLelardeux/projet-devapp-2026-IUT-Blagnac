@@ -134,22 +134,29 @@
    </left>
 
    <center>
-   <VBox fx:id="graphiqueBox" alignment="CENTER" spacing="20" style="-fx-background-color: #ecf0f1;" BorderPane.alignment="CENTER"/>
-
-</center>
-
-   <right>
-      <VBox fx:id="menuBox" alignment="CENTER" spacing="15" BorderPane.alignment="CENTER">
+      <VBox spacing="12" BorderPane.alignment="CENTER">
          <children>
-            <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus"/>
-            <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus" />
-            <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true" onAction="#actionAfficherGantt"/>
-            <Button fx:id="btnTemps" text="Au cours du temps" disable="true" onAction="#actionAfficherTempsProcesseur"/>
-            <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherProcesseur"/>
-            <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques"/>
+            <!-- Zone graphique (s'étire) -->
+            <VBox fx:id="graphiqueBox" alignment="CENTER" spacing="20" style="-fx-background-color: #ecf0f1;" VBox.vgrow="ALWAYS" />
+
+            <!-- Menu de droite déplacé sous le graphique pour garder deux colonnes -->
+            <VBox VBox.vgrow="ALWAYS" alignment="CENTER">
+               <children>
+                  <VBox fx:id="menuBox" alignment="CENTER" spacing="10" style="-fx-padding: 10; -fx-background-color: transparent;">
+                     <children>
+                        <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus" maxWidth="220" />
+                        <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus" maxWidth="220" />
+                        <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true" onAction="#actionAfficherGantt" maxWidth="220" />
+                        <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherTempsProcesseur" maxWidth="220" />
+                        <Button fx:id="btnTemps" text="Au cours du temps" disable="true" maxWidth="220" />
+                        <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques" maxWidth="220" />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
          </children>
       </VBox>
-   </right>
+   </center>
 
 
 
