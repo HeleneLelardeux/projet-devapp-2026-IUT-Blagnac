@@ -1,0 +1,9 @@
+# Exemple de fichier de dépendances pip pour ce projet
+# Ce fichier est un exemple : adaptez les versions selon vos besoins.
+
+requests>=2.31.0
+numpy>=1.27.0
+pandas>=2.2.0
+pytest>=7.4.0
+
+# Ajoutez ici d'autres paquets nécessaires pour la partie Python du projet.
