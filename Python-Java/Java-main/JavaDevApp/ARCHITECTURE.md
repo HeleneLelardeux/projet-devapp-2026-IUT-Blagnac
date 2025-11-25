@@ -1,6 +1,6 @@
-# 📚 ARCHITECTURE ET INTERACTIONS DU PROJET
+#  ARCHITECTURE ET INTERACTIONS DU PROJET
 
-## 🎯 VUE D'ENSEMBLE
+##  VUE D'ENSEMBLE
 
 Ce projet est une application **JavaFX + Python** pour simuler et comparer des algorithmes d'ordonnancement de processus (FIFO, Round Robin, Priorité).
 
@@ -60,9 +60,9 @@ Ce projet est une application **JavaFX + Python** pour simuler et comparer des a
 
 ---
 
-## 📁 STRUCTURE DES FICHIERS
+##  STRUCTURE DES FICHIERS
 
-### 🟦 PARTIE JAVA
+###  PARTIE JAVA
 
 #### **1. Point d'entrée**
 ```
@@ -112,7 +112,7 @@ ConfigOrdonnanceurController.java
 
 ---
 
-### 🟨 PARTIE PYTHON
+###  PARTIE PYTHON
 
 #### **1. Orchestrateur principal**
 ```
@@ -184,9 +184,9 @@ python gantt.py --file resultat_fifo.csv --output gantt.png --no-show
 
 ---
 
-## 🔄 FLUX DE DONNÉES COMPLET
+##  FLUX DE DONNÉES COMPLET
 
-### 📥 PHASE 1: Configuration (Interface)
+###  PHASE 1: Configuration (Interface)
 ```
 1. Utilisateur clique "Choisir fichiers"
    ↓
@@ -213,7 +213,7 @@ algorithms = FIFO,RR,PRIORITE
 quantum = 2
 ```
 
-### ⚙️ PHASE 2: Exécution Python
+###  PHASE 2: Exécution Python
 ```
 7. executerPython() lance: python - (stdin)
    ↓
@@ -261,7 +261,7 @@ reponse_moy: 9.1
 makespan: 16
 ```
 
-### 📊 PHASE 3: Affichage des résultats
+###  PHASE 3: Affichage des résultats
 
 #### **Option A: Afficher les métriques**
 ```
@@ -298,7 +298,7 @@ makespan: 16
 
 ---
 
-## 🎨 FORMAT DES DIAGRAMMES DE GANTT
+##  FORMAT DES DIAGRAMMES DE GANTT
 
 Chaque diagramme affiche:
 - **Axe Y**: Liste des processus (P1, P2, P3...)
@@ -318,7 +318,7 @@ P3               [████████████] CPU 0
 
 ---
 
-## 🔗 INTERACTIONS CLÉS
+##  INTERACTIONS CLÉS
 
 ### Java → Python
 1. **Génération config.txt** par `EcrivainFichierConfig`
@@ -340,7 +340,7 @@ P3               [████████████] CPU 0
 
 ---
 
-## 🛠️ POINTS D'EXTENSION
+##  POINTS D'EXTENSION
 
 Pour ajouter un nouvel algorithme:
 1. Ajouter fonction dans `ordonnanceurs.py`
@@ -351,7 +351,7 @@ Pour ajouter un nouvel algorithme:
 
 ---
 
-## 📝 FICHIERS DE CONFIGURATION
+##  FICHIERS DE CONFIGURATION
 
 ### `pom.xml` (Maven)
 - Dépendances: JavaFX, Maven plugins
@@ -364,7 +364,7 @@ Pour ajouter un nouvel algorithme:
 
 ---
 
-## 🐛 GESTION DES ERREURS
+##  GESTION DES ERREURS
 
 | Erreur | Détection | Gestion |
 |--------|-----------|---------|
@@ -376,7 +376,7 @@ Pour ajouter un nouvel algorithme:
 
 ---
 
-## 📈 MÉTRIQUES CALCULÉES
+##  MÉTRIQUES CALCULÉES
 
 | Métrique | Formule | Signification |
 |----------|---------|---------------|
