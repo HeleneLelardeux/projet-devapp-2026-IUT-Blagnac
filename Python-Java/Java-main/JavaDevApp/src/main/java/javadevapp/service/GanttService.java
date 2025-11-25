@@ -11,6 +11,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Service responsable des opérations liées au diagramme de Gantt.
@@ -23,6 +26,8 @@ import java.util.List;
  * installation) de la couche UI (JavaFX) qui reste dans le contrôleur.
  */
 public class GanttService {
+
+    private static final Logger LOGGER = Logger.getLogger(GanttService.class.getName());
 
     /**
      * Génère une image PNG du diagramme de Gantt en appelant le script Python
@@ -52,14 +57,18 @@ public class GanttService {
             pb.redirectErrorStream(true);
             Process p = pb.start();
 
+            // Consommer la sortie du process sans l'imprimer pour éviter de ralentir
             try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
                 String line;
-                while ((line = br.readLine()) != null) System.out.println("[gantt] " + line);
+                while ((line = br.readLine()) != null) {
+                    // logguer seulement au niveau FINE (silencieux par défaut)
+                    LOGGER.log(Level.FINE, "[gantt] {0}", line);
+                }
             }
 
             int code = p.waitFor();
             if (code != 0 && !outputPng.exists()) {
-                System.err.println("Script gantt terminé avec code " + code + " et aucun fichier PNG généré");
+                LOGGER.log(Level.WARNING, "Script gantt terminé avec code {0} et aucun fichier PNG généré", code);
             }
             return outputPng.exists() ? outputPng : null;
         }
@@ -79,7 +88,7 @@ public class GanttService {
         // Tester l'import de matplotlib
         int importCode = runAndWait(new ProcessBuilder(pythonExe, "-c", "import matplotlib"));
         if (importCode == 0) {
-            System.out.println("[GanttService] matplotlib déjà installé");
+            LOGGER.log(Level.FINE, "matplotlib déjà installé");
             return;
         }
 
@@ -96,7 +105,7 @@ public class GanttService {
         // Installer matplotlib
         int installCode = runAndPrint(new ProcessBuilder(pythonExe, "-m", "pip", "install", "matplotlib"));
         if (installCode != 0) throw new IOException("Échec installation matplotlib (code " + installCode + ")");
-        System.out.println("[GanttService] matplotlib installé avec succès");
+        LOGGER.log(Level.FINE, "matplotlib installé avec succès");
     }
 
     /* ---------------- Helpers ---------------- */
@@ -107,8 +116,12 @@ public class GanttService {
                 ProcessBuilder pb = new ProcessBuilder(c, "--version");
                 pb.redirectErrorStream(true);
                 Process p = pb.start();
-                int code = p.waitFor();
-                if (code == 0) return c;
+                // attendre raisonnablement et consommer la sortie minimale
+                boolean finished = p.waitFor(5, TimeUnit.SECONDS);
+                if (finished) {
+                    int code = p.exitValue();
+                    if (code == 0) return c;
+                }
             } catch (Exception ignored) { }
         }
         return null;
@@ -119,14 +132,23 @@ public class GanttService {
         Process p = pb.start();
         try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
             String line;
-            while ((line = br.readLine()) != null) System.out.println("[python] " + line);
+            while ((line = br.readLine()) != null) {
+                // ne pas imprimer par défaut, juste logger en DEBUG
+                LOGGER.log(Level.FINE, "[python] {0}", line);
+            }
         }
-        return p.waitFor();
+        // attendre un délai raisonnable
+        p.waitFor(5, TimeUnit.MINUTES);
+        return p.exitValue();
     }
 
     private int runAndWait(ProcessBuilder pb) throws IOException, InterruptedException {
         pb.redirectErrorStream(true);
         Process p = pb.start();
-        return p.waitFor();
+        boolean finished = p.waitFor(30, TimeUnit.SECONDS);
+        if (finished) return p.exitValue();
+        // si dépassement, tenter de détruire et retourner non-zero
+        p.destroyForcibly();
+        return -1;
     }
 }

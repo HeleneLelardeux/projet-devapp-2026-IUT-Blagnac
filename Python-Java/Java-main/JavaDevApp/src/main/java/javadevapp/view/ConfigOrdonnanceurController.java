@@ -37,6 +37,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.ResourceBundle;
 
 /**
@@ -501,46 +506,83 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     @FXML
     private void actionAfficherGantt() {
-        try {
-            // Liste des noms d'algorithmes et fichiers CSV associés
-            List<String> algorithmes = new ArrayList<>();
-            List<File> fichiersCsv = new ArrayList<>();
+        // Affichage d'un indicateur de progression puis génération en arrière-plan (parallélisée)
+        VBox prog = new VBox(10);
+        prog.setStyle("-fx-padding:20; -fx-alignment: center;");
+        prog.getChildren().addAll(new Label("Génération des diagrammes de Gantt..."), new ProgressIndicator());
+        Scene sceneProg = new Scene(prog, 300, 120);
+        Stage progressStage = new Stage();
+        progressStage.setTitle("Génération Gantt");
+        progressStage.setScene(sceneProg);
+        progressStage.show();
 
-            // Dossier où se trouvent les résultats
-            File dossier = new File(config.getFichierMetriques()).getParentFile();
+        new Thread(() -> {
+            try {
+                // Liste des noms d'algorithmes et fichiers CSV associés
+                List<String> algorithmes = new ArrayList<>();
+                List<File> fichiersCsv = new ArrayList<>();
 
-            // Ajout des algorithmes sélectionnés et de leur fichier CSV
-            ajouterAlgoEtCsv(FIFO, "FIFO", "resultat_fifo.csv", algorithmes, fichiersCsv, dossier);
-            ajouterAlgoEtCsv(PRIORITE, "PRIORITE", "resultat_priorite.csv", algorithmes, fichiersCsv, dossier);
-            ajouterAlgoEtCsv(RR, "Round Robin", "resultat_rr.csv", algorithmes, fichiersCsv, dossier);
+                // Dossier où se trouvent les résultats
+                File dossier = new File(config.getFichierMetriques()).getParentFile();
 
-            if (fichiersCsv.isEmpty()) {
-                // Aucun résultat à afficher
-                showAlert(Alert.AlertType.INFORMATION, "Pas de données pour Gantt", "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.");
-                return;
-            }
+                // Ajout des algorithmes sélectionnés et de leur fichier CSV
+                ajouterAlgoEtCsv(FIFO, "FIFO", "resultat_fifo.csv", algorithmes, fichiersCsv, dossier);
+                ajouterAlgoEtCsv(PRIORITE, "PRIORITE", "resultat_priorite.csv", algorithmes, fichiersCsv, dossier);
+                ajouterAlgoEtCsv(RR, "Round Robin", "resultat_rr.csv", algorithmes, fichiersCsv, dossier);
 
-            // Générer les images Gantt pour chaque CSV
-            List<File> imagesGantt = new ArrayList<>();
-            for (File csvFile : fichiersCsv) {
-                File imageGantt = genererImageGantt(csvFile);
-                if (imageGantt != null && imageGantt.exists()) {
-                    imagesGantt.add(imageGantt);
+                if (fichiersCsv.isEmpty()) {
+                    javafx.application.Platform.runLater(() -> {
+                        progressStage.close();
+                        showAlert(Alert.AlertType.INFORMATION, "Pas de données pour Gantt", "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.");
+                    });
+                    return;
                 }
+
+                // Générer les images en parallèle pour réduire le temps total
+                int poolSize = Math.min(4, Math.max(1, fichiersCsv.size()));
+                ExecutorService ex = Executors.newFixedThreadPool(poolSize);
+                List<Future<File>> futures = new ArrayList<>();
+                for (File csvFile : fichiersCsv) {
+                    futures.add(ex.submit((Callable<File>) () -> {
+                        try {
+                            return genererImageGantt(csvFile);
+                        } catch (Exception exx) {
+                            exx.printStackTrace();
+                            return null;
+                        }
+                    }));
+                }
+                ex.shutdown();
+                ex.awaitTermination(5, TimeUnit.MINUTES);
+
+                List<File> imagesGantt = new ArrayList<>();
+                for (Future<File> f : futures) {
+                    try {
+                        File img = f.get();
+                        if (img != null && img.exists()) imagesGantt.add(img);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+
+                javafx.application.Platform.runLater(() -> {
+                    progressStage.close();
+                    if (imagesGantt.isEmpty()) {
+                        showAlert(Alert.AlertType.ERROR, "Erreur Python / Matplotlib", "Échec génération des diagrammes de Gantt.");
+                        return;
+                    }
+                    // Afficher toutes les images dans une seule fenêtre
+                    afficherImagesGanttDansStage(imagesGantt, algorithmes);
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                javafx.application.Platform.runLater(() -> {
+                    progressStage.close();
+                    showAlert(Alert.AlertType.ERROR, "Exception lors de l'affichage Gantt", "Erreur: " + e.getMessage());
+                });
             }
-
-            if (imagesGantt.isEmpty()) {
-                showAlert(Alert.AlertType.ERROR, "Erreur Python / Matplotlib", "Échec génération des diagrammes de Gantt.");
-                return;
-            }
-
-            // Afficher toutes les images dans une seule fenêtre
-            afficherImagesGanttDansStage(imagesGantt, algorithmes);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Exception lors de l'affichage Gantt", "Erreur: " + e.getMessage());
-        }
+        }, "gantt-generator").start();
     }
 
     /**
