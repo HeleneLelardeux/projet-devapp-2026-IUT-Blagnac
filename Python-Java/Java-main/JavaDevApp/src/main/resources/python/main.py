@@ -1,8 +1,43 @@
-"""Point d'entrée du petit simulateur d'ordonnancement.
+"""
+═══════════════════════════════════════════════════════════════════
+ORCHESTRATEUR PRINCIPAL - ORDONNANCEMENT DE PROCESSUS
+═══════════════════════════════════════════════════════════════════
 
-Ce fichier lit la configuration, charge les processus et exécute les
-algorithmes demandés. Les résultats et métriques sont écrits
-dans les fichiers indiqués par la configuration.
+Fichier: main.py
+Rôle: Point d'entrée du simulateur d'ordonnancement Python
+
+DESCRIPTION:
+Ce script est le chef d'orchestre de la simulation. Il lit la
+configuration générée par Java (config.txt), charge les données
+d'entrée (processes.csv, ressources.txt), exécute les algorithmes
+demandés et écrit les résultats dans les fichiers CSV et métriques.
+
+FLUX D'EXÉCUTION:
+1. Lit config.txt (chemins + algorithmes + quantum)
+2. Lit processes.csv (liste des processus à ordonnancer)
+3. Lit ressources.txt (CPU et RAM disponibles)
+4. Pour chaque algorithme coché (FIFO, RR, PRIORITE):
+   - Exécute l'algorithme d'ordonnancement
+   - Écrit les segments d'exécution dans resultat_XX.csv
+   - Calcule les métriques (attente, réponse, makespan)
+   - Append les métriques dans metriques.txt
+5. Affiche "Fin du programme python !"
+
+ENTRÉES:
+- config.txt: Configuration générée par Java
+- processes.csv: Liste des processus (id, arrivée, durée, ram, priorité, deadline)
+- ressources.txt: Ressources système (cpu=X, ram=Y)
+
+SORTIES:
+- resultat_fifo.csv: Segments FIFO (pid;debut;fin;cpu)
+- resultat_rr.csv: Segments Round Robin
+- resultat_priorite.csv: Segments Priorité
+- metriques.txt: Métriques de performance
+
+APPELÉ PAR:
+Java → ProcessBuilder("python", "-") → stdin reçoit ce script
+
+═══════════════════════════════════════════════════════════════════
 """
 
 import os

@@ -1,12 +1,53 @@
-"""Module metrique
+"""
+═══════════════════════════════════════════════════════════════════
+MODULE CALCUL DES MÉTRIQUES DE PERFORMANCE
+═══════════════════════════════════════════════════════════════════
 
-Contient les fonctions de calcul des métriques d'ordonnancement.
-La fonction principale est `calculer_metriques` qui retourne:
-    (attente_moy, reponse_moy, makespan)
+Fichier: metrique.py
+Rôle: Calcule les métriques de performance d'un ordonnancement
 
-Les métriques sont calculées à partir de la liste des segments
-`res` [(pid, debut, fin), ...] et de la liste des definitions de
-processus (dictionnaires contenant au moins 'id' et 'arrivee').
+DESCRIPTION:
+Ce module analyse les segments d'exécution produits par les
+algorithmes d'ordonnancement et calcule trois métriques clés
+pour évaluer la performance.
+
+MÉTRIQUES CALCULÉES:
+
+1. TEMPS D'ATTENTE MOYEN:
+   - Formule: (premier_debut - arrivee)
+   - Mesure le délai avant le premier accès au CPU
+   - Plus c'est bas, mieux c'est
+
+2. TEMPS DE RÉPONSE MOYEN:
+   - Formule: (derniere_fin - arrivee)
+   - Mesure le temps total de l'arrivée à la fin complète
+   - Inclut attente + exécution
+   - Plus c'est bas, mieux c'est
+
+3. MAKESPAN:
+   - Formule: max(fin de tous les processus)
+   - Temps total pour terminer tous les processus
+   - Plus c'est bas, mieux c'est
+
+ENTRÉE:
+- res: list[tuple] = [(pid, debut, fin, cpu), ...]
+  Exemple: [("P1", 0, 6, 0), ("P1", 8, 10, 0), ("P2", 6, 9, 1)]
+- processus: list[dict] avec clés 'id' et 'arrivee'
+  Exemple: [{"id": "P1", "arrivee": 0, ...}]
+
+SORTIE:
+Tuple (attente_moy, reponse_moy, makespan)
+Exemple: (2.5, 8.33, 15)
+
+GESTION DES SEGMENTS MULTIPLES:
+Un processus peut avoir plusieurs segments (préemption).
+- premier_debut = min des débuts
+- derniere_fin = max des fins
+
+UTILISATION:
+Appelé par main.py après chaque exécution d'algorithme
+
+═══════════════════════════════════════════════════════════════════
 """
 
 
