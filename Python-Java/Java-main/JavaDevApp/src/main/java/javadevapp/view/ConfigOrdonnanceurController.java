@@ -355,121 +355,90 @@ public class ConfigOrdonnanceurController implements Initializable {
     }
 
     @FXML
-private void actionAfficherListeProcessus() {
-    Stage infoStage = new Stage();
-    VBox root = new VBox(10);
-    root.setStyle("-fx-padding: 15;");
+    private void actionAfficherInfoProcessus() {
+        Stage infoStage = new Stage();
+        VBox root = new VBox(10);
+        root.setStyle("-fx-padding: 15;");
 
-    try {
-        // Lire les processus depuis le fichier CSV
-        List<Map<String, String>> processus = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierProcessus()))) {
-            String ligne;
-            boolean first = true;
-            while ((ligne = br.readLine()) != null) {
-                if (first) { // ignorer l'en-tête
-                    first = false;
-                    continue;
+        try {
+            // Lire les processus depuis le fichier CSV
+            List<Map<String, String>> processus = new ArrayList<>();
+            try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierProcessus()))) {
+                String ligne;
+                boolean first = true;
+                while ((ligne = br.readLine()) != null) {
+                    if (first) { // ignorer l'en-tête
+                        first = false;
+                        continue;
+                    }
+                    String[] parts = ligne.split(",");
+                    if (parts.length < 1) continue;
+                    Map<String, String> p = new HashMap<>();
+                    p.put("id", parts[0]);
+                    if (parts.length > 1) p.put("arrivee", parts[1]);
+                    if (parts.length > 2) p.put("duree", parts[2]);
+                    processus.add(p);
                 }
-                String[] parts = ligne.split(",");
-                if (parts.length < 1) continue;
-                Map<String, String> p = new HashMap<>();
-                p.put("id", parts[0]);
-                if (parts.length > 1) p.put("arrivee", parts[1]);
-                if (parts.length > 2) p.put("duree", parts[2]);
-                // si présente, stocker la ram (colonne 4)
-                if (parts.length > 3 && parts[3] != null && !parts[3].isEmpty()) {
-                    p.put("ram", parts[3]);
+            }
+
+            // Lire les résultats (segments d’exécution) produits par Python
+            List<String[]> segments = new ArrayList<>();
+            String fichierResult;
+
+            if (FIFO.isSelected()) {
+                fichierResult = "resultat_fifo.csv";
+            }else if (PRIORITE.isSelected()) {
+                fichierResult = "resultat_priorite.csv";
+            } else if (RR.isSelected()){
+                fichierResult = "resultat_rr.csv";
+            } else {
+                throw new IOException("Aucun algorithme sélectionné pour afficher les processus.");
+            }
+
+            try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
+                String ligne;
+                while ((ligne = br.readLine()) != null) {
+                    String[] parts = ligne.split(";");
+                    segments.add(parts);
                 }
-                processus.add(p);
             }
+
+            // Construire un tableau
+            TableView<String[]> table = new TableView<>();
+            TableColumn<String[], String> colId = new TableColumn<>("Processus");
+            colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+
+            TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
+            colArrivee.setCellValueFactory(data -> {
+                String pid = data.getValue()[0];
+                String arrivee = processus.stream()
+                        .filter(p -> pid.equals(p.get("id")))
+                        .map(p -> p.get("arrivee"))
+                        .findFirst().orElse("?");
+                return new SimpleStringProperty(arrivee);
+            });
+
+            TableColumn<String[], String> colDebut = new TableColumn<>("Début");
+            colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
+
+            TableColumn<String[], String> colFin = new TableColumn<>("Fin");
+            colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
+
+            table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
+            table.getItems().addAll(segments);
+
+            root.getChildren().add(table);
+
+        } catch (Exception e) {
+            root.getChildren().add(new Label("Erreur lors de la lecture des données : " + e.getMessage()));
+            e.printStackTrace();
         }
-
-        // Lire les résultats (segments d’exécution) produits par Python
-        List<String[]> segments = new ArrayList<>();
-        String fichierResult;
-
-        if (FIFO.isSelected()) {
-            fichierResult = "resultat_fifo.csv";
-        }else if (PRIORITE.isSelected()) {
-            fichierResult = "resultat_priorite.csv";
-        } else if (RR.isSelected()){
-            fichierResult = "resultat_rr.csv";
-        } else {
-            throw new IOException("Aucun algorithme sélectionné pour afficher les processus.");
-        }
-
-        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
-            String ligne;
-            while ((ligne = br.readLine()) != null) {
-                String[] parts = ligne.split(";");
-                segments.add(parts); // pid;debut;fin;cpu
-            }
-        }
-
-        // Construire un tableau
-        TableView<String[]> table = new TableView<>();
-        TableColumn<String[], String> colId = new TableColumn<>("Processus");
-        colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
-
-        TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
-        colArrivee.setCellValueFactory(data -> {
-            String pid = data.getValue()[0];
-            String arrivee = processus.stream()
-                    .filter(p -> pid.equals(p.get("id")))
-                    .map(p -> p.get("arrivee"))
-                    .findFirst().orElse("?");
-            return new SimpleStringProperty(arrivee);
-        });
-
-        TableColumn<String[], String> colDebut = new TableColumn<>("Début");
-        colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
-
-        TableColumn<String[], String> colFin = new TableColumn<>("Fin");
-        colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
-
-        TableColumn<String[], String> colRam = new TableColumn<>("RAM nécessaire");
-        colRam.setCellValueFactory(data -> {
-            String pid = data.getValue()[0];
-            // Cherche la RAM dans process.csv
-            String ram = processus.stream()
-                    .filter(p -> pid.equals(p.get("id")))
-                    .map(p -> p.get("ram"))
-                    .filter(r -> r != null && !r.isEmpty())
-                    .findFirst().orElse(null);
-
-            if (ram != null) {
-                return new SimpleStringProperty(ram);
-            }
-
-            // fallback : utiliser la valeur du segment si présente (index 3)
-            String[] row = data.getValue();
-            if (row.length > 3 && row[3] != null && !row[3].isEmpty()) {
-                return new SimpleStringProperty(row[3]);
-            }
-            return new SimpleStringProperty("?");
-        });
-
-        table.getColumns().addAll(colId, colArrivee, colDebut, colFin, colRam);
-        table.getItems().addAll(segments);
-
-        root.getChildren().add(table);
-
-    } catch (Exception e) {
-        root.getChildren().add(new Label("Erreur lors de la lecture des données : " + e.getMessage()));
-        e.printStackTrace();
-    }
 
     Scene scene = new Scene(root, 600, 400);
     infoStage.setTitle("Infos des Processus");
     infoStage.setScene(scene);
     infoStage.show();
 }
-    /**
-     * Affiche les diagrammes de Gantt pour les algorithmes sélectionnés.
-     * Pour chaque algorithme coché, cherche le CSV de résultats, génère l'image Gantt
-     * correspondante et affiche toutes les images dans une seule fenêtre.
-     */
     @FXML
     private void actionAfficherGantt() {
         try {
