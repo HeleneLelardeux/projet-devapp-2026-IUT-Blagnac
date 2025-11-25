@@ -7,6 +7,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -37,13 +38,18 @@
                               <Font name="System Bold" size="14" />
                            </font>
                         </Label>
-                        <Button maxWidth="1280" mnemonicParsing="false" onAction="#actionChoisirProcessus" text="Choisir le fichier des processus" />
+                        <Button maxWidth="1280" mnemonicParsing="false" onAction="#actionChoisirProcessus" text="Choisir le fichier des processus">
+                           <tooltip>
+                              <Tooltip text="Fichier CSV contenant la liste des processus (id, arrivée, durée, RAM). Utilisé pour afficher la liste et corréler les segments générés par l'ordonnanceur." />
+                           </tooltip>
+                        </Button>
                         <HBox alignment="CENTER_LEFT" spacing="5">
                            <children>
                               <Label text="Chemin : " />
                               <Label fx:id="cheminProcess" style="-fx-font-style: italic;" text="Aucun fichier sélectionné" textFill="#7f8c8d" wrapText="true" HBox.hgrow="ALWAYS" />
                            </children>
                         </HBox>
+                           <Label style="-fx-font-size:11px; -fx-text-fill:#555; -fx-font-style: italic; -fx-padding:4 0 0 0;" text="Utilisation : ce fichier alimente les vues 'Liste des processus' et 'Info des processus'." />
                      </children>
                      <padding>
                         <Insets bottom="10" left="10" right="10" top="10" />
@@ -58,13 +64,18 @@
                               <Font name="System Bold" size="14" />
                            </font>
                         </Label>
-                        <Button maxWidth="1280" mnemonicParsing="false" onAction="#actionChoisirRessources" text="Choisir le fichier des ressources" />
+                        <Button maxWidth="1280" mnemonicParsing="false" onAction="#actionChoisirRessources" text="Choisir le fichier des ressources">
+                           <tooltip>
+                              <Tooltip text="Fichier texte listant les ressources disponibles (ex: mémoire). Utilisé pour la validation de configuration et affichage si nécessaire." />
+                           </tooltip>
+                        </Button>
                         <HBox alignment="CENTER_LEFT" spacing="5">
                            <children>
                               <Label text="Chemin : " />
                               <Label fx:id="cheminRessources" style="-fx-font-style: italic;" text="Aucun fichier sélectionné" textFill="#7f8c8d" wrapText="true" HBox.hgrow="ALWAYS" />
                            </children>
                         </HBox>
+                           <Label style="-fx-font-size:11px; -fx-text-fill:#555; -fx-font-style: italic; -fx-padding:4 0 0 0;" text="Utilisation : fichier de ressources consulté lors de la validation (ex. RAM disponible)." />
                      </children>
                      <padding>
                         <Insets bottom="10" left="10" right="10" top="10" />
@@ -79,13 +90,18 @@
                               <Font name="System Bold" size="14" />
                            </font>
                         </Label>
-                        <Button maxWidth="1280" mnemonicParsing="false" onAction="#actionChoisirMetriques" text="Choisir le fichier des métriques" />
+                        <Button maxWidth="1280" mnemonicParsing="false" onAction="#actionChoisirMetriques" text="Choisir le fichier des métriques">
+                           <tooltip>
+                              <Tooltip text="Fichier de sortie pour les métriques. Le script Python écrira ici les métriques et les fichiers résultat (resultat_fifo.csv, resultat_priorite.csv, resultat_rr.csv) seront créés dans le même dossier." />
+                           </tooltip>
+                        </Button>
                         <HBox alignment="CENTER_LEFT" spacing="5">
                            <children>
                               <Label text="Chemin : " />
                               <Label fx:id="cheminBackupMetrique" style="-fx-font-style: italic;" text="Aucun fichier sélectionné" textFill="#7f8c8d" wrapText="true" HBox.hgrow="ALWAYS" />
                            </children>
                         </HBox>
+                           <Label style="-fx-font-size:11px; -fx-text-fill:#555; -fx-font-style: italic; -fx-padding:4 0 0 0;" text="Utilisation : emplacement où seront sauvegardées les métriques. Sert ensuite à générer les graphiques et tableaux." />
                      </children>
                      <padding>
                         <Insets bottom="10" left="10" right="10" top="10" />
@@ -147,8 +163,8 @@
                         <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus" maxWidth="220" />
                         <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus" maxWidth="220" />
                         <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true" onAction="#actionAfficherGantt" maxWidth="220" />
-                        <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherTempsProcesseur" maxWidth="220" />
-                        <Button fx:id="btnTemps" text="Au cours du temps" disable="true" maxWidth="220" />
+                        <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherProcesseur" maxWidth="220" />
+                        <Button fx:id="btnTemps" text="Au cours du temps" disable="true" onAction="#actionAfficherTempsProcesseur" maxWidth="220" />
                         <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques" maxWidth="220" />
                      </children>
                   </VBox>

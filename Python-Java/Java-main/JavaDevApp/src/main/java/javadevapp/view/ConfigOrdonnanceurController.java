@@ -6,6 +6,9 @@ import javadevapp.service.ConfigValidator;
 import javadevapp.service.MetriqueService;
 import javadevapp.service.EcrivainFichierConfig;
 import javadevapp.service.GanttService;
+import javadevapp.service.ProcessusService;
+import javadevapp.service.SegmentService;
+import javadevapp.service.TempsProcesseurService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -214,9 +217,7 @@ public class ConfigOrdonnanceurController implements Initializable {
             btnProcesseur.setDisable(false);
             btnMetriques.setDisable(false);
 
-        } catch (
-
-        IOException e) {
+        } catch (IOException e) {
             System.err.println("Erreur : " + e.getMessage());
         }
     }
@@ -418,15 +419,9 @@ public class ConfigOrdonnanceurController implements Initializable {
         infoStage.show();
     }
 
-    private void construireTableauProcessus(VBox root, List<Map<String, String>> processus, String fichierResult, String methode) throws IOException {
-        List<String[]> segments = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
-            String ligne;
-            while ((ligne = br.readLine()) != null) {
-                String[] parts = ligne.split(";");
-                segments.add(parts);
-            }
-        }
+    private void construireTableauProcessus(VBox root, List<Map<String, String>> processus, String fichierResult, String methode) throws Exception {
+        // Déléguer la lecture des segments au service
+        List<String[]> segments = SegmentService.lireSegments(new File(config.getFichierMetriques().replace("metriques.txt", fichierResult)));
 
         // Construire un tableau
         TableView<String[]> table = new TableView<>();
@@ -467,29 +462,7 @@ public class ConfigOrdonnanceurController implements Initializable {
         root.setStyle("-fx-padding: 10;");
 
         try {
-            List<String[]> processus = new ArrayList<>();
-            try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierProcessus()))) {
-                String ligne;
-                boolean first = true;
-                while ((ligne = br.readLine()) != null) {
-                    if (first) { // ignorer l'en-tête
-                        first = false;
-                        continue;
-                    }
-                    if (ligne.trim().isEmpty()) continue;
-                    String[] parts = ligne.split(",");
-                    // Normaliser la longueur pour éviter IndexOutOfBounds
-                    if (parts.length < 4) {
-                        String[] ext = new String[4];
-                        for (int i = 0; i < 4; i++) {
-                            ext[i] = i < parts.length ? parts[i] : "";
-                        }
-                        processus.add(ext);
-                    } else {
-                        processus.add(parts);
-                    }
-                }
-            }
+            List<String[]> processus = ProcessusService.lireProcessus(new File(config.getFichierProcessus()));
 
             TableView<String[]> table = new TableView<>();
 
@@ -806,23 +779,11 @@ public class ConfigOrdonnanceurController implements Initializable {
         VBox racineResultat = new VBox(10);
         racineResultat.setStyle("-fx-padding: 15;");
 
-        Map<String, List<String[]>> segmentsParProcesseur = new HashMap<>();
         String cheminFichierResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
-
-        try (BufferedReader lecteur = new BufferedReader(new FileReader(cheminFichierResultat))) {
-            String ligne;
-            while ((ligne = lecteur.readLine()) != null) {
-                String[] parties = ligne.split(";");
-                if (parties.length >= 4) {
-                    int debutSegment = Integer.parseInt(parties[1]); 
-                    int finSegment = Integer.parseInt(parties[2]);
-                    
-                    if (debutSegment < finTemps && finSegment > debutTemps) { 
-                        String processeur = "Processeur " + parties[3];
-                        segmentsParProcesseur.computeIfAbsent(processeur, k -> new ArrayList<>()).add(parties);
-                    }
-                }
-            }
+        Map<String, List<String[]>> segmentsParProcesseur;
+        try {
+            List<String[]> segments = SegmentService.lireSegments(new File(cheminFichierResultat));
+            segmentsParProcesseur = TempsProcesseurService.filtrerParIntervalle(segments, debutTemps, finTemps);
         } catch (Exception e) {
             new Alert(Alert.AlertType.ERROR, "Erreur de lecture du fichier : " + e.getMessage()).showAndWait();
             return;
