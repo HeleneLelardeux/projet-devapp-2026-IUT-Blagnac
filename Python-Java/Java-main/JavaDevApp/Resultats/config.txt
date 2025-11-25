@@ -18,4 +18,4 @@ metrics_file = C:\Users\Etudiant\Documents\sae-3-01-devapp-2025-2026-g2b_2\Pytho
 algorithms = PRIORITE
 
 # Quantum pour Round Robin (en unités de temps)
-quantum = 10
+quantum = 2

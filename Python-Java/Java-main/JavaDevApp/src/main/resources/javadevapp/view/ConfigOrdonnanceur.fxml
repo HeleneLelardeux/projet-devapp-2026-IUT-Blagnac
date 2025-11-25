@@ -143,7 +143,7 @@
      <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" />
       <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true"/>
       <Button fx:id="btnTemps" text="Au cours du temps" disable="true"/>
-      <Button fx:id="btnProcesseur" text="Processeur" disable="true"/>
+      <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherTempsProcesseur"/>
       <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques"/>
    </VBox>
 </center>
