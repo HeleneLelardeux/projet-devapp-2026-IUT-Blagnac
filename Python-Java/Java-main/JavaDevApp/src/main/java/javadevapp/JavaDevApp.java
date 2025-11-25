@@ -9,7 +9,32 @@ import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 
 /**
- * Classe principale de l'application JavaFX pour la configuration de l'ordonnanceur de processus
+ * ═══════════════════════════════════════════════════════════════════
+ * APPLICATION JAVAFX PRINCIPALE
+ * ═══════════════════════════════════════════════════════════════════
+ * 
+ * Fichier: JavaDevApp.java
+ * Rôle: Classe principale JavaFX qui initialise l'interface graphique
+ * 
+ * DESCRIPTION:
+ * Cette classe hérite de Application JavaFX et orchestre le démarrage
+ * de l'interface utilisateur. Elle charge le fichier FXML qui définit
+ * la structure visuelle et crée la fenêtre principale.
+ * 
+ * FLUX DE DÉMARRAGE:
+ * 1. main() lance l'application JavaFX
+ * 2. start() est appelé automatiquement par JavaFX
+ * 3. Chargement de ConfigOrdonnanceur.fxml
+ * 4. Création de la Scene et affichage de la Stage
+ * 
+ * FICHIERS CHARGÉS:
+ * - ConfigOrdonnanceur.fxml (structure UI)
+ * - ConfigOrdonnanceurController.java (logique UI, lié automatiquement)
+ * 
+ * INTERACTION:
+ * Main.main() → launch() → start() → charge FXML → affiche fenêtre
+ * 
+ * ═══════════════════════════════════════════════════════════════════
  */
 public class JavaDevApp extends Application {
     

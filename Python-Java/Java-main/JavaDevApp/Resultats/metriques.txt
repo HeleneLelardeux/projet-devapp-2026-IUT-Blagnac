@@ -1,5 +1,0 @@
-== PRIORITE ==
-attente_moy: 5.0
-reponse_moy: 10.0
-makespan: 15
-

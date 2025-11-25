@@ -12,6 +12,8 @@ import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -463,4 +465,182 @@ private void actionAfficherListeProcessus() {
     infoStage.setScene(scene);
     infoStage.show();
 }
+    @FXML
+    private void actionAfficherGantt() {
+        try {
+            // Collecter tous les algorithmes cochés et leurs fichiers CSV
+            List<String> algorithmes = new ArrayList<>();
+            List<File> fichiersCsv = new ArrayList<>();
+            
+            File metriquesFile = new File(config.getFichierMetriques());
+            File dossier = metriquesFile.getParentFile();
+            
+            if (FIFO.isSelected()) {
+                File csvFifo = new File(dossier, "resultat_fifo.csv");
+                if (csvFifo.exists()) {
+                    algorithmes.add("FIFO");
+                    fichiersCsv.add(csvFifo);
+                }
+            }
+            
+            if (PRIORITE.isSelected()) {
+                File csvPriorite = new File(dossier, "resultat_priorite.csv");
+                if (csvPriorite.exists()) {
+                    algorithmes.add("PRIORITE");
+                    fichiersCsv.add(csvPriorite);
+                }
+            }
+            
+            if (RR.isSelected()) {
+                File csvRR = new File(dossier, "resultat_rr.csv");
+                if (csvRR.exists()) {
+                    algorithmes.add("Round Robin");
+                    fichiersCsv.add(csvRR);
+                }
+            }
+            
+            if (fichiersCsv.isEmpty()) {
+                Alert a = new Alert(Alert.AlertType.INFORMATION, "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.");
+                a.setHeaderText("Pas de données pour Gantt");
+                a.show();
+                return;
+            }
+
+            // Générer toutes les images Gantt
+            List<File> imagesGantt = new ArrayList<>();
+            for (File csvFile : fichiersCsv) {
+                File imageGantt = genererImageGantt(csvFile);
+                if (imageGantt != null && imageGantt.exists()) {
+                    imagesGantt.add(imageGantt);
+                }
+            }
+            
+            if (imagesGantt.isEmpty()) {
+                Alert a = new Alert(Alert.AlertType.ERROR, "Échec génération des diagrammes de Gantt.");
+                a.setHeaderText("Erreur Python / Matplotlib");
+                a.show();
+                return;
+            }
+
+            // Afficher toutes les images dans une seule fenêtre
+            afficherImagesGanttDansStage(imagesGantt, algorithmes);
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            Alert a = new Alert(Alert.AlertType.ERROR, "Erreur: " + e.getMessage());
+            a.setHeaderText("Exception lors de l'affichage Gantt");
+            a.show();
+        }
+    }
+
+    private File genererImageGantt(File csvFile) throws IOException, InterruptedException {
+        // Vérifier et installer matplotlib si nécessaire
+        verifierEtInstallerMatplotlib();
+        
+        // Extraire le script gantt.py des ressources vers un fichier temporaire
+        File tempDir = Files.createTempDirectory("gantt-script").toFile();
+        tempDir.deleteOnExit();
+        File scriptFile = new File(tempDir, "gantt.py");
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("python/gantt.py")) {
+            if (in == null) {
+                throw new IOException("Ressource python/gantt.py introuvable");
+            }
+            Files.copy(in, scriptFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
+
+        File outputPng = new File(tempDir, "gantt.png");
+
+        ProcessBuilder pb = new ProcessBuilder("python", scriptFile.getAbsolutePath(), "--file", csvFile.getAbsolutePath(), "--output", outputPng.getAbsolutePath(), "--no-show");
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+
+        // Lire la sortie pour debug (optionnel)
+        new Thread(() -> {
+            try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+                String line; while ((line = br.readLine()) != null) System.out.println("[gantt] " + line);
+            } catch (IOException ignored) {}
+        }).start();
+
+        int code = p.waitFor();
+        if (code != 0 && !outputPng.exists()) {
+            // N'afficher l'erreur que si le PNG n'a pas été généré
+            System.err.println("Script gantt terminé avec code " + code + " et aucun fichier PNG généré");
+        }
+        return outputPng.exists() ? outputPng : null;
+    }
+
+    private void afficherImagesGanttDansStage(List<File> imagesFiles, List<String> algorithmes) throws IOException {
+        VBox container = new VBox(20);
+        container.setStyle("-fx-padding: 15; -fx-background-color: #f5f5f5;");
+        
+        for (int i = 0; i < imagesFiles.size(); i++) {
+            File imageFile = imagesFiles.get(i);
+            String algoName = algorithmes.get(i);
+            
+            // Titre de l'algorithme
+            Label titre = new Label("Algorithme : " + algoName);
+            titre.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+            
+            // Image du Gantt
+            Image img = new Image(imageFile.toURI().toString());
+            ImageView iv = new ImageView(img);
+            iv.setPreserveRatio(true);
+            iv.setFitWidth(850);
+            
+            // Séparateur visuel
+            Separator sep = new Separator();
+            sep.setStyle("-fx-padding: 10 0 10 0;");
+            
+            container.getChildren().addAll(titre, iv);
+            if (i < imagesFiles.size() - 1) {
+                container.getChildren().add(sep);
+            }
+        }
+        
+        ScrollPane sp = new ScrollPane(container);
+        sp.setFitToWidth(true);
+        sp.setStyle("-fx-background: #f5f5f5;");
+        
+        Stage stage = new Stage();
+        stage.setTitle("Diagrammes de Gantt - " + algorithmes.size() + " algorithme(s)");
+        stage.setScene(new Scene(sp, 950, 700));
+        stage.show();
+    }
+
+    /**
+     * Vérifie si matplotlib est installé et l'installe automatiquement si nécessaire
+     */
+    private void verifierEtInstallerMatplotlib() throws IOException, InterruptedException {
+        // Test rapide : essayer d'importer matplotlib
+        ProcessBuilder testPb = new ProcessBuilder("python", "-c", "import matplotlib");
+        testPb.redirectErrorStream(true);
+        Process testProc = testPb.start();
+        int exitCode = testProc.waitFor();
+        
+        if (exitCode == 0) {
+            System.out.println("[Gantt] matplotlib déjà installé");
+            return;
+        }
+        
+        // matplotlib manquant, installer via pip
+        System.out.println("[Gantt] Installation de matplotlib...");
+        ProcessBuilder installPb = new ProcessBuilder("python", "-m", "pip", "install", "matplotlib");
+        installPb.redirectErrorStream(true);
+        Process installProc = installPb.start();
+        
+        // Afficher la progression dans la console
+        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(installProc.getInputStream()))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                System.out.println("[pip] " + line);
+            }
+        }
+        
+        int installCode = installProc.waitFor();
+        if (installCode == 0) {
+            System.out.println("[Gantt] matplotlib installé avec succès");
+        } else {
+            throw new IOException("Échec installation matplotlib (code " + installCode + ")");
+        }
+    }
 }

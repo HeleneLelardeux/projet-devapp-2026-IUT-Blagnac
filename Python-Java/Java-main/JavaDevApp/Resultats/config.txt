@@ -1,21 +1,21 @@
 # Fichier de configuration pour l'ordonnanceur Python
 
 # Chemin vers le fichier CSV des processus
-process_file = C:\Users\Etudiant\Documents\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Param\processes.csv
+process_file = C:\Users\Hélène\Downloads\git_clone_dev\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Param\processes.csv
 
 # Chemin vers le fichier qui contient les ressources disponibles
-ressources_file = C:\Users\Etudiant\Documents\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Param\ressources.txt
+ressources_file = C:\Users\Hélène\Downloads\git_clone_dev\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\ressources.txt
 
 # Fichiers où stocker les résultats pour chaque algorithme
-result_file_fifo = C:\Users\Etudiant\Documents\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\resultat_fifo.csv
-result_file_rr = C:\Users\Etudiant\Documents\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\resultat_rr.csv
-result_file_priorite = C:\Users\Etudiant\Documents\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\resultat_priorite.csv
+result_file_fifo = C:\Users\Hélène\Downloads\git_clone_dev\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\resultat_fifo.csv
+result_file_rr = C:\Users\Hélène\Downloads\git_clone_dev\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\resultat_rr.csv
+result_file_priorite = C:\Users\Hélène\Downloads\git_clone_dev\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\resultat_priorite.csv
 
 # Fichier où stocker les métriques globales
-metrics_file = C:\Users\Etudiant\Documents\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\metriques.txt
+metrics_file = C:\Users\Hélène\Downloads\git_clone_dev\sae-3-01-devapp-2025-2026-g2b_2\Python-Java\Java-main\JavaDevApp\Resultats\metriques.txt
 
 # Algorithmes à exécuter (FIFO, RR et PRIORITE)
-algorithms = PRIORITE
+algorithms = RR
 
 # Quantum pour Round Robin (en unités de temps)
-quantum = 10
+quantum = 1
