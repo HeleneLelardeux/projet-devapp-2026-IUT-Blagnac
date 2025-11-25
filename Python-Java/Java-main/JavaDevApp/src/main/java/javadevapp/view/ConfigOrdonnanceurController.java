@@ -382,52 +382,22 @@ public class ConfigOrdonnanceurController implements Initializable {
             }
 
             // Lire les résultats (segments d’exécution) produits par Python
-            List<String[]> segments = new ArrayList<>();
             String fichierResult;
 
             if (FIFO.isSelected()) {
                 fichierResult = "resultat_fifo.csv";
-            }else if (PRIORITE.isSelected()) {
+                construireTableauProcessus(root, processus, fichierResult);
+            }
+            if (PRIORITE.isSelected()) {
                 fichierResult = "resultat_priorite.csv";
-            } else if (RR.isSelected()){
+                construireTableauProcessus(root, processus, fichierResult);
+
+            }
+            if (RR.isSelected()){
                 fichierResult = "resultat_rr.csv";
-            } else {
-                throw new IOException("Aucun algorithme sélectionné pour afficher les processus.");
+                construireTableauProcessus(root, processus, fichierResult);
+
             }
-
-            try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
-                String ligne;
-                while ((ligne = br.readLine()) != null) {
-                    String[] parts = ligne.split(";");
-                    segments.add(parts);
-                }
-            }
-
-            // Construire un tableau
-            TableView<String[]> table = new TableView<>();
-            TableColumn<String[], String> colId = new TableColumn<>("Processus");
-            colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
-
-            TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
-            colArrivee.setCellValueFactory(data -> {
-                String pid = data.getValue()[0];
-                String arrivee = processus.stream()
-                        .filter(p -> pid.equals(p.get("id")))
-                        .map(p -> p.get("arrivee"))
-                        .findFirst().orElse("?");
-                return new SimpleStringProperty(arrivee);
-            });
-
-            TableColumn<String[], String> colDebut = new TableColumn<>("Début");
-            colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
-
-            TableColumn<String[], String> colFin = new TableColumn<>("Fin");
-            colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
-
-            table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
-            table.getItems().addAll(segments);
-
-            root.getChildren().add(table);
 
         } catch (Exception e) {
             root.getChildren().add(new Label("Erreur lors de la lecture des données : " + e.getMessage()));
@@ -438,6 +408,43 @@ public class ConfigOrdonnanceurController implements Initializable {
         infoStage.setTitle("Infos des Processus");
         infoStage.setScene(scene);
         infoStage.show();
+    }
+
+    private void construireTableauProcessus(VBox root, List<Map<String, String>> processus, String fichierResult) throws IOException {
+        List<String[]> segments = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
+            String ligne;
+            while ((ligne = br.readLine()) != null) {
+                String[] parts = ligne.split(";");
+                segments.add(parts);
+            }
+        }
+
+        // Construire un tableau
+        TableView<String[]> table = new TableView<>();
+        TableColumn<String[], String> colId = new TableColumn<>("Processus");
+        colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+
+        TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
+        colArrivee.setCellValueFactory(data -> {
+            String pid = data.getValue()[0];
+            String arrivee = processus.stream()
+                    .filter(p -> pid.equals(p.get("id")))
+                    .map(p -> p.get("arrivee"))
+                    .findFirst().orElse("?");
+            return new SimpleStringProperty(arrivee);
+        });
+
+        TableColumn<String[], String> colDebut = new TableColumn<>("Début");
+        colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
+
+        TableColumn<String[], String> colFin = new TableColumn<>("Fin");
+        colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
+
+        table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
+        table.getItems().addAll(segments);
+
+        root.getChildren().add(table);
     }
 
     @FXML
@@ -505,7 +512,7 @@ public class ConfigOrdonnanceurController implements Initializable {
         listStage.setScene(scene);
         listStage.show();
     }
-    
+
     @FXML
     private void actionAfficherGantt() {
         try {
