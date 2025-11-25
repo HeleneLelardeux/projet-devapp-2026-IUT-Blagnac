@@ -16,14 +16,37 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Service responsable des opérations liées au diagramme de Gantt.
+ * ═══════════════════════════════════════════════════════════════════
+ * SERVICE DE GÉNÉRATION - DIAGRAMME DE GANTT
+ * ═══════════════════════════════════════════════════════════════════
  *
- * Ce service gère :
- * - la génération d'une image Gantt à partir d'un CSV en appelant le script Python
- * - la vérification/installation de matplotlib (et Python si besoin sur Windows)
+ * Fichier: GanttService.java
+ * Rôle: Génère des images PNG des diagrammes de Gantt en appelant le
+ *       script Python `gantt.py` inclus dans les ressources.
  *
- * L'objectif est de séparer la logique système (ProcessBuilder, téléchargement,
- * installation) de la couche UI (JavaFX) qui reste dans le contrôleur.
+ * DESCRIPTION:
+ * Ce service extrait le script Python depuis les ressources, vérifie
+ * qu'un interpréteur Python et la bibliothèque `matplotlib` sont
+ * disponibles (et peut lancer une installation via pip si nécessaire),
+ * exécute le script sur un fichier CSV de résultats et retourne le
+ * fichier PNG généré.
+ *
+ * MODE D'UTILISATION (depuis le contrôleur JavaFX):
+ * ConfigOrdonnanceurController -> ganttService.generateImageFromCsv(csvFile)
+ *                                                ↓
+ *                                    Script Python `gantt.py` → PNG
+ *
+ * OPTIONS/FORMAT attendu par le script Python:
+ *  --file <chemin_csv>    : fichier de résultats (pid;debut;fin;processeur)
+ *  --output <chemin_png>  : chemin de sortie PNG
+ *  --no-show              : ne pas afficher la fenêtre matplotlib
+ *
+ * INTERACTION:
+ * - Le service gère les appels système (ProcessBuilder) et consomme
+ *   les flux de sortie sans les écrire massivement sur la console afin
+ *   de réduire l'impact IO et le temps d'exécution perçu.
+ *
+ * ═══════════════════════════════════════════════════════════════════
  */
 public class GanttService {
 
@@ -35,6 +58,10 @@ public class GanttService {
      */
     public File generateImageFromCsv(File csvFile) throws IOException, InterruptedException {
         // S'assurer que matplotlib est disponible (peut installer si besoin)
+        // NOTE: cette vérification effectue un appel Python minimal qui peut
+        // installer `matplotlib` via pip. Elle peut être coûteuse la première
+        // fois (téléchargement/installation). Nous la laissons côté service
+        // pour centraliser la gestion des dépendances Python.
         ensureMatplotlibInstalled();
 
         // Préparer un dossier temporaire
@@ -53,19 +80,27 @@ public class GanttService {
             String pythonExe = findPythonExecutable();
             if (pythonExe == null) throw new IOException("Aucun Python détecté pour exécuter le script Gantt");
 
+            // Construire la commande Python. Nous passons `--no-show` pour
+            // empêcher matplotlib d'ouvrir une fenêtre GUI lorsque nous
+            // exécutons le script depuis Java. Le script produit un PNG.
             ProcessBuilder pb = new ProcessBuilder(pythonExe, scriptPath.toString(), "--file", csvFile.getAbsolutePath(), "--output", outputPng.getAbsolutePath(), "--no-show");
             pb.redirectErrorStream(true);
             Process p = pb.start();
 
-            // Consommer la sortie du process sans l'imprimer pour éviter de ralentir
+            // IMPORTANT: consommer le flux de sortie du process est nécessaire
+            // pour éviter que le buffer ne bloque l'exécution du process.
+            // Ici nous lisons les lignes mais ne les affichons pas pour réduire
+            // la charge IO et le temps perçu. Les lignes sont logguées au
+            // niveau FINE pour le debug uniquement.
             try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
                 String line;
                 while ((line = br.readLine()) != null) {
-                    // logguer seulement au niveau FINE (silencieux par défaut)
                     LOGGER.log(Level.FINE, "[gantt] {0}", line);
                 }
             }
 
+            // Attendre la fin du process; ce wait est court puisque la génération
+            // d'une image devrait être rapide. En cas d'échec, on loggue WARNING.
             int code = p.waitFor();
             if (code != 0 && !outputPng.exists()) {
                 LOGGER.log(Level.WARNING, "Script gantt terminé avec code {0} et aucun fichier PNG généré", code);
@@ -85,7 +120,9 @@ public class GanttService {
             throw new IOException("Aucun interpréteur Python trouvé. Installez Python et assurez-vous qu'il est dans le PATH.");
         }
 
-        // Tester l'import de matplotlib
+        // Tester l'import de matplotlib. Nous utilisons `runAndWait` qui
+        // exécute une commande Python minimale et applique un timeout court
+        // pour éviter de bloquer si l'interpréteur est défaillant.
         int importCode = runAndWait(new ProcessBuilder(pythonExe, "-c", "import matplotlib"));
         if (importCode == 0) {
             LOGGER.log(Level.FINE, "matplotlib déjà installé");
@@ -99,10 +136,11 @@ public class GanttService {
             if (ensureCode != 0) throw new IOException("Impossible d'initialiser pip (code " + ensureCode + ")");
         }
 
-        // Mettre à jour pip
+        // Mettre à jour pip et installer matplotlib si nécessaire.
+        // runAndPrint consomme la sortie du process sans l'afficher (log FINE).
         runAndPrint(new ProcessBuilder(pythonExe, "-m", "pip", "install", "--upgrade", "pip"));
 
-        // Installer matplotlib
+        // Installer matplotlib (peut être long la première fois)
         int installCode = runAndPrint(new ProcessBuilder(pythonExe, "-m", "pip", "install", "matplotlib"));
         if (installCode != 0) throw new IOException("Échec installation matplotlib (code " + installCode + ")");
         LOGGER.log(Level.FINE, "matplotlib installé avec succès");
@@ -117,6 +155,8 @@ public class GanttService {
                 pb.redirectErrorStream(true);
                 Process p = pb.start();
                 // attendre raisonnablement et consommer la sortie minimale
+                // On applique un timeout court pour ne pas bloquer la détection
+                // si un exécutable répond mal.
                 boolean finished = p.waitFor(5, TimeUnit.SECONDS);
                 if (finished) {
                     int code = p.exitValue();
@@ -130,14 +170,14 @@ public class GanttService {
     private int runAndPrint(ProcessBuilder pb) throws IOException, InterruptedException {
         pb.redirectErrorStream(true);
         Process p = pb.start();
+        // Lire la sortie du process sans l'afficher.
         try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
             String line;
             while ((line = br.readLine()) != null) {
-                // ne pas imprimer par défaut, juste logger en DEBUG
                 LOGGER.log(Level.FINE, "[python] {0}", line);
             }
         }
-        // attendre un délai raisonnable
+        // Attendre un délai raisonnable pour que pip/installation termine.
         p.waitFor(5, TimeUnit.MINUTES);
         return p.exitValue();
     }
@@ -145,9 +185,10 @@ public class GanttService {
     private int runAndWait(ProcessBuilder pb) throws IOException, InterruptedException {
         pb.redirectErrorStream(true);
         Process p = pb.start();
+        // Attente courte pour vérifications rapides (import matplotlib, --version, ...)
         boolean finished = p.waitFor(30, TimeUnit.SECONDS);
         if (finished) return p.exitValue();
-        // si dépassement, tenter de détruire et retourner non-zero
+        // si le process dépasse le timeout, le tuer pour éviter blocage global
         p.destroyForcibly();
         return -1;
     }

@@ -79,14 +79,14 @@ def read_result_file(path: str):
         if not lines:
             return segments
 
-        # detect delimiter from first non-empty line
+        # détecter le délimiteur à partir de la première ligne non vide
         delim = detect_delimiter(lines[0])
         if delim is None:
-            # fallback to whitespace
+            # en dernier recours, on conservera None et on testera ';' ou ',' plus bas
             delim = None
 
         for l in lines:
-            # try both ; and , if no delimiter
+            # essayer ';' puis ',' si aucun délimiteur déterminé
             if delim is None:
                 if ";" in l:
                     parts = l.split(";")
@@ -95,7 +95,8 @@ def read_result_file(path: str):
             else:
                 parts = l.split(delim)
 
-            # some files may have header; try to detect non-numeric second field
+            # certains fichiers peuvent contenir un en-tête ; détecter un champ
+            # non numérique en seconde colonne et l'ignorer si c'est le cas
             if len(parts) >= 4:
                 pid = parts[0].strip()
                 try:
@@ -107,7 +108,7 @@ def read_result_file(path: str):
 
                 cpu = parts[3].strip()
                 cpu = cpu if cpu != "" else None
-                # try convert cpu to int when possible
+                # tenter de convertir 'cpu' en entier si possible
                 try:
                     cpu = int(cpu) if cpu is not None else None
                 except Exception:
@@ -123,7 +124,7 @@ def plot_gantt(segments, title=None, output=None, show=True):
         print("Aucun segment à tracer.")
         return
 
-    # order pids by first start time
+    # ordonner les PID par leur premier instant de début
     first_start = {}
     for pid, start, end, cpu in segments:
         if pid not in first_start or start < first_start[pid]:
@@ -131,7 +132,7 @@ def plot_gantt(segments, title=None, output=None, show=True):
 
     ordered_pids = sorted(first_start.keys(), key=lambda k: first_start[k])
 
-    # map pid -> list of (start, duration, cpu)
+    # construire une table pid -> liste de (start, durée, cpu)
     pid_map = OrderedDict()
     for pid in ordered_pids:
         pid_map[pid] = []
@@ -143,7 +144,7 @@ def plot_gantt(segments, title=None, output=None, show=True):
         if cpu is not None:
             cpus.add(cpu)
 
-    # color mapping for CPUs
+    # attribution de couleurs par processeur
     cpu_list = sorted(list(cpus))
     cmap = get_cmap('tab10')
     color_map = {}
@@ -161,20 +162,23 @@ def plot_gantt(segments, title=None, output=None, show=True):
     for i, pid in enumerate(ordered_pids):
         y = i * (y_height + y_gap)
         # for segments with different CPUs, draw them individually
+        # pour les segments exécutés sur différents processeurs, dessiner
+        # chaque segment séparément afin de colorier par processeur
         for start, dur, cpu in pid_map[pid]:
             color = color_map.get(cpu, '#999999')
             ax.broken_barh([(start, dur)], (y, y_height), facecolors=color, edgecolor='black')
             # label cpu on the segment if short enough
+            # étiqueter le segment avec le PID (et le processeur si connu)
             if dur > 0:
                 mid = start + dur / 2
-                ax.text(mid, y + y_height / 2, f"{pid} (CPU {cpu})" if cpu is not None else f"{pid}",
+                ax.text(mid, y + y_height / 2, f"{pid} (Processeur {cpu})" if cpu is not None else f"{pid}",
                         ha='center', va='center', color='white', fontsize=8, fontweight='bold')
 
         yticks.append(y + y_height / 2)
         ylabels.append(pid)
 
     ax.set_ylim(-y_gap, len(ordered_pids) * (y_height + y_gap))
-    # x limits from min start to max end
+    # limites en X : du plus petit début au plus grand fin
     min_start = min(s[1] for s in segments)
     max_end = max(s[2] for s in segments)
     ax.set_xlim(min_start - 1, max_end + 1)
@@ -184,13 +188,13 @@ def plot_gantt(segments, title=None, output=None, show=True):
     ax.set_xlabel('Temps')
     ax.set_title(title or 'Diagramme de Gantt')
 
-    # legend for CPUs
+    # légende pour les processeurs
     if cpu_list:
         handles = []
         labels = []
         for cpu in cpu_list:
             handles.append(plt.Rectangle((0, 0), 1, 1, color=color_map[cpu]))
-            labels.append(f'CPU {cpu}')
+            labels.append(f'Processeur {cpu}')
         ax.legend(handles, labels, loc='upper right')
 
     ax.grid(True, axis='x', linestyle='--', alpha=0.5)
