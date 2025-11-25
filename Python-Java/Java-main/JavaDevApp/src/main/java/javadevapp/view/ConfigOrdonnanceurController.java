@@ -384,19 +384,23 @@ public class ConfigOrdonnanceurController implements Initializable {
 
             // Lire les résultats (segments d’exécution) produits par Python
             String fichierResult;
+            String methode;
 
             if (FIFO.isSelected()) {
                 fichierResult = "resultat_fifo.csv";
-                construireTableauProcessus(root, processus, fichierResult);
+                methode = "FIFO";
+                construireTableauProcessus(root, processus, fichierResult, methode);
             }
             if (PRIORITE.isSelected()) {
                 fichierResult = "resultat_priorite.csv";
-                construireTableauProcessus(root, processus, fichierResult);
+                methode = "Priorité";
+                construireTableauProcessus(root, processus, fichierResult, methode);
 
             }
             if (RR.isSelected()){
                 fichierResult = "resultat_rr.csv";
-                construireTableauProcessus(root, processus, fichierResult);
+                methode = "Round Robin";
+                construireTableauProcessus(root, processus, fichierResult, methode);
 
             }
 
@@ -405,13 +409,13 @@ public class ConfigOrdonnanceurController implements Initializable {
             e.printStackTrace();
         }
 
-        Scene scene = new Scene(root, 600, 400);
+        Scene scene = new Scene(root, 800, 600);
         infoStage.setTitle("Infos des Processus");
         infoStage.setScene(scene);
         infoStage.show();
     }
 
-    private void construireTableauProcessus(VBox root, List<Map<String, String>> processus, String fichierResult) throws IOException {
+    private void construireTableauProcessus(VBox root, List<Map<String, String>> processus, String fichierResult, String methode) throws IOException {
         List<String[]> segments = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
             String ligne;
@@ -445,6 +449,11 @@ public class ConfigOrdonnanceurController implements Initializable {
         table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
         table.getItems().addAll(segments);
 
+        // Créer un Label à afficher au-dessus du tableau
+        Label tableauLabel = new Label("Tableau des Processus (Méthode " + methode + ")");
+        tableauLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 5px;");
+    
+        root.getChildren().add(tableauLabel);
         root.getChildren().add(table);
     }
 
