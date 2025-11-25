@@ -11,6 +11,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -385,52 +386,22 @@ public class ConfigOrdonnanceurController implements Initializable {
             }
 
             // Lire les résultats (segments d’exécution) produits par Python
-            List<String[]> segments = new ArrayList<>();
             String fichierResult;
 
             if (FIFO.isSelected()) {
                 fichierResult = "resultat_fifo.csv";
-            }else if (PRIORITE.isSelected()) {
+                construireTableauProcessus(root, processus, fichierResult);
+            }
+            if (PRIORITE.isSelected()) {
                 fichierResult = "resultat_priorite.csv";
-            } else if (RR.isSelected()){
+                construireTableauProcessus(root, processus, fichierResult);
+
+            }
+            if (RR.isSelected()){
                 fichierResult = "resultat_rr.csv";
-            } else {
-                throw new IOException("Aucun algorithme sélectionné pour afficher les processus.");
+                construireTableauProcessus(root, processus, fichierResult);
+
             }
-
-            try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
-                String ligne;
-                while ((ligne = br.readLine()) != null) {
-                    String[] parts = ligne.split(";");
-                    segments.add(parts);
-                }
-            }
-
-            // Construire un tableau
-            TableView<String[]> table = new TableView<>();
-            TableColumn<String[], String> colId = new TableColumn<>("Processus");
-            colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
-
-            TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
-            colArrivee.setCellValueFactory(data -> {
-                String pid = data.getValue()[0];
-                String arrivee = processus.stream()
-                        .filter(p -> pid.equals(p.get("id")))
-                        .map(p -> p.get("arrivee"))
-                        .findFirst().orElse("?");
-                return new SimpleStringProperty(arrivee);
-            });
-
-            TableColumn<String[], String> colDebut = new TableColumn<>("Début");
-            colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
-
-            TableColumn<String[], String> colFin = new TableColumn<>("Fin");
-            colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
-
-            table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
-            table.getItems().addAll(segments);
-
-            root.getChildren().add(table);
 
         } catch (Exception e) {
             root.getChildren().add(new Label("Erreur lors de la lecture des données : " + e.getMessage()));
@@ -441,6 +412,43 @@ public class ConfigOrdonnanceurController implements Initializable {
         infoStage.setTitle("Infos des Processus");
         infoStage.setScene(scene);
         infoStage.show();
+    }
+
+    private void construireTableauProcessus(VBox root, List<Map<String, String>> processus, String fichierResult) throws IOException {
+        List<String[]> segments = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(config.getFichierMetriques().replace("metriques.txt", fichierResult)))) {
+            String ligne;
+            while ((ligne = br.readLine()) != null) {
+                String[] parts = ligne.split(";");
+                segments.add(parts);
+            }
+        }
+
+        // Construire un tableau
+        TableView<String[]> table = new TableView<>();
+        TableColumn<String[], String> colId = new TableColumn<>("Processus");
+        colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+
+        TableColumn<String[], String> colArrivee = new TableColumn<>("Soumission");
+        colArrivee.setCellValueFactory(data -> {
+            String pid = data.getValue()[0];
+            String arrivee = processus.stream()
+                    .filter(p -> pid.equals(p.get("id")))
+                    .map(p -> p.get("arrivee"))
+                    .findFirst().orElse("?");
+            return new SimpleStringProperty(arrivee);
+        });
+
+        TableColumn<String[], String> colDebut = new TableColumn<>("Début");
+        colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
+
+        TableColumn<String[], String> colFin = new TableColumn<>("Fin");
+        colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
+
+        table.getColumns().addAll(colId, colArrivee, colDebut, colFin);
+        table.getItems().addAll(segments);
+
+        root.getChildren().add(table);
     }
 
     @FXML
@@ -508,7 +516,7 @@ public class ConfigOrdonnanceurController implements Initializable {
         listStage.setScene(scene);
         listStage.show();
     }
-    
+
     @FXML
     private void actionAfficherGantt() {
         try {
@@ -713,5 +721,133 @@ public class ConfigOrdonnanceurController implements Initializable {
         pb.redirectErrorStream(true);
         Process p = pb.start();
         return p.waitFor();
+    }
+
+    @FXML
+    private void actionAfficherTempsProcesseur() {
+        Stage fenetreSaisie = new Stage();
+        fenetreSaisie.setTitle("Intervalle de Temps");
+        
+        VBox racineSaisie = new VBox(15);
+        racineSaisie.setStyle("-fx-padding: 20;");
+        
+        GridPane grille = new GridPane();
+        grille.setHgap(10);
+        grille.setVgap(10);
+
+        TextField champDebut = new TextField("0");
+        TextField champFin = new TextField();
+        champFin.setPromptText("Max"); 
+
+        grille.add(new Label("Début (t) :"), 0, 0);
+        grille.add(champDebut, 1, 0);
+        grille.add(new Label("Fin (t) :"), 0, 1);
+        grille.add(champFin, 1, 1);
+        
+        Button boutonAfficher = new Button("Afficher l'Exécution");
+        
+        boutonAfficher.setOnAction(evenement -> {
+            try {
+                int debut = Integer.parseInt(champDebut.getText());
+                int fin = champFin.getText().isEmpty() ? Integer.MAX_VALUE : Integer.parseInt(champFin.getText());
+
+                if (debut < 0 || debut >= fin) {
+                    new Alert(Alert.AlertType.ERROR, "Intervalle invalide.").showAndWait();
+                    return;
+                }
+
+                fenetreSaisie.close();
+                creerEtAfficherTableaux(debut, fin); 
+                
+            } catch (NumberFormatException e) {
+                new Alert(Alert.AlertType.ERROR, "Les temps doivent être des entiers.").showAndWait();
+            }
+        });
+        
+        racineSaisie.getChildren().addAll(grille, boutonAfficher);
+        fenetreSaisie.setScene(new Scene(racineSaisie, 300, 150));
+        fenetreSaisie.show();
+    }
+
+    private void creerEtAfficherTableaux(int debutTemps, int finTemps) {
+        String fichierResultat;
+        String nomAlgo;
+        
+        if (FIFO.isSelected()) {
+            fichierResultat = "resultat_fifo.csv";
+            nomAlgo = "FIFO";
+        } else if (PRIORITE.isSelected()) {
+            fichierResultat = "resultat_priorite.csv";
+            nomAlgo = "Priorité";
+        } else if (RR.isSelected()) {
+            fichierResultat = "resultat_rr.csv";
+            nomAlgo = "Round Robin";
+        } else {
+            new Alert(Alert.AlertType.WARNING, "Sélectionnez un algorithme !").showAndWait();
+            return;
+        }
+
+        Stage fenetreResultat = new Stage(); 
+        VBox racineResultat = new VBox(10);
+        racineResultat.setStyle("-fx-padding: 15;");
+
+        Map<String, List<String[]>> segmentsParProcesseur = new HashMap<>();
+        String cheminFichierResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
+
+        try (BufferedReader lecteur = new BufferedReader(new FileReader(cheminFichierResultat))) {
+            String ligne;
+            while ((ligne = lecteur.readLine()) != null) {
+                String[] parties = ligne.split(";");
+                if (parties.length >= 4) {
+                    int debutSegment = Integer.parseInt(parties[1]); 
+                    int finSegment = Integer.parseInt(parties[2]);
+                    
+                    if (debutSegment < finTemps && finSegment > debutTemps) { 
+                        String processeur = "Processeur " + parties[3];
+                        segmentsParProcesseur.computeIfAbsent(processeur, k -> new ArrayList<>()).add(parties);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Erreur de lecture du fichier : " + e.getMessage()).showAndWait();
+            return;
+        }
+
+        Label titre = new Label(String.format("Exécution de %s sur [%d - %d]", nomAlgo, debutTemps, finTemps));
+        titre.setStyle("-fx-font-weight: bold; -fx-font-size: 14pt;");
+        racineResultat.getChildren().add(titre);
+
+        if (segmentsParProcesseur.isEmpty()) {
+            racineResultat.getChildren().add(new Label("Aucune activité trouvée."));
+        } else {
+            for (Map.Entry<String, List<String[]>> entree : segmentsParProcesseur.entrySet()) {
+                String nomProcesseur = entree.getKey();
+                List<String[]> segments = entree.getValue();
+
+                Label etiquetteProcesseur = new Label(nomProcesseur);
+                etiquetteProcesseur.setStyle("-fx-font-weight: bold; -fx-padding: 5 0 0 0;");
+                racineResultat.getChildren().add(etiquetteProcesseur);
+
+                TableView<String[]> tableau = new TableView<>();
+                tableau.setPrefHeight(Math.min(250, 30 + segments.size() * 30)); 
+                
+                TableColumn<String[], String> colId = new TableColumn<>("PID");
+                colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+
+                TableColumn<String[], String> colDebut = new TableColumn<>("Début");
+                colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
+
+                TableColumn<String[], String> colFin = new TableColumn<>("Fin");
+                colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
+
+                tableau.getColumns().addAll(colId, colDebut, colFin);
+                tableau.getItems().addAll(segments);
+                racineResultat.getChildren().add(tableau);
+            }
+        }
+
+        fenetreResultat.setScene(new Scene(racineResultat, 650, 700));
+        fenetreResultat.setTitle("Détails d'Exécution Filtrée");
+        fenetreResultat.show();
     }
 }
