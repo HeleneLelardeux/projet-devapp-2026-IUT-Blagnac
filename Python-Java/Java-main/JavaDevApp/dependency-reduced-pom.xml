@@ -41,6 +41,7 @@
     </plugins>
   </build>
   <properties>
+    <javafx.platform>win</javafx.platform>
     <maven.compiler.source>21</maven.compiler.source>
     <javafx.maven.plugin.version>0.0.8</javafx.maven.plugin.version>
     <iut.ihm.mainClass>javadevapp.Main</iut.ihm.mainClass>

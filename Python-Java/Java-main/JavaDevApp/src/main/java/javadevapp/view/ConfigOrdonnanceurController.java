@@ -626,6 +626,22 @@ public class ConfigOrdonnanceurController implements Initializable {
         fenetreSaisie.show();
     }
     
+    @FXML
+    private void actionAfficherProcesseur() {
+        // Affiche les tableaux pour tous les processeurs sans filtrage temporel
+        final List<String> algosSelectionnes = new ArrayList<>();
+        if (FIFO.isSelected()) algosSelectionnes.add("FIFO");
+        if (PRIORITE.isSelected()) algosSelectionnes.add("PRIORITE");
+        if (RR.isSelected()) algosSelectionnes.add("RR");
+
+        if (algosSelectionnes.isEmpty()) {
+            new Alert(Alert.AlertType.WARNING, "Sélectionnez un algorithme !").showAndWait();
+            return;
+        }
+
+        creerEtAfficherTableaux(algosSelectionnes, 0, Integer.MAX_VALUE);
+    }
+    
     private void creerEtAfficherTableaux(List<String> algos, int debutTemps, int finTemps) {
         
         Stage fenetreResultat = new Stage();
