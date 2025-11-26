@@ -5,7 +5,6 @@ import javadevapp.model.Metrique;
 import javadevapp.service.ConfigValidator;
 import javadevapp.service.MetriqueService;
 import javadevapp.service.EcrivainFichierConfig;
-import javadevapp.service.GanttService;
 import javadevapp.service.ProcessusService;
 import javadevapp.service.SegmentService;
 import javadevapp.service.TempsProcesseurService;
@@ -17,8 +16,6 @@ import javafx.scene.chart.BarChart;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -37,11 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+// Concurrency utilities not required for current implementation
 import java.util.ResourceBundle;
 
 /**
@@ -92,8 +85,7 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     private Stage metriqueStage;
     private VBox metriqueRoot;
-    // Service dédié au Gantt pour déléguer la logique système et Python
-    private GanttService ganttService = new GanttService();
+    // Le rendu Gantt est pris en charge par `GanttView` (JavaFX)
 
     public ConfigOrdonnanceurController() {
         this.config = new ConfigOrdonnanceur();
@@ -506,83 +498,53 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     @FXML
     private void actionAfficherGantt() {
-        // Affichage d'un indicateur de progression puis génération en arrière-plan (parallélisée)
-        VBox prog = new VBox(10);
-        prog.setStyle("-fx-padding:20; -fx-alignment: center;");
-        prog.getChildren().addAll(new Label("Génération des diagrammes de Gantt..."), new ProgressIndicator());
-        Scene sceneProg = new Scene(prog, 300, 120);
-        Stage progressStage = new Stage();
-        progressStage.setTitle("Génération Gantt");
-        progressStage.setScene(sceneProg);
-        progressStage.show();
+        try {
+            // Dossier où se trouvent les résultats
+            File dossier = new File(config.getFichierMetriques()).getParentFile();
 
-        new Thread(() -> {
-            try {
-                // Liste des noms d'algorithmes et fichiers CSV associés
-                List<String> algorithmes = new ArrayList<>();
-                List<File> fichiersCsv = new ArrayList<>();
+            List<String> algos = new ArrayList<>();
+            List<File> csvs = new ArrayList<>();
+            ajouterAlgoEtCsv(FIFO, "FIFO", "resultat_fifo.csv", algos, csvs, dossier);
+            ajouterAlgoEtCsv(PRIORITE, "PRIORITE", "resultat_priorite.csv", algos, csvs, dossier);
+            ajouterAlgoEtCsv(RR, "Round Robin", "resultat_rr.csv", algos, csvs, dossier);
 
-                // Dossier où se trouvent les résultats
-                File dossier = new File(config.getFichierMetriques()).getParentFile();
-
-                // Ajout des algorithmes sélectionnés et de leur fichier CSV
-                ajouterAlgoEtCsv(FIFO, "FIFO", "resultat_fifo.csv", algorithmes, fichiersCsv, dossier);
-                ajouterAlgoEtCsv(PRIORITE, "PRIORITE", "resultat_priorite.csv", algorithmes, fichiersCsv, dossier);
-                ajouterAlgoEtCsv(RR, "Round Robin", "resultat_rr.csv", algorithmes, fichiersCsv, dossier);
-
-                if (fichiersCsv.isEmpty()) {
-                    javafx.application.Platform.runLater(() -> {
-                        progressStage.close();
-                        showAlert(Alert.AlertType.INFORMATION, "Pas de données pour Gantt", "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.");
-                    });
-                    return;
-                }
-
-                // Générer les images en parallèle pour réduire le temps total
-                int poolSize = Math.min(4, Math.max(1, fichiersCsv.size()));
-                ExecutorService ex = Executors.newFixedThreadPool(poolSize);
-                List<Future<File>> futures = new ArrayList<>();
-                for (File csvFile : fichiersCsv) {
-                    futures.add(ex.submit((Callable<File>) () -> {
-                        try {
-                            return genererImageGantt(csvFile);
-                        } catch (Exception exx) {
-                            exx.printStackTrace();
-                            return null;
-                        }
-                    }));
-                }
-                ex.shutdown();
-                ex.awaitTermination(5, TimeUnit.MINUTES);
-
-                List<File> imagesGantt = new ArrayList<>();
-                for (Future<File> f : futures) {
-                    try {
-                        File img = f.get();
-                        if (img != null && img.exists()) imagesGantt.add(img);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-
-                javafx.application.Platform.runLater(() -> {
-                    progressStage.close();
-                    if (imagesGantt.isEmpty()) {
-                        showAlert(Alert.AlertType.ERROR, "Erreur Python / Matplotlib", "Échec génération des diagrammes de Gantt.");
-                        return;
-                    }
-                    // Afficher toutes les images dans une seule fenêtre
-                    afficherImagesGanttDansStage(imagesGantt, algorithmes);
-                });
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                javafx.application.Platform.runLater(() -> {
-                    progressStage.close();
-                    showAlert(Alert.AlertType.ERROR, "Exception lors de l'affichage Gantt", "Erreur: " + e.getMessage());
-                });
+            if (csvs.isEmpty()) {
+                showAlert(Alert.AlertType.INFORMATION, "Pas de données pour Gantt", "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.");
+                return;
             }
-        }, "gantt-generator").start();
+
+            // Construire la fenêtre contenant un Gantt par algorithme sélectionné
+            VBox container = new VBox(20);
+            container.setStyle("-fx-padding:15; -fx-background-color: #ffffff;");
+
+            for (int i = 0; i < csvs.size(); i++) {
+                File csvFile = csvs.get(i);
+                String algoName = algos.get(i);
+
+                Label titre = new Label("Algorithme : " + algoName);
+                titre.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+
+                List<String[]> segments = SegmentService.lireSegments(csvFile);
+                GanttView gv = new GanttView(segments);
+                gv.setPrefHeight(Math.max(300, segments.size() * 40));
+                gv.setPrefWidth(900);
+
+                VBox box = new VBox(8);
+                box.getChildren().addAll(titre, gv);
+                container.getChildren().add(box);
+            }
+
+            javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(container);
+            sp.setFitToWidth(true);
+            Stage stage = new Stage();
+            stage.setTitle("Gantt Processus - " + algos.size() + " algorithme(s)");
+            stage.setScene(new javafx.scene.Scene(sp, 950, 700));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Erreur génération Gantt", e.getMessage());
+        }
     }
 
     /**
@@ -607,145 +569,9 @@ public class ConfigOrdonnanceurController implements Initializable {
         a.show();
     }
 
-    /**
-     * Génère une image de diagramme de Gantt à partir d'un fichier CSV de résultats.
-     * Si matplotlib n'est pas installé, l'installe automatiquement.
-     * @param csvFile fichier CSV d'entrée
-     * @return fichier image PNG généré ou null en cas d'échec
-     */
-    private File genererImageGantt(File csvFile) throws IOException, InterruptedException {
-        // Délègue la génération d'image Gantt au service dédié
-        return ganttService.generateImageFromCsv(csvFile);
-    }
-
-    /**
-     * Affiche les images de diagrammes de Gantt dans une nouvelle fenêtre JavaFX.
-     * @param imagesFiles liste des fichiers images PNG
-     * @param algorithmes noms des algorithmes associés
-     */
-    private void afficherImagesGanttDansStage(List<File> imagesFiles, List<String> algorithmes) {
-        VBox container = new VBox(20); // conteneur vertical avec espace
-        container.setStyle("-fx-padding: 15; -fx-background-color: #f5f5f5;");
-
-        for (int i = 0; i < imagesFiles.size(); i++) {
-            File imageFile = imagesFiles.get(i);
-            String algoName = algorithmes.get(i);
-
-            // Titre de l'algorithme
-            Label titre = new Label("Algorithme : " + algoName);
-            titre.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
-
-            // Image du diagramme
-            Image img = new Image(imageFile.toURI().toString());
-            ImageView iv = new ImageView(img);
-            iv.setPreserveRatio(true);
-            iv.setFitWidth(850);
-
-            // Séparateur visuel sauf après le dernier
-            container.getChildren().addAll(titre, iv);
-            if (i < imagesFiles.size() - 1) {
-                Separator sep = new Separator();
-                sep.setStyle("-fx-padding: 10 0 10 0;");
-                container.getChildren().add(sep);
-            }
-        }
-
-        // ScrollPane pour permettre le défilement si beaucoup d'images
-        ScrollPane sp = new ScrollPane(container);
-        sp.setFitToWidth(true);
-        sp.setStyle("-fx-background: #f5f5f5;");
-
-        Stage stage = new Stage();
-        stage.setTitle("Diagrammes de Gantt - " + algorithmes.size() + " algorithme(s)");
-        stage.setScene(new Scene(sp, 950, 700));
-        stage.show();
-    }
-
-    /**
-     * Vérifie si matplotlib est installé, sinon l'installe automatiquement via pip.
-     * Affiche la progression dans la console Java.
-     */
-    private void verifierEtInstallerMatplotlib() throws IOException, InterruptedException {
-        // Détection de l'exécutable Python (python / python3 / py).
-        String pythonExe = trouverPython();
-        if (pythonExe == null) {
-            throw new IOException("Aucun interpréteur Python trouvé (python / python3 / py). Installez Python et ajoutez-le au PATH.");
-        }
-
-        // Test import matplotlib.
-        int importCode = lancerEtAttendre(new ProcessBuilder(pythonExe, "-c", "import matplotlib"));
-        if (importCode == 0) {
-            System.out.println("[Gantt] matplotlib déjà installé");
-            return; // rien à faire
-        }
-
-        System.out.println("[Gantt] matplotlib absent, tentative d'installation...");
-
-        // Vérifier pip disponible. (python -m pip --version)
-        int pipCheck = lancerEtAttendre(new ProcessBuilder(pythonExe, "-m", "pip", "--version"));
-        if (pipCheck != 0) {
-            System.out.println("[Gantt] pip absent, tentative bootstrap ensurepip...");
-            int ensurePipCode = lancerEtAttendre(new ProcessBuilder(pythonExe, "-m", "ensurepip", "--upgrade"));
-            if (ensurePipCode != 0) {
-                throw new IOException("Impossible d'initialiser pip (code " + ensurePipCode + ").");
-            }
-        }
-
-        // Upgrade pip (meilleure compatibilité wheel)
-        lancerEtAfficher(new ProcessBuilder(pythonExe, "-m", "pip", "install", "--upgrade", "pip"));
-
-        // Installer matplotlib.
-        int installCode = lancerEtAfficher(new ProcessBuilder(pythonExe, "-m", "pip", "install", "matplotlib"));
-        if (installCode != 0) {
-            if (installCode == 9009) {
-                // 9009 est typiquement "commande introuvable" sur Windows quand l'exécutable est introuvable
-                throw new IOException("Échec installation matplotlib : code 9009 (exécutable introuvable). Vérifiez PATH Python / pip.");
-            }
-            throw new IOException("Échec installation matplotlib (code " + installCode + ").");
-        }
-        System.out.println("[Gantt] matplotlib installé avec succès");
-    }
-
-    /**
-     * Tente de trouver un interpréteur Python accessible.
-     * @return nom de commande si trouvée sinon null.
-     */
-    private String trouverPython() {
-        String[] candidats = {"python", "python3", "py"};
-        for (String c : candidats) {
-            try {
-                ProcessBuilder pb = new ProcessBuilder(c, "--version");
-                pb.redirectErrorStream(true);
-                Process p = pb.start();
-                int code = p.waitFor();
-                if (code == 0) {
-                    return c; // trouvé
-                }
-            } catch (Exception ignored) { }
-        }
-        return null;
-    }
-
-    /**
-     * Lance un ProcessBuilder, affiche sa sortie (stdout+stderr) et retourne le code.
-     */
-    private int lancerEtAfficher(ProcessBuilder pb) throws IOException, InterruptedException {
-        pb.redirectErrorStream(true);
-        Process p = pb.start();
-        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
-            String line; while ((line = br.readLine()) != null) System.out.println("[python] " + line);
-        }
-        return p.waitFor();
-    }
-
-    /**
-     * Lance un ProcessBuilder sans affichage détaillé, retourne juste son code sortie.
-     */
-    private int lancerEtAttendre(ProcessBuilder pb) throws IOException, InterruptedException {
-        pb.redirectErrorStream(true);
-        Process p = pb.start();
-        return p.waitFor();
-    }
+    // Les méthodes et utilitaires liés à l'appel Python pour la génération
+    // de diagrammes (matplotlib) ont été retirés : l'affichage Gantt est
+    // désormais réalisé en Java via `GanttView`.
 
     @FXML
     private void actionAfficherTempsProcesseur() {

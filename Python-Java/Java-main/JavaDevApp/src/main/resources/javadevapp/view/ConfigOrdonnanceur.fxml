@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+   ConfigOrdonnanceur.fxml
+   Vue principale de configuration et d'affichage pour l'application d'ordonnancement.
+
+   Description :
+   - Fournit les contrôles pour sélectionner les fichiers utilisateur :
+      * fichier des processus (id, arrivée, durée, ...)
+      * fichier des ressources
+      * fichier de backup des métriques
+   - Permet de choisir les algorithmes d'ordonnancement (FIFO, Priorité, Round Robin)
+      et de définir le quantum pour le Round Robin.
+   - Contient la zone graphique `graphiqueBox` où seront affichées les vues
+      (liste des processus, diagramme de Gantt, utilisation processeur, etc.).
+   - Boutons principaux : Liste des processus, Info des processus, Diagramme de Gantt,
+      Processeur, Au cours du temps, Métriques.
+   - Contrôleur FXML associé : `javadevapp.view.ConfigOrdonnanceurController`.
+
+   Remarques :
+   - Veillez à garder les `fx:id` synchronisés avec le contrôleur Java.
+   - Ce fichier suit la convention JavaFX (imports en-tête, structure BorderPane).
+-->
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
@@ -162,7 +183,7 @@
                      <children>
                         <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus" maxWidth="220" />
                         <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus" maxWidth="220" />
-                        <Button fx:id="btnDiagrammeGantt" text="Diagramme de Gantt" disable="true" onAction="#actionAfficherGantt" maxWidth="220" />
+                        <Button fx:id="btnDiagrammeGantt" text="Gantt Processus" disable="true" onAction="#actionAfficherGantt" maxWidth="220" />
                         <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherProcesseur" maxWidth="220" />
                         <Button fx:id="btnTemps" text="Au cours du temps" disable="true" onAction="#actionAfficherTempsProcesseur" maxWidth="220" />
                         <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques" maxWidth="220" />
