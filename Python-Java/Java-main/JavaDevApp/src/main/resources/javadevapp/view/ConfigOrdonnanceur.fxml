@@ -184,7 +184,7 @@
                         <Button fx:id="btnListeProcessus" text="Liste des processus" disable="true" onAction="#actionAfficherListeProcessus" maxWidth="220" />
                         <Button fx:id="btnInfoProcessus" text="Info des processus" disable="true" onAction="#actionAfficherInfoProcessus" maxWidth="220" />
                         <Button fx:id="btnDiagrammeGantt" text="Gantt Processus" disable="true" onAction="#actionAfficherGantt" maxWidth="220" />
-                        <Button fx:id="btnProcesseur" text="Processeur" disable="true" onAction="#actionAfficherTempsProcesseur" maxWidth="220" />
+                        <Button fx:id="btnProcesseur" text="Période sur processeur" disable="true" onAction="#actionAfficherPeriodeProcesseur" maxWidth="220" />
                         <Button fx:id="btnTemps" text="Au cours du temps" disable="true" onAction="#actionAfficherTempsProcesseur" maxWidth="220" />
                         <Button fx:id="btnMetriques" text="Métriques" disable="true" onAction="#actionAfficherMetriques" maxWidth="220" />
                      </children>

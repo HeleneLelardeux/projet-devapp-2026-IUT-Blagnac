@@ -8,6 +8,7 @@ import javadevapp.service.EcrivainFichierConfig;
 import javadevapp.service.ProcessusService;
 import javadevapp.service.SegmentService;
 import javadevapp.service.TempsProcesseurService;
+import javadevapp.service.VisualisationTemporelleService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -18,6 +19,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.control.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.application.Platform;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -34,9 +36,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-// Concurrency utilities not required for current implementation
 import java.util.ResourceBundle;
-import java.util.StringJoiner;
 
 /**
  * Contrôleur principal de l'interface de configuration de l'ordonnanceur.
@@ -239,13 +239,40 @@ public class ConfigOrdonnanceurController implements Initializable {
                 return;
             }
 
-            // Créer le processus Python
-            ProcessBuilder pb = new ProcessBuilder("python", "-");
-            Process process = pb.start();
+            String pythonCmd = System.getProperty("python.exec");
+            final java.util.concurrent.atomic.AtomicReference<Process> processRef =
+                    new java.util.concurrent.atomic.AtomicReference<>(null);
+            IOException lastIOException = null;
+            if (pythonCmd != null && !pythonCmd.isEmpty()) {
+                try {
+                    processRef.set(new ProcessBuilder(pythonCmd, "-").start());
+                } catch (IOException ex) {
+                    lastIOException = ex;
+                }
+            }
+
+            if (processRef.get() == null) {
+                try {
+                    processRef.set(new ProcessBuilder("python3", "-").start());
+                    pythonCmd = "python3";
+                } catch (IOException ex) {
+                    lastIOException = ex;
+                }
+            }
+
+            if (processRef.get() == null) {
+                final String message = "Impossible de lancer Python3 ";
+                Platform.runLater(() -> showAlert(Alert.AlertType.ERROR, "Python introuvable", message));
+                if (lastIOException != null) {
+                    throw lastIOException;
+                } else {
+                    throw new IOException("Executable Python introuvable");
+                }
+            }
 
             // Thread pour lire stdout
             Thread stdoutReader = new Thread(() -> {
-                try (InputStream is = process.getInputStream()) {
+                try (InputStream is = processRef.get().getInputStream()) {
                     byte[] buf = new byte[8192];
                     int r;
                     while ((r = is.read(buf)) != -1) {
@@ -259,7 +286,7 @@ public class ConfigOrdonnanceurController implements Initializable {
 
             // Thread pour lire stderr (important pour voir les erreurs Python)
             Thread stderrReader = new Thread(() -> {
-                try (InputStream es = process.getErrorStream()) {
+                try (InputStream es = processRef.get().getErrorStream()) {
                     byte[] buf = new byte[8192];
                     int r;
                     while ((r = es.read(buf)) != -1) {
@@ -301,7 +328,7 @@ public class ConfigOrdonnanceurController implements Initializable {
             }
 
             // Envoyer le contenu du script dans stdin du process
-            try (OutputStream procIn = process.getOutputStream()) {
+            try (OutputStream procIn = processRef.get().getOutputStream()) {
                 // Injecter du code Python pour configurer sys.path
                 String setupCode = String.format(
                         "import sys%nsys.path.insert(0, '%s')%n",
@@ -319,7 +346,7 @@ public class ConfigOrdonnanceurController implements Initializable {
             }
 
             // Attendre la fin du processus Python
-            int exitCode = process.waitFor();
+            int exitCode = processRef.get().waitFor();
             System.out.println("Python terminé avec code " + exitCode);
         }
 
@@ -334,7 +361,7 @@ public class ConfigOrdonnanceurController implements Initializable {
             metriqueStage.setTitle("Métriques");
             metriqueStage.setScene(scene);
         }
-        rafraichirMetriques(); // 🔑 recharge les données
+        rafraichirMetriques(); // recharge les données
         metriqueStage.show();
     }
 
@@ -570,10 +597,6 @@ public class ConfigOrdonnanceurController implements Initializable {
         a.show();
     }
 
-    // Les méthodes et utilitaires liés à l'appel Python pour la génération
-    // de diagrammes (matplotlib) ont été retirés : l'affichage Gantt est
-    // désormais réalisé en Java via `GanttView`.
-
     @FXML
     private void actionAfficherTempsProcesseur() {
         
@@ -627,20 +650,48 @@ public class ConfigOrdonnanceurController implements Initializable {
     }
     
     @FXML
-    private void actionAfficherProcesseur() {
+    private void actionAfficherPeriodeProcesseur() {
         // Affiche les tableaux pour tous les processeurs sans filtrage temporel
-        final List<String> algosSelectionnes = new ArrayList<>();
-        if (FIFO.isSelected()) algosSelectionnes.add("FIFO");
-        if (PRIORITE.isSelected()) algosSelectionnes.add("PRIORITE");
-        if (RR.isSelected()) algosSelectionnes.add("RR");
-
-        if (algosSelectionnes.isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Sélectionnez un algorithme !").showAndWait();
+        // creerEtAfficherTableaux(0, Integer.MAX_VALUE);
+        String fichierResultat;
+        String nomAlgo;
+        
+        if (FIFO.isSelected()) {
+            fichierResultat = "resultat_fifo.csv";
+            nomAlgo = "FIFO";
+        } else if (PRIORITE.isSelected()) {
+            fichierResultat = "resultat_priorite.csv";
+            nomAlgo = "Priorité";
+        } else if (RR.isSelected()) {
+            fichierResultat = "resultat_rr.csv";
+            nomAlgo = "Round Robin";
+        } else {
+            new Alert(Alert.AlertType.WARNING, "Veuillez sélectionner un algorithme !").showAndWait();
             return;
         }
 
-        creerEtAfficherTableaux(algosSelectionnes, 0, Integer.MAX_VALUE);
+        // Chemins du fichier
+        File fichierProcessus = new File(config.getFichierProcessus());
+        String cheminResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
+        File fichierResultatCsv = new File(cheminResultat);
+
+        // Vérif
+        if (!fichierProcessus.exists()) {
+            new Alert(Alert.AlertType.ERROR, "Fichier des processus introuvable !").showAndWait();
+            return;
+        }
+
+        if (!fichierResultatCsv.exists()) {
+            new Alert(Alert.AlertType.ERROR, 
+                "Fichier de résultats introuvable !\nVeuillez d'abord sauvegarder la configuration.").showAndWait();
+            return;
+        }
+
+        // Création et appel de la vue
+        VisualisationTemporelleService service = new VisualisationTemporelleService();
+        service.afficherVisualisationTemporelle(fichierProcessus, fichierResultatCsv, nomAlgo);
     }
+
     
     private void creerEtAfficherTableaux(List<String> algos, int debutTemps, int finTemps) {
         
