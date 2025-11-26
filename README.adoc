@@ -268,3 +268,48 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 - Tests unitaires et plans de test
 - Indicateurs de qualité du code (dette technique)
 - ... tout autre élément que vous jugerez utiles pour démontrer la qualité de votre application
+
+[cols="1,1,1,1,1,1", options="header"]
+|===
+|Jour en teletravail (semaine 48)
+|Lundi
+|Mardi
+|Mercredi
+|Jeudi
+|Vendredi
+
+|Mathis Amamou
+|
+|
+|
+| Oui
+|
+
+|Hélène Lelardeux
+| 
+|
+|
+| Oui
+|
+
+|Martin Guibert
+|
+|
+|
+| Oui
+|
+
+|Alexis Piquepé
+|
+|
+|
+| Oui
+|
+
+|Jinhai-andre Feng
+|
+|
+|
+| Oui
+|
+|===
