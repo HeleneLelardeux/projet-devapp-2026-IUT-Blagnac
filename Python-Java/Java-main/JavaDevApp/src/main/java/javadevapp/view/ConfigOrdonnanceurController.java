@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 // Concurrency utilities not required for current implementation
 import java.util.ResourceBundle;
+import java.util.StringJoiner;
 
 /**
  * Contrôleur principal de l'interface de configuration de l'ordonnanceur.
@@ -575,123 +576,129 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     @FXML
     private void actionAfficherTempsProcesseur() {
-        Stage fenetreSaisie = new Stage();
-        fenetreSaisie.setTitle("Intervalle de Temps");
         
+        final List<String> algosSelectionnes = new ArrayList<>();
+        if (FIFO.isSelected()) algosSelectionnes.add("FIFO");
+        if (PRIORITE.isSelected()) algosSelectionnes.add("PRIORITE");
+        if (RR.isSelected()) algosSelectionnes.add("RR");
+
+        if (algosSelectionnes.isEmpty()) {
+            new Alert(Alert.AlertType.WARNING, "Veuillez sélectionner au moins un algorithme.").showAndWait();
+            return;
+        }
+
+        Stage fenetreSaisie = new Stage();
         VBox racineSaisie = new VBox(15);
         racineSaisie.setStyle("-fx-padding: 20;");
-        
         GridPane grille = new GridPane();
-        grille.setHgap(10);
-        grille.setVgap(10);
+        grille.setHgap(10); grille.setVgap(10);
 
         TextField champDebut = new TextField("0");
         TextField champFin = new TextField();
-        champFin.setPromptText("Max"); 
+        champFin.setPromptText("Max (laisser vide)");
 
-        grille.add(new Label("Début (t) :"), 0, 0);
-        grille.add(champDebut, 1, 0);
-        grille.add(new Label("Fin (t) :"), 0, 1);
-        grille.add(champFin, 1, 1);
-        
-        Button boutonAfficher = new Button("Afficher l'Exécution");
-        
+        grille.add(new Label("Début (t) :"), 0, 0); grille.add(champDebut, 1, 0);
+        grille.add(new Label("Fin (t) :"), 0, 1); grille.add(champFin, 1, 1);
+
+        Button boutonAfficher = new Button("Afficher les tableaux");
+
         boutonAfficher.setOnAction(evenement -> {
             try {
                 int debut = Integer.parseInt(champDebut.getText());
                 int fin = champFin.getText().isEmpty() ? Integer.MAX_VALUE : Integer.parseInt(champFin.getText());
 
-                if (debut < 0 || debut >= fin) {
-                    new Alert(Alert.AlertType.ERROR, "Intervalle invalide.").showAndWait();
+                if (debut < 0 || (fin != Integer.MAX_VALUE && debut >= fin)) {
+                    new Alert(Alert.AlertType.ERROR, "Intervalle invalide (Début >= Fin ou négatif).").showAndWait();
                     return;
                 }
 
                 fenetreSaisie.close();
-                creerEtAfficherTableaux(debut, fin); 
-                
+                creerEtAfficherTableaux(algosSelectionnes, debut, fin);
+
             } catch (NumberFormatException e) {
                 new Alert(Alert.AlertType.ERROR, "Les temps doivent être des entiers.").showAndWait();
             }
         });
-        
+
         racineSaisie.getChildren().addAll(grille, boutonAfficher);
         fenetreSaisie.setScene(new Scene(racineSaisie, 300, 150));
+        fenetreSaisie.setTitle("Filtrer par temps");
         fenetreSaisie.show();
     }
-
-    @FXML
-    private void actionAfficherProcesseur() {
-        // Affiche les tableaux pour tous les processeurs sans filtrage temporel
-        creerEtAfficherTableaux(0, Integer.MAX_VALUE);
-    }
-
-    private void creerEtAfficherTableaux(int debutTemps, int finTemps) {
-        String fichierResultat;
-        String nomAlgo;
+    
+    private void creerEtAfficherTableaux(List<String> algos, int debutTemps, int finTemps) {
         
-        if (FIFO.isSelected()) {
-            fichierResultat = "resultat_fifo.csv";
-            nomAlgo = "FIFO";
-        } else if (PRIORITE.isSelected()) {
-            fichierResultat = "resultat_priorite.csv";
-            nomAlgo = "Priorité";
-        } else if (RR.isSelected()) {
-            fichierResultat = "resultat_rr.csv";
-            nomAlgo = "Round Robin";
-        } else {
-            new Alert(Alert.AlertType.WARNING, "Sélectionnez un algorithme !").showAndWait();
-            return;
-        }
-
-        Stage fenetreResultat = new Stage(); 
-        VBox racineResultat = new VBox(10);
+        Stage fenetreResultat = new Stage();
+        javafx.scene.control.ScrollPane scrollPane = new javafx.scene.control.ScrollPane();
+        VBox racineResultat = new VBox(20);
         racineResultat.setStyle("-fx-padding: 15;");
 
-        String cheminFichierResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
-        Map<String, List<String[]>> segmentsParProcesseur;
-        try {
-            List<String[]> segments = SegmentService.lireSegments(new File(cheminFichierResultat));
-            segmentsParProcesseur = TempsProcesseurService.filtrerParIntervalle(segments, debutTemps, finTemps);
-        } catch (Exception e) {
-            new Alert(Alert.AlertType.ERROR, "Erreur de lecture du fichier : " + e.getMessage()).showAndWait();
-            return;
-        }
+        String finDisplay = finTemps == Integer.MAX_VALUE ? "fin" : String.valueOf(finTemps);
+        Label titreGlobal = new Label(String.format("Segments d'exécution filtrés sur [%d - %s]", debutTemps, finDisplay));
+        titreGlobal.setStyle("-fx-font-weight: bold; -fx-font-size: 16pt;");
+        racineResultat.getChildren().add(titreGlobal);
 
-        Label titre = new Label(String.format("Exécution de %s sur [%d - %d]", nomAlgo, debutTemps, finTemps));
-        titre.setStyle("-fx-font-weight: bold; -fx-font-size: 14pt;");
-        racineResultat.getChildren().add(titre);
-
-        if (segmentsParProcesseur.isEmpty()) {
-            racineResultat.getChildren().add(new Label("Aucune activité trouvée."));
-        } else {
-            for (Map.Entry<String, List<String[]>> entree : segmentsParProcesseur.entrySet()) {
-                String nomProcesseur = entree.getKey();
-                List<String[]> segments = entree.getValue();
-
-                Label etiquetteProcesseur = new Label(nomProcesseur);
-                etiquetteProcesseur.setStyle("-fx-font-weight: bold; -fx-padding: 5 0 0 0;");
-                racineResultat.getChildren().add(etiquetteProcesseur);
-
-                TableView<String[]> tableau = new TableView<>();
-                tableau.setPrefHeight(Math.min(250, 30 + segments.size() * 30)); 
+        for (String algo : algos) {
+            String nomFichier = "resultat_" + algo.toLowerCase() + ".csv";
+            String cheminFichierResultat = config.getFichierMetriques().replace("metriques.txt", nomFichier);
+            
+            try {
+                TableView<String[]> table = new TableView<>();
                 
-                TableColumn<String[], String> colId = new TableColumn<>("PID");
-                colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+                Label titreAlgo = new Label("Algorithme : " + algo);
+                titreAlgo.setStyle("-fx-font-weight: bold; -fx-font-size: 12pt; -fx-padding: 10 0 0 0;");
+                racineResultat.getChildren().add(titreAlgo);
 
-                TableColumn<String[], String> colDebut = new TableColumn<>("Début");
+                TableColumn<String[], String> colPid = new TableColumn<>("PID");
+                colPid.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[0]));
+                
+                TableColumn<String[], String> colDebut = new TableColumn<>("Début (t)");
                 colDebut.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[1]));
 
-                TableColumn<String[], String> colFin = new TableColumn<>("Fin");
+                TableColumn<String[], String> colFin = new TableColumn<>("Fin (t)");
                 colFin.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[2]));
+                
+                TableColumn<String[], String> colProcesseur = new TableColumn<>("Processeur");
+                colProcesseur.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()[3]));
+                
+                table.getColumns().addAll(colPid, colDebut, colFin, colProcesseur);
+                
+                List<String[]> segments = new ArrayList<>();
+                try (BufferedReader lecteur = new BufferedReader(new FileReader(cheminFichierResultat))) {
+                    String ligne;
+                    while ((ligne = lecteur.readLine()) != null) {
+                        String[] parties = ligne.split(";"); 
+                        if (parties.length >= 4) {
+                            try {
+                                int debutSegment = Integer.parseInt(parties[1]);
+                                int finSegment = Integer.parseInt(parties[2]);
 
-                tableau.getColumns().addAll(colId, colDebut, colFin);
-                tableau.getItems().addAll(segments);
-                racineResultat.getChildren().add(tableau);
+                                if (debutSegment < finTemps && finSegment > debutTemps) {
+                                    segments.add(parties);
+                                }
+                            } catch (NumberFormatException e) {
+                            } 
+                        }
+                    }
+                }
+                
+                table.getItems().addAll(segments);
+                table.setPlaceholder(new Label("Aucun segment d'exécution dans cet intervalle de temps."));
+                table.setPrefHeight(segments.size() * 30 + 30); 
+
+                racineResultat.getChildren().add(table);
+
+            } catch (Exception e) {
+                Label erreur = new Label("Erreur de lecture du fichier " + nomFichier + " : " + e.getMessage());
+                erreur.setStyle("-fx-text-fill: red;");
+                racineResultat.getChildren().add(erreur);
             }
         }
-
-        fenetreResultat.setScene(new Scene(racineResultat, 650, 700));
-        fenetreResultat.setTitle("Détails d'Exécution Filtrée");
+        
+        scrollPane.setContent(racineResultat);
+        scrollPane.setFitToWidth(true);
+        fenetreResultat.setScene(new Scene(scrollPane, 700, 500));
+        fenetreResultat.setTitle("Segments d'exécution détaillés");
         fenetreResultat.show();
     }
 }
