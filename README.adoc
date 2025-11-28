@@ -181,6 +181,16 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 | link:Reunions/CR1.pdf[Lien vers CR 1] 
 | CR : Précisez abs/présents. Il me manque l'attribution des tâches (ce qui a été décidé précisemment, ex répartition en python ), les aspects analyse (difficultés, réussites, inquiétudes ...). Il me faut les rôles scrum pour le sprint et qui sera responsable de la prochaine réunion (les rôles tournent pour rappel !). note : 2,7/3,5
 
+| 28/11
+| ODJ 2
+| link:Reunions/ODJ2.pdf[Lien vers ODJ 2] 
+|
+
+| 28/11
+| CR 2 
+| link:Reunions/CR2.pdf[Lien vers CR 2] 
+|
+
 | 30/11 
 | Doc. Tec. V0 + code 
 | 
