@@ -212,8 +212,8 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |
 
 | 30/11 
-| Release V0 (noté) 
-| 
+| Release V0 (Le site n'est pas commencé pour l'instant)
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/Release[Release v0]
 |
 
 | 14/12 
