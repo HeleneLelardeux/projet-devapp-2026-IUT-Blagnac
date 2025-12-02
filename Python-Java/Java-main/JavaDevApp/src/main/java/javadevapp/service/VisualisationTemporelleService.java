@@ -64,51 +64,72 @@ public class VisualisationTemporelleService {
      * Affiche une nouvelle fenêtre
      */
     public void afficherVisualisationTemporelle(File fichierProcessus, File fichierResultat, String nomAlgo) {
+        List<File> fichiers = new ArrayList<>();
+        List<String> noms = new ArrayList<>();
+        fichiers.add(fichierResultat);
+        noms.add(nomAlgo);
+        afficherVisualisationTemporelleMultiple(fichierProcessus, fichiers, noms);
+    }
+
+    /**
+     * Affiche plusieurs visualisations (une par fichier de résultats) 
+     */
+    public void afficherVisualisationTemporelleMultiple(File fichierProcessus, List<File> fichiersResultat, List<String> nomsAlgo) {
         try {
             Map<String, InfoProcessus> processusMap = lireInfoProcessus(fichierProcessus);
-            
-            List<Segment> segments = lireSegmentsExecution(fichierResultat);
-            
-            Map<String, List<Segment>> segmentsParProcessus = new TreeMap<>();
-            for (Segment seg : segments) {
-                segmentsParProcessus.computeIfAbsent(seg.processId, k -> new ArrayList<>()).add(seg);
+
+            VBox blocGraphique = new VBox(20);
+            blocGraphique.setStyle("-fx-padding: 15; -fx-background-color: white;");
+
+            Label titreGlobal = new Label("Visualisation Temporelle");
+            titreGlobal.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+            blocGraphique.getChildren().add(titreGlobal);
+
+            for (int i = 0; i < fichiersResultat.size(); i++) {
+                File fichierResultat = fichiersResultat.get(i);
+                String nomAlgo = (nomsAlgo != null && i < nomsAlgo.size()) ? nomsAlgo.get(i) : "Algorithme";
+
+                List<Segment> segments = lireSegmentsExecution(fichierResultat);
+
+                Map<String, List<Segment>> segmentsParProcessus = new TreeMap<>();
+                for (Segment seg : segments) {
+                    segmentsParProcessus.computeIfAbsent(seg.processId, k -> new ArrayList<>()).add(seg);
+                }
+
+                // Tri des segments
+                for (List<Segment> segs : segmentsParProcessus.values()) {
+                    segs.sort(Comparator.comparingInt(s -> s.debut));
+                }
+
+                int tempsMax = segments.stream().mapToInt(s -> s.fin).max().orElse(100);
+
+                int largeurCanvas = MARGE_GAUCHE + (tempsMax + 2) * PIXELS_PAR_UNITE_TEMPS;
+                int hauteurCanvas = MARGE_HAUT + segmentsParProcessus.size() * HAUTEUR_LIGNE + 50;
+
+                Canvas canvas = new Canvas(largeurCanvas, hauteurCanvas);
+                GraphicsContext gc = canvas.getGraphicsContext2D();
+
+                dessinerVisualisationTemporelle(gc, segmentsParProcessus, processusMap, tempsMax);
+
+                Label sousTitre = new Label("Algorithme : " + nomAlgo);
+                sousTitre.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+
+                VBox bloc = new VBox(8);
+                bloc.setStyle("-fx-background-color: #ffffff; -fx-padding: 10; -fx-border-radius: 4; -fx-background-radius: 4; -fx-alignment: center;");
+                bloc.getChildren().addAll(sousTitre, canvas);
+                
+                VBox contenuCentrage = new VBox(bloc);
+                contenuCentrage.setStyle("-fx-alignment: center;");
+                blocGraphique.getChildren().add(contenuCentrage);
             }
 
-            // Partie tri
-            for (List<Segment> segs : segmentsParProcessus.values()) {
-                segs.sort(Comparator.comparingInt(s -> s.debut));
-            }
-
-            int tempsMax = segments.stream()
-                    .mapToInt(s -> s.fin)
-                    .max()
-                    .orElse(100);
-            
-            int largeurCanvas = MARGE_GAUCHE + (tempsMax + 2) * PIXELS_PAR_UNITE_TEMPS;
-            int hauteurCanvas = MARGE_HAUT + segmentsParProcessus.size() * HAUTEUR_LIGNE + 50;
-
-            Canvas canvas = new Canvas(largeurCanvas, hauteurCanvas);
-            GraphicsContext gc = canvas.getGraphicsContext2D();
-            
-            dessinerVisualisationTemporelle(gc, segmentsParProcessus, processusMap, tempsMax);
-
-            VBox root = new VBox(10);
-            root.setStyle("-fx-padding: 15; -fx-background-color: white;");
-            
-            Label titre = new Label("Visualisation Temporelle - Algorithme " + nomAlgo);
-            titre.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-            
-            
-            root.getChildren().addAll(titre);
-            
-            ScrollPane scrollPane = new ScrollPane(canvas);
-            scrollPane.setPrefHeight(600);
-            
-            root.getChildren().add(scrollPane);
+            ScrollPane scrollPane = new ScrollPane(blocGraphique);
+            scrollPane.setFitToWidth(true);
+            scrollPane.setPrefHeight(700);
 
             Stage stage = new Stage();
             stage.setTitle("Chronologie des Processus");
-            stage.setScene(new Scene(root, Math.min(largeurCanvas + 50, 1200), 700));
+            stage.setScene(new Scene(scrollPane, 800, 700));
             stage.show();
 
         } catch (Exception e) {
@@ -206,7 +227,7 @@ public class VisualisationTemporelleService {
             int tempsMax) {
         
         // Fond blanc de base
-        gc.setFill(Color.WHITE);
+        gc.setFill(Color.web("#f6f6f6"));
         gc.fillRect(0, 0, gc.getCanvas().getWidth(), gc.getCanvas().getHeight());
 
         // Dessiner l'axe du temps

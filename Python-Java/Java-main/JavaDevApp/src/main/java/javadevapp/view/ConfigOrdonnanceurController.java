@@ -660,27 +660,30 @@ public class ConfigOrdonnanceurController implements Initializable {
      */
     @FXML
     private void actionAfficherPeriodeProcesseur() {
-        String fichierResultat;
-        String nomAlgo;
-        
+        File dossier = new File(config.getFichierMetriques()).getParentFile();
+        List<File> fichiers = new ArrayList<>();
+        List<String> noms = new ArrayList<>();
+
         if (FIFO.isSelected()) {
-            fichierResultat = "resultat_fifo.csv";
-            nomAlgo = "FIFO";
-        } else if (PRIORITE.isSelected()) {
-            fichierResultat = "resultat_priorite.csv";
-            nomAlgo = "Priorité";
-        } else if (RR.isSelected()) {
-            fichierResultat = "resultat_rr.csv";
-            nomAlgo = "Round Robin";
-        } else {
+            fichiers.add(new File(dossier, "resultat_fifo.csv"));
+            noms.add("FIFO");
+        }
+        if (PRIORITE.isSelected()) {
+            fichiers.add(new File(dossier, "resultat_priorite.csv"));
+            noms.add("Priorité");
+        }
+        if (RR.isSelected()) {
+            fichiers.add(new File(dossier, "resultat_rr.csv"));
+            noms.add("Round Robin");
+        }
+
+        if (fichiers.isEmpty()) {
             new Alert(Alert.AlertType.WARNING, "Veuillez sélectionner un algorithme !").showAndWait();
             return;
         }
 
         // Chemins du fichier metriques et processus
         File fichierProcessus = new File(config.getFichierProcessus());
-        String cheminResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
-        File fichierResultatCsv = new File(cheminResultat);
 
         // Vérif s'ils existent
         if (!fichierProcessus.exists()) {
@@ -688,15 +691,25 @@ public class ConfigOrdonnanceurController implements Initializable {
             return;
         }
 
-        if (!fichierResultatCsv.exists()) {
-            new Alert(Alert.AlertType.ERROR, 
-                "Fichier de résultats introuvable !\nVeuillez d'abord sauvegarder la configuration.").showAndWait();
+        // Filtrer les fichiers de résultats existants
+        List<File> fichiersExistants = new ArrayList<>();
+        List<String> nomsExistants = new ArrayList<>();
+        for (int i = 0; i < fichiers.size(); i++) {
+            File f = fichiers.get(i);
+            if (f.exists()) {
+                fichiersExistants.add(f);
+                nomsExistants.add(noms.get(i));
+            }
+        }
+
+        if (fichiersExistants.isEmpty()) {
+            new Alert(Alert.AlertType.ERROR, "Aucun fichier de résultats trouvé.\nVeuillez d'abord sauvegarder la configuration.").showAndWait();
             return;
         }
 
-        // Création et appel de la vue
+        // Appel du service pour afficher toutes les visualisations empilées
         VisualisationTemporelleService service = new VisualisationTemporelleService();
-        service.afficherVisualisationTemporelle(fichierProcessus, fichierResultatCsv, nomAlgo);
+        service.afficherVisualisationTemporelleMultiple(fichierProcessus, fichiersExistants, nomsExistants);
     }
 
 
