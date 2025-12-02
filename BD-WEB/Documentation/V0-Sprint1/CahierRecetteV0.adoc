@@ -80,18 +80,18 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 | L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. Le prix total se met à jour automatiquement lorsque la quantité est modifiée. Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
 |ToDo
 
+| Must
+| link: https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/11[US8]
+| En tant qu'utilisateur, je veux pouvoir sélectionner un mode de livraison (à domicile ou en point relais) et fournir mes informations de livraison pour finaliser ma commande.
 |
-|US8
-|
-|
-|
+| L'utilisateur peut choisir entre différents modes de livraison : à domicile ou en point relais. Selon le mode de livraison, le formulaire demandera l'adresse complète ou uniquement le code postal. Les informations de livraison doivent être validées avant la confirmation de la commande.
 |ToDo
 
+| Must
+| link: https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[US9]
+| En tant qu’utilisateur, je veux pouvoir accéder au catalogue complet des produits depuis la page d’accueil afin de consulter toutes les références disponibles, même celles qui ne sont pas mises en avant
 |
-|US9
-|
-|
-|
+|  Un bouton ou lien permet d’accéder au catalogue complet depuis la page d’accueil. Le catalogue affiche tous les produits disponibles avec leurs informations essentielles : (image, nom, prix, note moyenne ). Les produits en rupture de stock apparaissent en noir et blanc et portent la mention “EN RUPTURE DE STOCK”. Le clic sur un produit redirige vers sa page détaillée.    L’affichage du catalogue est responsive (adapté aux écrans mobiles, tablettes et ordinateurs).
 |ToDo
 
 |
