@@ -122,39 +122,63 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 |
 |ToDo
 
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/82[US14]
+|En tant qu’administrateur, je veux pouvoir gérer les produits du catalogue (ajouter, modifier, supprimer) afin de maintenir le site à jour et garantir la qualité des informations affichées aux utilisateurs.
 |
-|US14
-|
-|
-|
+|- L’administrateur doit pouvoir :
+- Ajouter un nouveau produit avec son nom, description, prix, image, stock et catégorie.
+- Modifier les informations d’un produit existant.
+- Supprimer un produit du catalogue.
+- Chaque action doit afficher un message de confirmation.
+- Les données sont enregistrées dans la base de données.
+- Le tableau de bord admin affiche la liste complète des produits avec options d’action (éditer / supprimer).
+- Le système vérifie les droits d’accès (seuls les administrateurs peuvent accéder à ces fonctions)
 |ToDo
 
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/83[US15]
+|En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site.
 |
-|US15
-|
-|
-|
+|- Le tableau de bord affiche la liste des produits avec leur stock actuel.
+- L’administrateur peut modifier la quantité disponible.
+- Un produit dont le stock est à 0 passe automatiquement en “Rupture de stock” sur le site client.
+- Les modifications sont enregistrées en base de données.
 |ToDo
 
+|Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/84[US16]
+|En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour
 |
-|US16
-|
-|
-|
+|- Accessible depuis la page “Mon profil”.
+- Le formulaire pré-remplit les champs avec les infos actuelles.
+- L’utilisateur peut modifier ses informations et valider.
+- Une confirmation s’affiche après mise à jour réussie.
+- Les données sont enregistrées en base de données.
 |ToDo
 
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[US17]
+|En tant qu’utilisateur, je veux accéder à une page d’accueil claire et attrayante afin de découvrir les produits phares et naviguer facilement dans le site.
 |
-|US17
-|
-|
-|
+|- La page d’accueil affiche :
+- le logo et la barre de navigation,
+- une section “Produits phares”,
+- un accès rapide au catalogue complet,
+- le pied de page avec les liens importants.
+- L’affichage est responsive (ordinateur, mobile, tablette).
+- Le design respecte la charte graphique du site
 |ToDo
 
+|Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/106[US18]
+|En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise.
 |
-|US18
-|
-|
-|
+|- S'ajuster automatiquement à la taille de l'écran (mobile, tablette, bureau).
+- Maintenir une navigation claire et fonctionnelle sur tous les types d'écrans (menus, boutons accessibles, texte lisible).
+- Redimensionner correctement les éléments (images, texte, vidéos) en fonction de la taille de l'écran sans déformer l'affichage.
+- Adopter un design fluide et intuitif, adapté aux petites et grandes résolutions d'écran (par exemple, en utilisant un menu hamburger sur mobile).
+- Offrir des performances optimisées pour un chargement rapide même sur des connexions plus lentes (en particulier pour les utilisateurs mobiles).
 |ToDo
 
 |===
