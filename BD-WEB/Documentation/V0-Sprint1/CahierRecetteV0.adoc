@@ -66,11 +66,11 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 |ToDo
 
 
+| Should
+|link;https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/7[US6]
+| En tant qu'utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 10 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix.
 |
-|US6
-|
-|
-|
+| L’utilisateur connecté ayant acheté un produit peut lui attribuer une note de 0 à 10. Une seule évaluation par produit et par utilisateur est possible (modifiable). La note moyenne est mise à jour automatiquement sur la fiche produit. La note moyenne doit être visible sur la page produit. L'évaluation doit être facile à laisser après l'achat. Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
 |ToDo
 
 |
