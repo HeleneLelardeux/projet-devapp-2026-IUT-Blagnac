@@ -35,32 +35,34 @@ Chaque produit phare présente au minimum : une image, un nom, un prix et une no
 En cliquant sur un produit phare, l’utilisateur est redirigé vers la page détaillée du produit.
 |ToDo 
 
-|
+|Must
 |US2
+| En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche.
 |
-|
-|
+|Des filtres doivent être disponibles et faciles à utiliser.Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. Le nombre de résultats filtrés doit être visible à tout moment. L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). La suppression de tous les filtres réaffiche l’ensemble du catalogue.
 |ToDo
 
-|
+| Won't
 |US3
+| En tant qu’utilisateur du site, je veux pouvoir suivre mes commandes sur mon compte client, évaluer les produits que j’ai achetés.
 |
-|
-|
+|L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes.
+Chaque commande affiche : la date, le montant total, le statut (livrée, en cours, annulée).
+En cliquant sur une commande, l’utilisateur peut voir le détail des produits achetés.
 |ToDo
 
-|
+| Must
 |US4
+| En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
 |
-|
-|
+|L'utilisateur doit pouvoir s'inscrire ou créer un compte avec un identifiant, un mot de passe, son nom, prénom, et sa ville. Un email ou message de confirmation s’affiche après la création du compte. L’utilisateur connecté voit son prénom ou un message de bienvenue sur le site. L’utilisateur peut se connecter avec son identifiant et mot de passe. Depuis son espace personnel, il peut modifier ou supprimer ses informations. Les informations de l'utilisateur doivent être sécurisées et accessibles uniquement via son compte. Les données sont stockées de manière sécurisée (mots de passe chiffrés).
 |ToDo
 
-|
+| Should 
 |US5
+| En tant qu'utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 10 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix.
 |
-|
-|
+| L’utilisateur connecté ayant acheté un produit peut lui attribuer une note de 0 à 10. Une seule évaluation par produit et par utilisateur est possible (modifiable). La note moyenne est mise à jour automatiquement sur la fiche produit. La note moyenne doit être visible sur la page produit. L'évaluation doit être facile à laisser après l'achat. Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
 |ToDo
 
 
