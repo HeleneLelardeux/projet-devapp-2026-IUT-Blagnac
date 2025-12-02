@@ -203,7 +203,7 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 | 30/11 
 | Cahier Recette V0 
-| 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/V0-Sprint1/CahierRecetteV0.adoc[Cahier des recette V0]
 |
 
 | 30/11 
