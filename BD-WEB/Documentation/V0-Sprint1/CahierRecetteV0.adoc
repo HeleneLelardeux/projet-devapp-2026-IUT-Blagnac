@@ -36,14 +36,14 @@ En cliquant sur un produit phare, l’utilisateur est redirigé vers la page dé
 |ToDo 
 
 |Must
-|US2
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/5[US2]
 | En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche.
 |
 |Des filtres doivent être disponibles et faciles à utiliser.Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. Le nombre de résultats filtrés doit être visible à tout moment. L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). La suppression de tous les filtres réaffiche l’ensemble du catalogue.
 |ToDo
 
 | Won't
-|US3
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/3[US3]
 | En tant qu’utilisateur du site, je veux pouvoir suivre mes commandes sur mon compte client, évaluer les produits que j’ai achetés.
 |
 |L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes.
@@ -52,14 +52,14 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 |ToDo
 
 | Must
-|US4
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[US4]
 | En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
 |
 |L'utilisateur doit pouvoir s'inscrire ou créer un compte avec un identifiant, un mot de passe, son nom, prénom, et sa ville. Un email ou message de confirmation s’affiche après la création du compte. L’utilisateur connecté voit son prénom ou un message de bienvenue sur le site. L’utilisateur peut se connecter avec son identifiant et mot de passe. Depuis son espace personnel, il peut modifier ou supprimer ses informations. Les informations de l'utilisateur doivent être sécurisées et accessibles uniquement via son compte. Les données sont stockées de manière sécurisée (mots de passe chiffrés).
 |ToDo
 
 | Should 
-|US5
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/6[US5]
 | En tant qu'utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 10 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix.
 |
 | L’utilisateur connecté ayant acheté un produit peut lui attribuer une note de 0 à 10. Une seule évaluation par produit et par utilisateur est possible (modifiable). La note moyenne est mise à jour automatiquement sur la fiche produit. La note moyenne doit être visible sur la page produit. L'évaluation doit être facile à laisser après l'achat. Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
@@ -81,7 +81,7 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 |ToDo
 
 | Must
-| link: https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/11[US8]
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/11[US8]
 | En tant qu'utilisateur, je veux pouvoir sélectionner un mode de livraison (à domicile ou en point relais) et fournir mes informations de livraison pour finaliser ma commande.
 |
 | L'utilisateur peut choisir entre différents modes de livraison : à domicile ou en point relais. Selon le mode de livraison, le formulaire demandera l'adresse complète ou uniquement le code postal. Les informations de livraison doivent être validées avant la confirmation de la commande.
@@ -94,32 +94,57 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 |  Un bouton ou lien permet d’accéder au catalogue complet depuis la page d’accueil. Le catalogue affiche tous les produits disponibles avec leurs informations essentielles : (image, nom, prix, note moyenne ). Les produits en rupture de stock apparaissent en noir et blanc et portent la mention “EN RUPTURE DE STOCK”. Le clic sur un produit redirige vers sa page détaillée.    L’affichage du catalogue est responsive (adapté aux écrans mobiles, tablettes et ordinateurs).
 |ToDo
 
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/62[US10]
+|En tant qu'acheteur en ligne, je veux pouvoir consulter tous les détails d'un produit, afin que je puisse prendre une décision d'achat éclairée et choisir la version du produit qui correspond le mieux à mes besoins.
 |
-|US10
+|- Charge de travail estimé en heures :
+- Niveau de complexité : moyenne
+- Priorité : Haute
+|ToDO
+
+|Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/71[US11]
+|En tant qu’utilisateur connecté, je veux pouvoir afficher mon profil personnel afin de consulter mes informations enregistrées (identifiant, nom, prénom, ville, email) et vérifier qu’elles sont correctes
 |
-|
-|
+|- L’utilisateur doit être connecté pour accéder à son profil.
+- La page "Mon profil" affiche les informations suivantes :
+ - identifiant
+ - nom et prénom
+ - ville
+ - adresse e-mail
+- Les données affichées proviennent de la base de données utilisateur.
+- Le profil est en lecture seule, mais un bouton “Modifier mes informations” renvoie vers la page de modification.
+- L’interface respecte la charte graphique (mode clair / sombre selon les préférences de l’utilisateur).
 |ToDo
 
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/76[US12]
+|En tant qu'acheteur en ligne, je veux pouvoir visualiser l'ensemble des produits dans mon panier, ainsi que leur prix unitaire et le montant total de la commande, afin d'avoir accès à l'ensemble de mes produits
 |
-|US11
-|
-|
-|
+|Le panier doit afficher :
+La liste des produits ajoutés au panier, avec pour chaque produit :
+- Le nom du produit
+- Le prix unitaire
+- La quantité de chaque produit
+- Le montant total pour chaque produit (prix unitaire * quantité)
+- Le montant total de la commande doit être visible et calculé dynamiquement en fonction des produits et de leurs quantités.
+- L'utilisateur doit pouvoir modifier la quantité d'un produit dans le panier.
+- L'utilisateur doit pouvoir supprimer un produit du panier.
+- Le total de la commande doit se mettre à jour automatiquement après toute modification (quantité ou suppression de produit).
+Confirmation avant la suppression d’un produit pour éviter les erreurs.
+Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers le processus de paiement après la validation du panier.
 |ToDo
 
-|
-|US12
-|
-|
-|
-|ToDo
 
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/81[US13]
+|En tant qu’administrateur, je veux pouvoir me connecter à l’espace d’administration du site afin d’accéder aux fonctionnalités de gestion (produits, stocks).
 |
-|US13
-|
-|
-|
+|- Un formulaire de connexion spécifique à l’administrateur est disponible (email + mot de passe).
+- Si les identifiants sont corrects, l’administrateur est redirigé vers le dashboard d’administration.
+- En cas d’erreur, un message explicite s’affiche.
+- Les sessions admin sont sécurisées et distinctes de celles des utilisateurs classiques.
 |ToDo
 
 |Must
