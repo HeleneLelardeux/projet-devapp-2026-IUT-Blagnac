@@ -325,3 +325,48 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 | 
 | Oui
 |===
+
+[cols="1,1,1,1,1,1", options="header"]
+|===
+|Jour en teletravail (semaine 50)
+|Lundi
+|Mardi
+|Mercredi
+|Jeudi
+|Vendredi
+
+|Mathis Amamou
+|
+| Oui
+|
+| 
+| Oui
+
+|Hélène Lelardeux
+| 
+| Oui
+|
+| 
+| Oui
+
+|Martin Guibert
+|
+| Oui
+|
+| 
+| Oui
+
+|Alexis Piquepé
+|
+| Oui
+|
+| 
+| Oui
+
+|Jinhai-andre Feng
+|
+| Oui
+|
+| 
+| Oui
+|===
