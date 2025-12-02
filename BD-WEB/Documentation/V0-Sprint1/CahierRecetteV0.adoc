@@ -88,7 +88,7 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 |ToDo
 
 | Must
-| link: https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[US9]
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[US9]
 | En tant qu’utilisateur, je veux pouvoir accéder au catalogue complet des produits depuis la page d’accueil afin de consulter toutes les références disponibles, même celles qui ne sont pas mises en avant
 |
 |  Un bouton ou lien permet d’accéder au catalogue complet depuis la page d’accueil. Le catalogue affiche tous les produits disponibles avec leurs informations essentielles : (image, nom, prix, note moyenne ). Les produits en rupture de stock apparaissent en noir et blanc et portent la mention “EN RUPTURE DE STOCK”. Le clic sur un produit redirige vers sa page détaillée.    L’affichage du catalogue est responsive (adapté aux écrans mobiles, tablettes et ordinateurs).
