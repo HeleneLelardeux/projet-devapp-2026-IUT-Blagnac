@@ -271,7 +271,7 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 
 === 5.3 Informations complémentaires
 
-- Version courante : https://github.com/IUT-Blagnac/sae3-01-template/releases/tag/v0.1.2[v0.1.2]
+- Version courante : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/Release[Release v0]
 - Lien vers la doc technique (sprint 1)
 - Lien vers la doc utilisateur (sprint 1) 
 - Liste des (ou lien vers les) User Stories (ToDo/Ongoing/Done) et % restant (link:https://github.com/orgs/IUT-Blagnac/projects/351/views/4[Roadmap des sprints])
