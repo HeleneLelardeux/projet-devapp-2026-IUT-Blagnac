@@ -274,7 +274,7 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 - Version courante : https://github.com/IUT-Blagnac/sae3-01-template/releases/tag/v0.1.2[v0.1.2]
 - Lien vers la doc technique (sprint 1)
 - Lien vers la doc utilisateur (sprint 1) 
-- Liste des (ou lien vers les) User Stories (ToDo/Ongoing/Done) et % restant (link:?[Project])
+- Liste des (ou lien vers les) User Stories (ToDo/Ongoing/Done) et % restant (link:https://github.com/orgs/IUT-Blagnac/projects/351/views/4[Roadmap des sprints])
 - Tests unitaires et plans de test (sprint 1)
 - Indicateurs de qualité du code (dette technique)
 - ... tout autre élément que vous jugerez utiles pour démontrer la qualité de votre application
