@@ -1,0 +1,10 @@
+== FIFO ==
+attente_moy: 0.6666666666666666
+reponse_moy: 5.666666666666667
+makespan: 10
+
+== RR ==
+attente_moy: 0.0
+reponse_moy: 6.0
+makespan: 9
+

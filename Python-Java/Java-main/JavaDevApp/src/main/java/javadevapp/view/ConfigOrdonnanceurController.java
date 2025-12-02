@@ -86,12 +86,25 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     private Stage metriqueStage;
     private VBox metriqueRoot;
-    // Le rendu Gantt est pris en charge par `GanttView` (JavaFX)
+    // PS : Le rendu Gantt est pris en charge par `GanttView` (JavaFX)
 
+    /**
+     * Constructeur du contrôleur (config) pour l'ordonnanceur
+     */
     public ConfigOrdonnanceurController() {
         this.config = new ConfigOrdonnanceur();
     }
 
+    /**
+     * Initialise le contrôleur après le chargement de la vue FXML 
+     * 
+     * ... puis définit les valeurs par défaut des champs (aucun fichier sélectionné),
+     * désactive le champ quantum et ajoute un listener sur la case Round Robin
+     * pour activer/désactiver la saisie du quantum
+     *
+     * @param location  emplacement utilisé pour résoudre les chemins relatifs
+     * @param resources ressources utilisées pour la localisation
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         cheminProcess.setText("Aucun fichier sélectionné");
@@ -106,6 +119,9 @@ public class ConfigOrdonnanceurController implements Initializable {
         });
     }
 
+    /**
+     * Ouvre une boîte de dialogue (explorateur de dossiers) pour sélectionner le fichier processus
+     */
     @FXML
     private void actionChoisirProcessus() {
         FileChooser choixProcess = new FileChooser();
@@ -119,6 +135,9 @@ public class ConfigOrdonnanceurController implements Initializable {
         }
     }
 
+    /**
+     * Ouvre une boîte de dialogue (explorateur de dossiers) pour sélectionner/créer le fichier contenant les ressources (nbr de processeurs et RAM)
+     */
     @FXML
     private void actionChoisirRessources() {
         FileChooser choixRessources = new FileChooser();
@@ -132,6 +151,9 @@ public class ConfigOrdonnanceurController implements Initializable {
         }
     }
 
+    /**
+     * Ouvre une boîte de dialogue (explorateur de dossiers) pour choisir/créer le fichier de sortie des métriques
+     */
     @FXML
     private void actionChoisirMetriques() {
         FileChooser choixMetriques = new FileChooser();
@@ -145,6 +167,10 @@ public class ConfigOrdonnanceurController implements Initializable {
         }
     }
 
+    /**
+     * Sauvegarde la configuration et lance le programme Python pour calculer les métriques 
+     * puis active les choix de visualisation
+     */
     @FXML
     private void actionSauvegarder() {
         ConfigValidator validator = new ConfigValidator();
@@ -352,6 +378,9 @@ public class ConfigOrdonnanceurController implements Initializable {
 
     }
 
+    /**
+     * Affiche une fenêtre contenant les métriques (et fait appel à rafraichirMetriques)
+     */
     @FXML
     private void actionAfficherMetriques() {
         if (metriqueStage == null) {
@@ -365,6 +394,9 @@ public class ConfigOrdonnanceurController implements Initializable {
         metriqueStage.show();
     }
 
+    /**
+     * Recharge les données de métriques et met à jour l'affichage
+     */
     private void rafraichirMetriques() {
         try {
             MetriqueService metriqueService = new MetriqueService();
@@ -384,6 +416,11 @@ public class ConfigOrdonnanceurController implements Initializable {
         }
     }
 
+    /**
+     * Affiche une fenêtre contenant le résultat du process après le passage du python
+     *
+     * et retourne un message d'erreur dans l'interface si la lecture échoue
+     */
     @FXML
     private void actionAfficherInfoProcessus() {
         Stage infoStage = new Stage();
@@ -444,6 +481,16 @@ public class ConfigOrdonnanceurController implements Initializable {
         infoStage.show();
     }
 
+    /**
+     * Construit un tableau des processus à partir du contenu du fichier de résultats
+     *
+     * @param root          conteneur graphique où insérer le tableau
+     * @param processus     liste des processus avec leurs attributs
+     * @param fichierResult nom du fichier CSV de résults
+     * @param methode       nom de la méthode/algorithme affiché dans le label
+     *
+     * @throws Exception si une erreur survient lors de la lecture des segments
+     */
     private void construireTableauProcessus(VBox root, List<Map<String, String>> processus, String fichierResult, String methode) throws Exception {
         // Déléguer la lecture des segments au service
         List<String[]> segments = SegmentService.lireSegments(new File(config.getFichierMetriques().replace("metriques.txt", fichierResult)));
@@ -480,6 +527,11 @@ public class ConfigOrdonnanceurController implements Initializable {
         root.getChildren().add(table);
     }
 
+    /**
+     * Affiche une fenêtre avec le contenu du fichier de configuration initial
+     *
+     * ... et affiche un message d'erreur dans l'interface si la lecture échoue
+     */
     @FXML
     private void actionAfficherListeProcessus() {
         Stage listStage = new Stage();
@@ -524,6 +576,12 @@ public class ConfigOrdonnanceurController implements Initializable {
         listStage.show();
     }
 
+    /**
+     * Affiche une fenêtre contenant un diagramme de Gantt pour les algorithmes
+     * sélectionnés (FIFO, Priorité, Round Robin)
+     *
+     * ... Et affiche une alerte si aucun fichier de résultats n'est disponible ou en cas d'erreur
+     */
     @FXML
     private void actionAfficherGantt() {
         try {
@@ -576,7 +634,15 @@ public class ConfigOrdonnanceurController implements Initializable {
     }
 
     /**
-     * Ajoute un algorithme et son fichier CSV à la liste si la case est cochée et le fichier existe.
+     * Ajoute un algo et son fichier CSV aux listes données
+     * si la case est cochée et que le fichier existe
+     *
+     * @param box     case à cocher correspondant à l'algorithme
+     * @param nomAlgo nom de l'algorithme (FIFO, Priorité, RR)
+     * @param nomCsv  nom du fichier CSV associé
+     * @param algos   liste des algorithmes sélectionnés
+     * @param csvs    liste des fichiers CSV existants
+     * @param dossier répertoire contenant les fichiers de résultats
      */
     private void ajouterAlgoEtCsv(CheckBox box, String nomAlgo, String nomCsv, List<String> algos, List<File> csvs, File dossier) {
         if (box.isSelected()) {
@@ -589,14 +655,56 @@ public class ConfigOrdonnanceurController implements Initializable {
     }
 
     /**
-     * Affiche une alerte JavaFX simplifiée.
+     * Affiche la visualisation temporelle sur le ou les processus 
+     * selon l'algorithme choisi (FIFO, Priorité, Round Robin)
      */
-    private void showAlert(Alert.AlertType type, String header, String content) {
-        Alert a = new Alert(type, content);
-        a.setHeaderText(header);
-        a.show();
+    @FXML
+    private void actionAfficherPeriodeProcesseur() {
+        String fichierResultat;
+        String nomAlgo;
+        
+        if (FIFO.isSelected()) {
+            fichierResultat = "resultat_fifo.csv";
+            nomAlgo = "FIFO";
+        } else if (PRIORITE.isSelected()) {
+            fichierResultat = "resultat_priorite.csv";
+            nomAlgo = "Priorité";
+        } else if (RR.isSelected()) {
+            fichierResultat = "resultat_rr.csv";
+            nomAlgo = "Round Robin";
+        } else {
+            new Alert(Alert.AlertType.WARNING, "Veuillez sélectionner un algorithme !").showAndWait();
+            return;
+        }
+
+        // Chemins du fichier metriques et processus
+        File fichierProcessus = new File(config.getFichierProcessus());
+        String cheminResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
+        File fichierResultatCsv = new File(cheminResultat);
+
+        // Vérif s'ils existent
+        if (!fichierProcessus.exists()) {
+            new Alert(Alert.AlertType.ERROR, "Fichier des processus introuvable !").showAndWait();
+            return;
+        }
+
+        if (!fichierResultatCsv.exists()) {
+            new Alert(Alert.AlertType.ERROR, 
+                "Fichier de résultats introuvable !\nVeuillez d'abord sauvegarder la configuration.").showAndWait();
+            return;
+        }
+
+        // Création et appel de la vue
+        VisualisationTemporelleService service = new VisualisationTemporelleService();
+        service.afficherVisualisationTemporelle(fichierProcessus, fichierResultatCsv, nomAlgo);
     }
 
+
+    /**
+     * Affiche une fenêtre de saisie et fait appel à la création et l'affichage des tableaux
+     *
+     * Cela affiche une alerte si aucun algorithme n'est choisi ou si la saisie est invalide
+     */
     @FXML
     private void actionAfficherTempsProcesseur() {
         
@@ -648,51 +756,14 @@ public class ConfigOrdonnanceurController implements Initializable {
         fenetreSaisie.setTitle("Filtrer par temps");
         fenetreSaisie.show();
     }
-    
-    @FXML
-    private void actionAfficherPeriodeProcesseur() {
-        // Affiche les tableaux pour tous les processeurs sans filtrage temporel
-        // creerEtAfficherTableaux(0, Integer.MAX_VALUE);
-        String fichierResultat;
-        String nomAlgo;
-        
-        if (FIFO.isSelected()) {
-            fichierResultat = "resultat_fifo.csv";
-            nomAlgo = "FIFO";
-        } else if (PRIORITE.isSelected()) {
-            fichierResultat = "resultat_priorite.csv";
-            nomAlgo = "Priorité";
-        } else if (RR.isSelected()) {
-            fichierResultat = "resultat_rr.csv";
-            nomAlgo = "Round Robin";
-        } else {
-            new Alert(Alert.AlertType.WARNING, "Veuillez sélectionner un algorithme !").showAndWait();
-            return;
-        }
 
-        // Chemins du fichier
-        File fichierProcessus = new File(config.getFichierProcessus());
-        String cheminResultat = config.getFichierMetriques().replace("metriques.txt", fichierResultat);
-        File fichierResultatCsv = new File(cheminResultat);
-
-        // Vérif
-        if (!fichierProcessus.exists()) {
-            new Alert(Alert.AlertType.ERROR, "Fichier des processus introuvable !").showAndWait();
-            return;
-        }
-
-        if (!fichierResultatCsv.exists()) {
-            new Alert(Alert.AlertType.ERROR, 
-                "Fichier de résultats introuvable !\nVeuillez d'abord sauvegarder la configuration.").showAndWait();
-            return;
-        }
-
-        // Création et appel de la vue
-        VisualisationTemporelleService service = new VisualisationTemporelleService();
-        service.afficherVisualisationTemporelle(fichierProcessus, fichierResultatCsv, nomAlgo);
-    }
-
-    
+    /**
+     * Crée et affiche des tableaux pour les algorithmes sélectionnés sur un intervalle de temps donné
+     *
+     * @param algos      liste des algorithmes sélectionnés (FIFO, Priorité, RR)
+     * @param debutTemps début de l'intervalle de temps
+     * @param finTemps   fin de l'intervalle de temps (et si Integer.MAX_VALUE = sans limite/ maximum)
+     */
     private void creerEtAfficherTableaux(List<String> algos, int debutTemps, int finTemps) {
         
         Stage fenetreResultat = new Stage();
@@ -768,4 +839,14 @@ public class ConfigOrdonnanceurController implements Initializable {
         fenetreResultat.setTitle("Segments d'exécution détaillés");
         fenetreResultat.show();
     }
+
+    /**
+     * Affiche une alerte JavaFX simplifiée.
+     */
+    private void showAlert(Alert.AlertType type, String header, String content) {
+        Alert a = new Alert(type, content);
+        a.setHeaderText(header);
+        a.show();
+    }
+
 }

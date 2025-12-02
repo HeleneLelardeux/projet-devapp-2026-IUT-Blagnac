@@ -62,12 +62,30 @@ public class GanttView extends VBox {
 
     private List<String[]> segments;
 
+    /**
+     * Crée une vue Gantt à partir des segments fournis
+     *
+     * Initialise la liste des segments (vide si null) et construit le diagramme
+     *
+     * @param segments liste des segments d'exécution (chaque élément est un tableau de chaînes)
+     */
     public GanttView(List<String[]> segments) {
         this.segments = segments != null ? segments : Collections.emptyList();
         this.setPadding(new Insets(6));
         buildChart();
     }
 
+    /**
+     * Construit et affiche le diagramme de Gantt à partir des segments :
+     *
+     * - Répartit les processus sur un nombre fixe
+     * - Calcule les bornes temporelles minimales et maximales
+     * - Configure les axes et le style du graphique
+     * - Crée des séries empilées et colore les durées de chaque segment
+     * - Applique les couleurs de manière cohérente par processus
+     *
+     * Remplace le contenu de la vue par le graphique généré
+     */
     private void buildChart() {
         // préparer données : 3 lanes fixes
         int lanes = 3;
@@ -188,6 +206,17 @@ public class GanttView extends VBox {
         this.getChildren().add(chart);
     }
 
+    /**
+     * Tente de parser un double à partir d'un tableau de chaînes
+     *
+     * Retourne la valeur par défaut si l'index est hors limites
+     * ou si la conversion échoue
+     *
+     * @param arr   tableau de chaînes
+     * @param idx   index de la valeur à parser
+     * @param def   valeur par défaut si parsing impossible
+     * @return      la valeur parsée ou la valeur par défaut
+     */
     private static double parseDoubleSafe(String[] arr, int idx, double def) {
         try {
             if (arr.length > idx) return Double.parseDouble(arr[idx]);
@@ -196,6 +225,12 @@ public class GanttView extends VBox {
         return def;
     }
 
+    /**
+     * Convertit une couleur JavaFX en représentation hexadécimale HTML
+     *
+     * @param c couleur JavaFX à convertir
+     * @return  code hexadécimal correspondant à la couleur
+     */
     private static String toHex(Color c) {
         int r = (int) Math.round(c.getRed() * 255);
         int g = (int) Math.round(c.getGreen() * 255);
