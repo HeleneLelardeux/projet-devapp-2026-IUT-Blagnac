@@ -1,10 +1,21 @@
 /* ============================================================
    PREMIERE PARTIE : CREATION DES TABLES
    ============================================================ */
+/* 
+   Cette section contient toutes les instructions CREATE TABLE.
+   Chaque table est accompagnée de ses clés primaires, clés étrangères,
+   contraintes et types de données tels que définis dans votre dictionnaire.
+*/
+
 
 /* ============================================================
    TABLE : UTILISATEUR
    ============================================================ */
+/*
+   Contient les comptes permettant la connexion :
+   - acheteurs
+   - administrateurs
+*/
 CREATE TABLE UTILISATEUR (
     idUser INT PRIMARY KEY,
     mdpUser VARCHAR(25) NOT NULL,
@@ -17,6 +28,10 @@ CREATE TABLE UTILISATEUR (
 /* ============================================================
    TABLE : CLIENT
    ============================================================ */
+/*
+   Informations personnelles des clients
+   Chaque client est lié à un compte UTILISATEUR.
+*/
 CREATE TABLE CLIENT (
     idClient INT PRIMARY KEY,
     CivilitéClient VARCHAR(25),
@@ -38,6 +53,9 @@ CREATE TABLE CLIENT (
 /* ============================================================
    TABLE : ADRESSE_LIVRAISON
    ============================================================ */
+/*
+   Adresses enregistrées par les clients pour la livraison
+*/
 CREATE TABLE ADRESSE_LIVRAISON (
     idAdresse INT PRIMARY KEY,
     voie VARCHAR(200) NOT NULL,
@@ -56,6 +74,9 @@ CREATE TABLE ADRESSE_LIVRAISON (
 /* ============================================================
    TABLE : PAIEMENT
    ============================================================ */
+/*
+   Historique des paiements associés aux commandes
+*/
 CREATE TABLE PAIEMENT (
     idPaiement INT PRIMARY KEY,
     typePaiement VARCHAR(50) CHECK (typePaiement IN ('Carte','Paypal','Virement')),
@@ -67,6 +88,10 @@ CREATE TABLE PAIEMENT (
 /* ============================================================
    TABLE : COMMANDE
    ============================================================ */
+/*
+   Commandes passées par les clients
+   Liens : CLIENT + PAIEMENT
+*/
 CREATE TABLE COMMANDE (
     idCommande INT PRIMARY KEY,
     dateCommande DATE NOT NULL,
@@ -87,6 +112,9 @@ CREATE TABLE COMMANDE (
 /* ============================================================
    TABLE : LIVRAISON
    ============================================================ */
+/*
+   Informations de suivi des colis liés aux commandes
+*/
 CREATE TABLE LIVRAISON (
     idLivraison INT PRIMARY KEY,
     typeLivraison VARCHAR(50) CHECK (typeLivraison IN ('Domicile','PointRelais')),
@@ -105,6 +133,10 @@ CREATE TABLE LIVRAISON (
 /* ============================================================
    TABLE : CATEGORIE
    ============================================================ */
+/*
+   Catégories et sous-catégories hiérarchiques des produits
+   idCategorieParent permet la classification parent -> enfant
+*/
 CREATE TABLE CATEGORIE (
     idCategorie INT PRIMARY KEY,
     libelleCate VARCHAR(100) NOT NULL,
@@ -117,6 +149,9 @@ CREATE TABLE CATEGORIE (
 /* ============================================================
    TABLE : REGROUPEMENT
    ============================================================ */
+/*
+   Groupes optionnels permettant d'associer plusieurs produits
+*/
 CREATE TABLE REGROUPEMENT (
     idRegroupement INT PRIMARY KEY,
     libelleRegroup VARCHAR(100) NOT NULL,
@@ -127,6 +162,10 @@ CREATE TABLE REGROUPEMENT (
 /* ============================================================
    TABLE : PRODUIT
    ============================================================ */
+/*
+   Tous les produits vendus dans la boutique
+   Chaque produit appartient à une sous-catégorie
+*/
 CREATE TABLE PRODUIT (
     idProduit INT PRIMARY KEY,
     libelleProduit VARCHAR(100) NOT NULL,
@@ -146,6 +185,10 @@ CREATE TABLE PRODUIT (
 /* ============================================================
    TABLE : COMPOSITION_PRODUIT
    ============================================================ */
+/*
+   Décrit les produits composés d'autres produits
+   Exemple : un coffret contenant plusieurs objets
+*/
 CREATE TABLE COMPOSITION_PRODUIT (
     idProduitParent INT,
     idProduitEnfant INT,
@@ -159,6 +202,9 @@ CREATE TABLE COMPOSITION_PRODUIT (
 /* ============================================================
    TABLE : PRODUITS_APPARENTES
    ============================================================ */
+/*
+   Liste des produits connexes ou similaires (recommandations)
+*/
 CREATE TABLE PRODUITS_APPARENTES (
     idProduit1 INT,
     idProduit2 INT,
@@ -172,6 +218,9 @@ CREATE TABLE PRODUITS_APPARENTES (
 /* ============================================================
    TABLE : AVIS
    ============================================================ */
+/*
+   Avis laissés par les clients concernant les produits
+*/
 CREATE TABLE AVIS (
     idAvis INT PRIMARY KEY,
     note INT,
@@ -186,10 +235,24 @@ CREATE TABLE AVIS (
     FOREIGN KEY (idClient) REFERENCES CLIENT(idClient)
 );
 
-/* ============================================================
-   SECONDE PARTIE : INSERT
-   ============================================================ */
 
+
+/* ============================================================
+   SECONDE PARTIE : INSERT DES DONNÉES
+   ============================================================ */
+/*
+   Cette section insère :
+   - les catégories
+   - les produits
+   - les relations entre produits
+   - les compositions
+*/
+
+
+
+/* ============================================================
+   INSERT : CATEGORIES PRINCIPALES
+   ============================================================ */
 INSERT INTO CATEGORIE (idCategorie, libelleCate, descriptionCate, idCategorieParent) VALUES
 (1, 'Armes Légendaires', 'Catégorie d’armes anciennes et mythiques', NULL),
 (2, 'Armures Enchantées', 'Armures magiques offrant des protections spéciales', NULL),
@@ -202,6 +265,11 @@ INSERT INTO CATEGORIE (idCategorie, libelleCate, descriptionCate, idCategoriePar
 (9, 'Talismans et Amulettes', 'Amulettes protectrices et objets porte-bonheur', NULL),
 (10, 'Objets Maudits', 'Objets dangereux porteurs de malédictions', NULL);
 
+
+
+/* ============================================================
+   INSERT : SOUS-CATEGORIES
+   ============================================================ */
 INSERT INTO CATEGORIE (idCategorie, libelleCate, descriptionCate, idCategorieParent) VALUES
 (1001, 'Épées Enchantées', 'Épées magiques aux propriétés rares', 1),
 (1002, 'Épées Maudites', 'Lames maléfiques chargées de ténèbres', 1),
@@ -234,6 +302,10 @@ INSERT INTO CATEGORIE (idCategorie, libelleCate, descriptionCate, idCategoriePar
 (1020, 'Lames du Néant', 'Armes ténébreuses issues du vide', 10);
 
 
+
+/* ============================================================
+   INSERT : PRODUITS
+   ============================================================ */
 INSERT INTO PRODUIT (idProduit, libelleProduit, descriptionProduit, prixProduit, stockProduit, poidsProduit, tailleProduit, regionOrigine, photoProduit, noteMoyenne, idCategorie) VALUES
 (2001, 'Excalibur', 'Objet magique : Excalibur', 100.00, 50, 1.00, 'Standard', 'Inconnue', 'images/excalibur.jpg', 0.00, 1001),
 (2002, 'Durandal', 'Objet magique : Durandal', 100.00, 50, 1.00, 'Standard', 'Inconnue', 'images/durandal.jpg', 0.00, 1001),
@@ -284,10 +356,13 @@ INSERT INTO PRODUIT (idProduit, libelleProduit, descriptionProduit, prixProduit,
 (2038, 'Lame du Néant', 'Objet magique : Lame du Néant', 100.00, 50, 1.00, 'Standard', 'Inconnue', 'images/lame-du-neant.jpg', 0.00, 1020);
 
 
-/* ============================
-   PRODUITS_APPARENTES
-   ============================ */
 
+/* ============================================================
+   INSERT : PRODUITS_APPARENTES
+   ============================================================ */
+/*
+   Relations logiques entre produits similaires/recommandés
+*/
 -- Épées Enchantées (1001)
 INSERT INTO PRODUITS_APPARENTES VALUES
 (2001, 2002, TRUE),
@@ -363,10 +438,13 @@ INSERT INTO PRODUITS_APPARENTES VALUES
 (2037, 2038, TRUE);
 
 
-/* ============================
-   COMPOSITION_PRODUIT
-   ============================ */
 
+/* ============================================================
+   INSERT : COMPOSITION_PRODUIT
+   ============================================================ */
+/*
+   Définition des produits composés d'autres produits
+*/
 -- Armes Légendaires : chaque épée contient un fragment d'une autre
 INSERT INTO COMPOSITION_PRODUIT VALUES
 (2001, 2002, 1),
