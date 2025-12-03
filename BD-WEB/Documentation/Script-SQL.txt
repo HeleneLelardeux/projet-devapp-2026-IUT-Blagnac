@@ -512,3 +512,26 @@ INSERT INTO COMPOSITION_PRODUIT VALUES
 INSERT INTO COMPOSITION_PRODUIT VALUES
 (2037, 2038, 1);
 
+
+/* ============================================================
+   AJOUT CONTRAINTES CHECK
+   ============================================================ */
+ALTER TABLE UTILISATEUR
+ADD CONSTRAINT chk_roleUser
+CHECK (roleUser IN ('acheteur', 'administrateur'));
+
+
+ALTER TABLE LIVRAISON
+ADD CONSTRAINT chk_statutLivraison
+CHECK (statutLivraison IN ('En préparation','En cours de livraison','Livré'));
+
+
+ALTER TABLE COMMANDE
+ADD CONSTRAINT chk_montantTotal
+CHECK (montantTotal >= 0);
+
+ALTER TABLE COMPOSITION_PRODUIT
+ADD CONSTRAINT chk_produit_diff
+CHECK (idProduitParent <> idProduitEnfant);
+
+
