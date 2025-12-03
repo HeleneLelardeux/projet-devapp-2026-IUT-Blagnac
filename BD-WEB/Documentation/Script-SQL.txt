@@ -129,6 +129,20 @@ CREATE TABLE LIVRAISON (
     FOREIGN KEY (idAdresse) REFERENCES ADRESSE_LIVRAISON(idAdresse)
 );
 
+/* ============================================================
+   TABLE : LIGNE_COMMANDE
+   ============================================================ */
+CREATE TABLE LIGNE_COMMANDE (
+    idLigneCommande INT PRIMARY KEY,
+    quantite INT NOT NULL,
+    prixUnitaire DECIMAL(10,2) NOT NULL,
+    sousTotal DECIMAL(10,2) NOT NULL,
+    idCommande INT,
+    idProduit INT,
+    FOREIGN KEY (idCommande) REFERENCES COMMANDE(idCommande),
+    FOREIGN KEY (idProduit) REFERENCES PRODUIT(idProduit)
+);
+
 
 /* ============================================================
    TABLE : CATEGORIE
