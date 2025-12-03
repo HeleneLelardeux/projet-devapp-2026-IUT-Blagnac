@@ -1,0 +1,105 @@
+
+.header-container {
+            <!-- max-width: 80rem; -->
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            height: 3rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #87CEEB;
+        }
+		
+		.logo img {
+            height: 2em;
+			width: auto;
+        }
+		
+		nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #4b5563;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #87CEEB;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 50rem;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            background: #f3f4f6;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            outline: none;
+        }
+		
+.header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+			margin: 0 auto;
+        }
+
+        .btn-cart {
+			display: inline-flex;
+			align-items: center; 
+			gap: 0.5rem;
+            background: #e5e7eb;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            color: #1f2937;
+            transition: background 0.3s;
+        }
+
+		.btn-cart .icon-cart {
+			width: 1.2rem;
+			height: 1.2rem;
+		}
+		
+		.btn-cart:hover {
+            background: #d1d5db;
+        }
+
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: #FF8C42;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+		
+		/* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                display: none;
+            }
+
+            .search-bar {
+                order: 1;
+                width: 100%;
+                max-width: 100%;
+            }
+        }
