@@ -534,4 +534,15 @@ ALTER TABLE COMPOSITION_PRODUIT
 ADD CONSTRAINT chk_produit_diff
 CHECK (idProduitParent <> idProduitEnfant);
 
+/* ============================================================
+   AJOUT type BLOB images
+   ============================================================ */
+
+ALTER TABLE PRODUIT
+MODIFY photoProduit LONGBLOB NOT NULL;
+
+ALTER TABLE AVIS
+MODIFY photoAvis LONGBLOB;
+
+
 
