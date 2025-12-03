@@ -1,0 +1,79 @@
+		.section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .section-header a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+		
+		/* partie catalogue */
+		
+        .cta-section {
+            max-width: 80rem;
+            margin: 0 auto 3rem;
+            padding: 0 1rem;
+        }
+
+        .cta-banner {
+			background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+						url('../images/banniere.jpg') center top/cover;
+			border-radius: 0.75rem;
+			padding: 3rem;
+			text-align: center;
+			color: white;
+		}
+
+        .cta-banner h2 {
+            font-size: 1.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-banner p {
+            font-size: 1.25rem;
+            max-width: 42rem;
+            margin: 0 auto 2rem;
+        }
+
+        .btn-cta {
+            display: inline-block;
+            background: white;
+            color: #2563eb;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .btn-cta:hover {
+            background: #f3f4f6;
+        }
+		
+		
+		/* Responsive */
+		
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-banner {
+                padding: 2rem 1rem;
+            }
+
+            .cta-banner h2 {
+                font-size: 1.5rem;
+            }
+
+            .cta-banner p {
+                font-size: 1rem;
+            }
+        }
