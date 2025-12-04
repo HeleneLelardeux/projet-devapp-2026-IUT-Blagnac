@@ -184,12 +184,12 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 | 28/11
 | ODJ 2
 | link:Reunions/ODJ2.pdf[Lien vers ODJ 2] 
-|
+| 0,5 /0,5
 
 | 28/11
 | CR 2 
 | link:Reunions/CR2.pdf[Lien vers CR 2] 
-|
+| je dois maintenant avoir un CR correspondan à un sprint retroscpective : bilan du product owner retour client, backlog sprint suivant (US à traiter ...), analyse plus développée, point télétravail. 2,5/3,5. 
 
 | 30/11 
 | Doc. Tec. V0 + code 
