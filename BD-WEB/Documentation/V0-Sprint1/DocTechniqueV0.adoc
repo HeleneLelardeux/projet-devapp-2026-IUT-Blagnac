@@ -1,4 +1,4 @@
-= Documentation technique de site ARCANIA
+= Documentation technique du site ARCANIA
 
 [cols="1,1", options="header"]
 |===
@@ -13,8 +13,6 @@
 |===
 |Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
 |===
-
-=== Nom du site -> Arcania
 
 = Sommaire
 
@@ -33,7 +31,7 @@ La présente documentation technique a pour objectif de décrire l’ensemble de
 Ce document constitue une référence technique pour les développeurs et administrateurs chargés de la mise en place et du suivi du site Arcania. Il vise à garantir une compréhension claire du fonctionnement interne de l’application et à assurer sa stabilité, sa sécurité et son évolutivité.
 
 [[PresProjCont]]
-== 2- Présentation de l'application
+== 2- Présentation du site
 
 [[PresProjPres]]
 == 3- Prérequis
@@ -41,8 +39,29 @@ Ce document constitue une référence technique pour les développeurs et admini
 [[Obj]]
 == 4- Architecture technique (prévisionnelle)
 
+
+
 [[IdUtilBatch]]
-== 5- Utilisation de l'application
+== 5- Utilisation du site
+
+=== 5.1 Connexion
+
+=== 5.2 Accueil
+
+=== 5.3 Produit
+
+=== 5.4 Détail Produit
+
+=== 5.5 Panier 
+
+=== 5.6 Commande 
+
+=== 5.7 Paiement
+
+=== 5.8 Déconnexion
+
+=== 5.9 Inscription
+
 
 == 6- Nous contacter
 
