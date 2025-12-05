@@ -2,9 +2,8 @@
 
 = Cahier de Tests pour Arcania
 
-Sommaire
-
----
+:toc:
+:toc-title: Sommaire
 
 == Introduction
 Ce document formalise la phase de validation (Recette) du site e-commerce Arcania. Il liste les tests d'acceptation fonctionnelle à exécuter pour garantir la conformité aux exigences.
