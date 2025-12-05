@@ -6,12 +6,11 @@
 
         body {
             font-family: 'Montserrat', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #eff2fa;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 1rem;
         }
 
         .login-container {
@@ -28,7 +27,7 @@
 
         /* Header */
         .login-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #576ce4ff 0%, #97b2ecff 100%);
             padding: 2rem;
             text-align: center;
             color: white;
@@ -163,7 +162,7 @@
 
         .btn-submit {
             width: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #576ce4ff 0%, #97b2ecff 100%);
             color: white;
             padding: 0.875rem 1.5rem;
             border: none;
@@ -186,7 +185,7 @@
 
         /* Footer */
         .login-footer {
-            padding: 1.5rem 2rem;
+            padding: 1rem;
             background: #f9fafb;
             text-align: center;
             font-size: 0.875rem;

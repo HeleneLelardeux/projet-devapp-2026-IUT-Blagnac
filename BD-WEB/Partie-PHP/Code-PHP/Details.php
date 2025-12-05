@@ -22,7 +22,7 @@
 
     <!-- Product Detail -->
     <div class="product-container">
-        <a href="Catalogue.php" class="back-link">← Retour au catalogue</a>
+        <a href="javascript:history.back()" class="back-link">← Retour</a>
 
         <div class="product-grid">
             <!-- Image Gallery -->

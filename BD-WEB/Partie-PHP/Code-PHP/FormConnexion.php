@@ -6,20 +6,19 @@ session_start();
 <main role="main" class="col-md-9 ms-sm-auto col-lg-10 px-4">
 
 <?php
-	$accueilDef = "";
-	
-	if (isset($_GET['msgErreur']) ) {
-		echo "<br> </br>";
-		echo "<center><h2>".htmlentities($_GET['msgErreur'])."</h2></center>" ; }
-	else { 
-		echo "<br> </br>";
-		echo "<h2> <center>";
-		echo $accueilDef;
-		echo "<br>"; 
-		echo "</br>";
-		echo "</center> </h2>";
-	}
-
+    $accueilDef = "";
+    
+    if (isset($_GET['msgErreur']) ) {
+        echo "<br> </br>";
+        echo "<center><h2>".htmlentities($_GET['msgErreur'])."</h2></center>" ; }
+    else { 
+        echo "<br> </br>";
+        echo "<h2> <center>";
+        echo $accueilDef;
+        echo "<br>"; 
+        echo "</br>";
+        echo "</center> </h2>";
+    }
 ?>
 
 <head>
@@ -29,8 +28,7 @@ session_start();
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <!-- CSS de cette page -->
-	<link rel="stylesheet" href="CSS/formulaire.css">
-
+    <link rel="stylesheet" href="CSS/formulaire.css">
 </head>
 <body>
     <div class="login-container">
@@ -46,21 +44,21 @@ session_start();
             <div class="login-form">
                 <!-- Tabs -->
                 <div class="form-tabs">
-                    <button class="tab-btn active">Connexion</button>
-                    <button class="tab-btn">Inscription</button>
+                    <button class="tab-btn active" id="btn-connexion">Connexion</button>
+                    <button class="tab-btn" id="btn-inscription">Inscription</button>
                 </div>
 
                 <!-- Login Form -->
                 <form class="signin-form" method="POST" action="TraitConnexion.php">
                     <div class="form-group">
                         <label for="login">Identifiant</label>
-                        <input type="text" id="login" name="login" placeholder="identifiant" required>
+                        <input type="text" id="login" name="login" placeholder="Identifiant" required>
                     </div>
 
                     <div class="form-group">
                         <label for="password">Mot de passe</label>
                         <div class="password-wrapper">
-                            <input type="password" id="password" name="password" placeholder="mot de passe" required>
+                            <input type="password" id="password" name="password" placeholder="Mot de passe" required>
                             <button type="button" class="toggle-password">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -80,8 +78,8 @@ session_start();
                     <button type="submit" name="Envoi" class="btn-submit">Se connecter</button>
                 </form>
 
-                <!-- Register Form (hidden)
-                <form class="register-form" style="display: none;" action="javascript:void(0);">
+                <!-- Register Form -->
+                <form class="register-form" method="POST" action="TraitCreation.php" style="display: none;">
                     <div class="form-group">
                         <label for="reg-name">Nom complet</label>
                         <input type="text" id="reg-name" name="reg-name" placeholder="Votre nom" required>
@@ -92,18 +90,27 @@ session_start();
                         <input type="text" id="reg-email" name="reg-email" placeholder="identifiant" required>
                     </div>
 
-                    <div class="form-group">
-                        <label for="reg-password">Mot de passe</label>
-                        <div class="password-wrapper">
-                            <input type="password" id="reg-password" name="reg-password" placeholder="mot de passe" required>
-                            <button type="button" class="toggle-password">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
+                       <div class="form-group">
+                                  <label for="reg-password">Mot de passe</label>
+                                  <div class="password-wrapper">
+                                      <input type="password" 
+                                             id="reg-password" 
+                                             name="reg-password" 
+                                             placeholder="mot de passe" 
+                                             required
+                                             pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$"
+                                             title="Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.">
+                                      <button type="button" class="toggle-password">
+                                          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                          </svg>
+                                      </button>
+                                  </div>
+                              </div>
+
 
                     <div class="form-group">
                         <label for="reg-confirm">Confirmer le mot de passe</label>
@@ -117,7 +124,9 @@ session_start();
                             </button>
                         </div>
                     </div>
-                </form> -->
+
+                    <button type="submit" class="btn-submit">Créer un compte</button>
+                </form>
             </div>
 
             <!-- Footer -->
@@ -128,9 +137,31 @@ session_start();
             </div>
         </div>
     </div>
+
+    <!-- Script pour basculer entre Connexion et Inscription -->
+    <script>
+        const btnConnexion = document.getElementById('btn-connexion');
+        const btnInscription = document.getElementById('btn-inscription');
+        const formConnexion = document.querySelector('.signin-form');
+        const formInscription = document.querySelector('.register-form');
+
+        btnConnexion.addEventListener('click', () => {
+            btnConnexion.classList.add('active');
+            btnInscription.classList.remove('active');
+            formConnexion.style.display = 'block';
+            formInscription.style.display = 'none';
+        });
+
+        btnInscription.addEventListener('click', () => {
+            btnInscription.classList.add('active');
+            btnConnexion.classList.remove('active');
+            formInscription.style.display = 'block';
+            formConnexion.style.display = 'none';
+        });
+    </script>
 </body>
 
 <br>
-<a href="Compte.php">chemin rapide vers compte
+<a href="Compte.php">chemin rapide vers compte</a>
 
 </html>
