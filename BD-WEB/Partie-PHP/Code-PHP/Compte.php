@@ -1,3 +1,14 @@
+<?php 
+session_start();
+
+// A retirer plus tard, c'est pour supprimer le cookie
+if (isset($_POST['logout'])) {
+    session_destroy();
+    header("Location: index.php");
+    exit();
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -308,9 +319,25 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                 </div>
-                <h2 class="profile-name">Mage Grimeton</h2>
-                <p class="profile-email">mage.grimeton@arcania.fr</p>
+                <h2 class="profile-name"><?php echo isset($_SESSION["nom"]) ? htmlspecialchars($_SESSION["nom"]) : "Utilisateur"; ?></h2>
+                <p class="profile-email"><?php echo isset($_SESSION["nom"]) ? htmlspecialchars($_SESSION["nom"]) . "@arcania.fr" : "user@arcania.fr"; ?></p>
                 <a href="#edit" class="btn-edit-profile">Modifier le profil</a>
+
+                <br><br>
+
+                <!-- A retirer plus tard, c'est pour supprimer le cookie ET DEPLACER LE STYLE CSS -->
+                <form method="POST" action="">
+                    <button type="submit" name="logout" class="btn-edit-profile" style="color: #dc2626; font-weight: bold;">Déconnexion</button>
+                </form>
+                <?php
+                if (isset($_POST['logout'])) {
+                    session_destroy();
+                    header("Location: index.php");
+                    exit();
+                }
+                ?>
+                <!-- A retirer plus tard, c'est pour supprimer le cookie -->
+                 
             </div>
 
             <!-- Account Sections -->

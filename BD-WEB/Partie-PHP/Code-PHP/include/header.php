@@ -25,7 +25,17 @@
 				<img src="images/panier.png" alt="Panier" class="icon-cart">
 				Accéder au panier
 			</a>
-            <a href="FormConnexion.php" class="user-avatar btn-cart">MG</a>
+            <?php
+            if (!isset($_SESSION["nom"])) {
+                // Pas connecté donc bouton de connexion
+                echo '<a href="FormConnexion.php" class="btn-cart">';
+                echo '<img src="images/compte.png" alt="Connexion" class="icon-cart">';
+                echo 'Connexion</a>';
+            } else {
+                // Session active - vers la page compte
+                echo '<a href="Compte.php" class="user-avatar btn-cart">MG</a>';
+            }
+            ?>
 		</div>
 	</header>
 </header>
