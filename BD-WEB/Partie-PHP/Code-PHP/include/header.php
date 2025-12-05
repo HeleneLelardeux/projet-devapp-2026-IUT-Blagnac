@@ -13,7 +13,7 @@
 
         <div class="search-bar">
 			<input type="text" placeholder="Rechercher...">
-        </div>
+        </div>	
 
 		<nav>
 			<a href="Contact.php">Contacts</a>
@@ -25,7 +25,7 @@
 				<img src="images/panier.png" alt="Panier" class="icon-cart">
 				Accéder au panier
 			</a>
-            <a href="Connexion.php" class="user-avatar btn-cart">MG</a>
+            <a href="FormConnexion.php" class="user-avatar btn-cart">MG</a>
 		</div>
 	</header>
 </header>

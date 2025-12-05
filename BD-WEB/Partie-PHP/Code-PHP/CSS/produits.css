@@ -2,7 +2,7 @@
 		
 		.products-section {
             max-width: 80rem;
-            margin: 3rem;
+            margin: 3rem auto;
             padding: 0 1rem 3rem;
         }    
 		
@@ -20,6 +20,18 @@
             transition: box-shadow 0.3s;
         }
 
+        .product-card h3 {
+            color : #212121;
+        }
+
+        .product-card a {
+            text-decoration: none;
+        }
+
+        .product-card h3:hover {
+            color : #4a97c7;
+        }
+
         .product-card:hover {
             box-shadow: 0 4px 6px rgba(0,0,0,0.15);
         }
@@ -30,6 +42,11 @@
             object-fit: cover;
             border-radius: 0.5rem;
             margin-bottom: 1rem;
+        }
+
+        .product-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
         }
 
         .product-name {
@@ -89,12 +106,12 @@
         }
 
         .btn-buy:hover {
-            background: #6FEF00;
+            background: #5dc701;
         }
 
         .btn-details {
             width: 100%;
-            background: #87CEEB;
+            background: #7cbfda;
             color: white;
             padding: 0.5rem 1rem;
             border: none;
@@ -108,7 +125,7 @@
         }
 
         .btn-details:hover {
-            background: #77BFDB;
+            background: #5c94aa;
         }
 		
 		.out-of-stock {

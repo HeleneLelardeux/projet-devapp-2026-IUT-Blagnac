@@ -44,9 +44,13 @@
         <div class="products-grid">
             <!-- Product 1 -->
             <div class="product-card">
+                <a href="Details.php">
                 <img src="images/placeholder.jpg" 
                      alt="Cristal d'Améthyste" class="product-image">
+                </a>
+                <a href="Details.php">
                 <h3 class="product-name">Cristal d'Améthyste</h3>
+                </a>
                 <p class="product-price">49.99 €</p>
                 <p class="product-category">Catégorie: Cristaux</p>
                 <p class="product-description">Magnifique cristal d'améthyste naturel de qualité supérieure. Parfait pour la méditation et la décoration.</p>

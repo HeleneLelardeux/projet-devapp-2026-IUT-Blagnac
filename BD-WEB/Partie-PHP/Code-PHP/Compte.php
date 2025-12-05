@@ -324,7 +324,7 @@
                         <h2 class="section-title">Mes commandes</h2>
                     </div>
                     <p class="section-content">Vous n'avez pas encore passé de commande.</p>
-                    <a href="index.php" class="section-link">Découvrir nos produits</a>
+                    <a href="Catalogue.php" class="section-link">Découvrir nos produits</a>
                 </div>
 
                 <!-- Wishlist Section -->

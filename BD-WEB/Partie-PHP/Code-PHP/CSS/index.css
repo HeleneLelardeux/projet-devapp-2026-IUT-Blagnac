@@ -7,11 +7,16 @@
 
         .section-header h2 {
             font-size: 1.5rem;
+            color: #212121;
         }
 
         .section-header a {
             color: #2563eb;
             text-decoration: none;
+        }
+
+        .section-header a:hover {
+            color: #4a97c7;
         }
 		
 		/* partie catalogue */
@@ -23,8 +28,8 @@
         }
 
         .cta-banner {
-			background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
-						url('../images/banniere.jpg') center top/cover;
+			background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+						url('../images/banniere.jpg') center bottom/cover;
 			border-radius: 0.75rem;
 			padding: 3rem;
 			text-align: center;
@@ -32,14 +37,18 @@
 		}
 
         .cta-banner h2 {
-            font-size: 1.875rem;
-            margin-bottom: 1rem;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
+            font-family: Lato;
         }
 
         .cta-banner p {
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             max-width: 42rem;
             margin: 0 auto 2rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
+            font-family: Lato;
         }
 
         .btn-cta {
@@ -54,7 +63,8 @@
         }
 
         .btn-cta:hover {
-            background: #f3f4f6;
+            color: #212121;
+            background: #FF6B6B;
         }
 		
 		
