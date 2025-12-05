@@ -1,6 +1,8 @@
 :imagesdir: images
 
-= Cahier de Tests pour LiveTournois A ADAPTER
+= Cahier de Tests pour Arcania
+
+Sommaire
 
 == Introduction
 Ce document est un cahier de tests pour les tests de l'application LiveTournois. Il décrit les étapes à suivre pour exécuter chaque test et les résultats attendus.
