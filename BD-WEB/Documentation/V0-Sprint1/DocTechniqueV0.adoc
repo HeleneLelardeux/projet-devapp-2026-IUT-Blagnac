@@ -1,4 +1,4 @@
-= Documentation technique de site ARCANA
+= Documentation technique de site ARCANIA
 
 [cols="1,1", options="header"]
 |===
@@ -7,14 +7,14 @@
 |===
 
 
-*Équipe :* g3a
+*Équipe :* g2b11
 
 [cols="1,1,1,1,1"]
 |===
 |Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
 |===
 
-=== Nom du site -> euh
+=== Nom du site -> Arcania
 
 = Sommaire
 
