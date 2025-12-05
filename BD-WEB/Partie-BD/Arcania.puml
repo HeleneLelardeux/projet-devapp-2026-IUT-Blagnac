@@ -1,0 +1,139 @@
+@startuml
+class Utilisateur {
+  +idUser : INT <<PK>>
+  +mdpUser : VARCHAR(25)
+  +emailUser : VARCHAR(100)
+  +roleUser : VARCHAR(25)
+  +dateCreationUser : DATE
+}
+
+class Client {
+  +idClient : INT <<PK>>
+  +CiviliteClient : VARCHAR(25)
+  +NomClient : VARCHAR(50)
+  +PrenomClient : VARCHAR(50)
+  +TelClient : VARCHAR(20)
+  +DatenClient : DATE
+  +NumAdrClient : INT
+  +VoieAdrClient : VARCHAR(100)
+  +CompAdrClient : VARCHAR(100)
+  +CodePostAdrClient : VARCHAR(10)
+  +VilleClient : VARCHAR(50)
+  +pointsFideliteClient : INT
+}
+
+class Livraison {
+  +idLivraison : INT <<PK>>
+  +typeLivraison : VARCHAR(50)
+  +statutLivraison : VARCHAR(50)
+  +transporteur : VARCHAR(50)
+  +dateExpedition : DATE
+  +dateLivraisonPrevue : DATE
+  +dateLivraisonReelle : DATE
+}
+
+class Adresse_Livraison {
+  +idAdresse : INT <<PK>>
+  +voie : VARCHAR(200)
+  +ville : VARCHAR(100)
+  +codePostal : VARCHAR(25)
+  +complement : VARCHAR(200)
+  +nomDestinataire : VARCHAR(100)
+  +telephoneContact : VARCHAR(20)
+  +emailContact : VARCHAR(100)
+  +pointRelais : VARCHAR(100)
+}
+
+class Commande {
+  +idCommande : INT <<PK>>
+  +dateCommande : DATE
+  +statutCommande : VARCHAR(50)
+  +modeLivraison : VARCHAR(50)
+  +montantHT : DECIMAL(10,2)
+  +montantTVA : DECIMAL(10,2)
+  +montantTotal : DECIMAL(10,2)
+  +tauxTVA : DECIMAL(3,2)
+  +remise : DECIMAL(10,2)
+}
+
+class Ligne_Commande {
+  +idLigneCommande : INT <<PK>>
+  +quantite : INT
+  +prixUnitaire : DECIMAL(10,2)
+  +sousTotal : DECIMAL(10,2)
+}
+
+class Paiement {
+  +idPaiement : INT <<PK>>
+  +typePaiement : VARCHAR(50) IN ('CB', 'Paypal', 'Virement'))
+  +montant : DECIMAL(10,2)
+  +datePaiement : DATE
+}
+
+class Categorie {
+  +idCategorie : INT <<PK>>
+  +libelleCate : VARCHAR(100)
+  +descriptionCate : TEXT
+}
+
+class Regroupement {
+  +idRegroupement : INT <<PK>>
+  +libelleRegroup : VARCHAR(100)
+  +descriptionRegroup : TEXT
+}
+
+class Produit {
+  +idProduit : INT <<PK>>
+  +libelleProduit : VARCHAR(200)
+  +descriptionProduit : TEXT
+  +prixProduit : DECIMAL(10,2)
+  +stockProduit : INT
+  +poidsProduit : DECIMAL(8,2)
+  +tailleProduit : VARCHAR(50)
+  +regionOrigine : VARCHAR(100)
+  +photoProduit : LONGBLOB
+  +noteMoyenne : DECIMAL(2,2)
+}
+
+class Avis {
+  +idAvis : INT <<PK>>
+  +note : INT
+  +commentaire : TEXT
+  +dateAvis : DATE
+  +reponse : TEXT
+  +dateReponse : DATE
+  +photoAvis : LONGBLOB
+}
+
+
+class COMPOSITION_PRODUIT {
+  +idProduitParent : INT <<FK>>
+  +idProduitEnfant : INT <<FK>>
+  +quantiteComposition : INT
+}
+
+class PRODUITS_APPARENTES {
+  +idProduit1 : INT <<FK>>
+  +idProduit2 : INT <<FK>>
+  +symetrie : BOOLEAN
+}
+
+
+Utilisateur "1" -- "0..*" Client
+Client "1" -- "0..*" Adresse_Livraison
+Client "1" -- "0..*" Commande
+Commande "1" -- "0..*" Livraison
+Commande "1" -- "0..*" Ligne_Commande
+Commande "1" -- "1" Paiement
+Produit "1" -- "0..*" Ligne_Commande
+Produit "1" -- "0..*" Avis
+Client "1" -- "0..*" Avis
+Categorie "1" -- "0..*" Produit
+Categorie "0..1" -- "0..*" Categorie : parent
+Regroupement "1" -- "0..*" Produit
+
+Produit "1" -- "0..*" COMPOSITION_PRODUIT : parent
+Produit "1" -- "0..*" COMPOSITION_PRODUIT : enfant
+Produit "1" -- "0..*" PRODUITS_APPARENTES : produit1
+Produit "1" -- "0..*" PRODUITS_APPARENTES : produit2
+@enduml
