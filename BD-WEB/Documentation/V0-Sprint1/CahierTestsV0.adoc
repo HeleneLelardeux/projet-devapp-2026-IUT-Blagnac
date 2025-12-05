@@ -1,7 +1,4 @@
-:imagesdir: images
-
 = Cahier de Tests pour Arcania
-
 :toc:
 :toc-title: Sommaire
 
