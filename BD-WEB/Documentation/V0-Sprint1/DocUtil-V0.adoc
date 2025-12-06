@@ -46,14 +46,13 @@ Ce document est un guide pour les utilisateurs du site Arcania.
 Voici les parties fonctionnelle actuellement :
 
 
-[cols="1,1,2,3,3,1"]
+[cols="1,2,3,3,1"]
 |===
 | **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État**
 
 |Must 
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/2#issue-3590909592[US1]
 | En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
-| 
 | Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
 Chaque produit phare présente au minimum : une image, un nom, un prix et une note moyenne.
 En cliquant sur un produit phare, l’utilisateur est redirigé vers la page détaillée du produit.
@@ -62,21 +61,18 @@ En cliquant sur un produit phare, l’utilisateur est redirigé vers la page dé
 | Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[US4]
 | En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
-|
 |L'utilisateur doit pouvoir s'inscrire ou créer un compte avec un identifiant, un mot de passe, son nom, prénom, et sa ville. Un email ou message de confirmation s’affiche après la création du compte. L’utilisateur connecté voit son prénom ou un message de bienvenue sur le site. L’utilisateur peut se connecter avec son identifiant et mot de passe. Depuis son espace personnel, il peut modifier ou supprimer ses informations. Les informations de l'utilisateur doivent être sécurisées et accessibles uniquement via son compte. Les données sont stockées de manière sécurisée (mots de passe chiffrés).
 |Fait en local, besoin de lié avec la BD
 
 | Must
 | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[US9]
 | En tant qu’utilisateur, je veux pouvoir accéder au catalogue complet des produits depuis la page d’accueil afin de consulter toutes les références disponibles, même celles qui ne sont pas mises en avant
-|
 |  Un bouton ou lien permet d’accéder au catalogue complet depuis la page d’accueil. Le catalogue affiche tous les produits disponibles avec leurs informations essentielles : (image, nom, prix, note moyenne ). Les produits en rupture de stock apparaissent en noir et blanc et portent la mention “EN RUPTURE DE STOCK”. Le clic sur un produit redirige vers sa page détaillée.    L’affichage du catalogue est responsive (adapté aux écrans mobiles, tablettes et ordinateurs).
 |Fait
 
 |Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/62[US10]
 |En tant qu'acheteur en ligne, je veux pouvoir consulter tous les détails d'un produit, afin que je puisse prendre une décision d'achat éclairée et choisir la version du produit qui correspond le mieux à mes besoins.
-|
 |- Charge de travail estimé en heures :
 - Niveau de complexité : moyenne
 - Priorité : Haute
@@ -85,7 +81,6 @@ En cliquant sur un produit phare, l’utilisateur est redirigé vers la page dé
 |Should
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/71[US11]
 |En tant qu’utilisateur connecté, je veux pouvoir afficher mon profil personnel afin de consulter mes informations enregistrées (identifiant, nom, prénom, ville, email) et vérifier qu’elles sont correctes
-|
 |- L’utilisateur doit être connecté pour accéder à son profil.
 - La page "Mon profil" affiche les informations suivantes :
  - identifiant
@@ -100,7 +95,6 @@ En cliquant sur un produit phare, l’utilisateur est redirigé vers la page dé
 |Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[US17]
 |En tant qu’utilisateur, je veux accéder à une page d’accueil claire et attrayante afin de découvrir les produits phares et naviguer facilement dans le site.
-|
 |- La page d’accueil affiche :
 - le logo et la barre de navigation,
 - une section “Produits phares”,
@@ -113,7 +107,6 @@ En cliquant sur un produit phare, l’utilisateur est redirigé vers la page dé
 |Should
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/106[US18]
 |En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise.
-|
 |- S'ajuster automatiquement à la taille de l'écran (mobile, tablette, bureau).
 - Maintenir une navigation claire et fonctionnelle sur tous les types d'écrans (menus, boutons accessibles, texte lisible).
 - Redimensionner correctement les éléments (images, texte, vidéos) en fonction de la taille de l'écran sans déformer l'affichage.
