@@ -178,7 +178,7 @@ Suivis des commandes : Pas encore réaliser
 [[GestJeu]]
 === 5.1- Schéma d'enchaînement des pages :
 
-
+image::./Partie-PHP/FromConnexion.php.png[SEP]
 
 [[GestEquipes]]
 ==== Accéder à la gestion des équipes :
