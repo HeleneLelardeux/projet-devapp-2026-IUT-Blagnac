@@ -6,7 +6,6 @@
 | V0 | 5 Novembre 2025
 |===
 
-
 *Équipe :* 2B 2
 
 [cols="1,1,1,1,1"]
@@ -25,18 +24,6 @@
 ** <<ConnexJoueur>>
 ** <<ConnexCoach>>
 * <<UtilAppli>>
-** <<GestJeu>>
-*** <<GestEquipes>>
-** <<GestMatch>>
-** <<CreaMatch>>
-*** <<CreaEquipe>>
-*** <<RechercheJoueur>>
-** <<SupprMatch>>
-*** <<SupprEquipe>>
-*** <<ratl>>
-*** <<ratk>>
-*** <<rats>>
-** <<mokd>>
 
 [[PresProj]]
 == 1- Introduction
@@ -45,73 +32,63 @@ Ce document est un guide pour les utilisateurs du site Arcania.
 
 Voici les parties fonctionnelle actuellement :
 
-
 [cols="1,2,3,3,1"]
 |===
 | **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État**
 
 |Must 
-|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/2#issue-3590909592[US1]
-| En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
-| Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
-Chaque produit phare présente au minimum : une image, un nom, un prix et une note moyenne.
-En cliquant sur un produit phare, l’utilisateur est redirigé vers la page détaillée du produit.
-|Fait
-
-| Must
-|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[US4]
-| En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
-|L'utilisateur doit pouvoir s'inscrire ou créer un compte avec un identifiant, un mot de passe, son nom, prénom, et sa ville. Un email ou message de confirmation s’affiche après la création du compte. L’utilisateur connecté voit son prénom ou un message de bienvenue sur le site. L’utilisateur peut se connecter avec son identifiant et mot de passe. Depuis son espace personnel, il peut modifier ou supprimer ses informations. Les informations de l'utilisateur doivent être sécurisées et accessibles uniquement via son compte. Les données sont stockées de manière sécurisée (mots de passe chiffrés).
-|Fait en local, besoin de lié avec la BD
-
-| Must
-| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[US9]
-| En tant qu’utilisateur, je veux pouvoir accéder au catalogue complet des produits depuis la page d’accueil afin de consulter toutes les références disponibles, même celles qui ne sont pas mises en avant
-|  Un bouton ou lien permet d’accéder au catalogue complet depuis la page d’accueil. Le catalogue affiche tous les produits disponibles avec leurs informations essentielles : (image, nom, prix, note moyenne ). Les produits en rupture de stock apparaissent en noir et blanc et portent la mention “EN RUPTURE DE STOCK”. Le clic sur un produit redirige vers sa page détaillée.    L’affichage du catalogue est responsive (adapté aux écrans mobiles, tablettes et ordinateurs).
+|US1
+|En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
+|Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
+Chaque produit phare présente : image, nom, prix et note moyenne.
+En cliquant sur un produit, redirection vers la page détaillée.
 |Fait
 
 |Must
-|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/62[US10]
-|En tant qu'acheteur en ligne, je veux pouvoir consulter tous les détails d'un produit, afin que je puisse prendre une décision d'achat éclairée et choisir la version du produit qui correspond le mieux à mes besoins.
-|- Charge de travail estimé en heures :
-- Niveau de complexité : moyenne
-- Priorité : Haute
-|Fait
-
-|Should
-|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/71[US11]
-|En tant qu’utilisateur connecté, je veux pouvoir afficher mon profil personnel afin de consulter mes informations enregistrées (identifiant, nom, prénom, ville, email) et vérifier qu’elles sont correctes
-|- L’utilisateur doit être connecté pour accéder à son profil.
-- La page "Mon profil" affiche les informations suivantes :
- - identifiant
- - nom et prénom
- - ville
- - adresse e-mail
-- Les données affichées proviennent de la base de données utilisateur.
-- Le profil est en lecture seule, mais un bouton “Modifier mes informations” renvoie vers la page de modification.
-- L’interface respecte la charte graphique (mode clair / sombre selon les préférences de l’utilisateur).
-|Fait, a amélioré
+|US4
+|En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
+|Inscription avec identifiant, mot de passe, nom, prénom, ville.
+Message de confirmation après la création.
+Connexion possible ensuite avec identifiant + mot de passe.
+Accès à un espace personnel lisible.
+Données sécurisées.
+|Fait en local, à lier BD
 
 |Must
-|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[US17]
-|En tant qu’utilisateur, je veux accéder à une page d’accueil claire et attrayante afin de découvrir les produits phares et naviguer facilement dans le site.
-|- La page d’accueil affiche :
-- le logo et la barre de navigation,
-- une section “Produits phares”,
-- un accès rapide au catalogue complet,
-- le pied de page avec les liens importants.
-- L’affichage est responsive (ordinateur, mobile, tablette).
-- Le design respecte la charte graphique du site
+|US9
+|Accéder au catalogue complet depuis l’accueil afin de consulter toutes les références.
+|Lien ou bouton vers catalogue complet.
+Affichage de tous les produits (image, nom, prix, note).
+Produits hors stock → noir & blanc + “EN RUPTURE DE STOCK”.
+Responsive.
+|Fait
+
+|Must
+|US10
+|Consulter les détails d’un produit.
+|- Priorité Haute  
+- Complexité moyenne
 |Fait
 
 |Should
-|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/106[US18]
-|En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise.
-|- S'ajuster automatiquement à la taille de l'écran (mobile, tablette, bureau).
-- Maintenir une navigation claire et fonctionnelle sur tous les types d'écrans (menus, boutons accessibles, texte lisible).
-- Redimensionner correctement les éléments (images, texte, vidéos) en fonction de la taille de l'écran sans déformer l'affichage.
-- Adopter un design fluide et intuitif, adapté aux petites et grandes résolutions d'écran (par exemple, en utilisant un menu hamburger sur mobile).
-- Offrir des performances optimisées pour un chargement rapide même sur des connexions plus lentes (en particulier pour les utilisateurs mobiles).
+|US11
+|Un utilisateur connecté peut voir son profil personnel.
+|Affiche : identifiant, nom, prénom, ville, mail.
+Accessible uniquement connecté.
+Bouton “Modifier mes informations”.
+|Fait, améliorable
+
+|Must
+|US17
+|Page d’accueil claire et attrayante.
+|Logo + navigation + produits phares + accès catalogue + footer.
+Responsive.
+|Fait
+
+|Should
+|US18
+|Site responsive tous écrans.
+|Menu adapté, images correctement redimensionnées, design fluide.
 |Fait
 
 |===
@@ -119,65 +96,132 @@ En cliquant sur un produit phare, l’utilisateur est redirigé vers la page dé
 [[PresProjCont]]
 == 2- Présentation du site
 
-C’est un site e-commerce pour l’entreprise Arcania, qui a pour objectif de proposer en ligne une large gamme de produits destinés aux aventuriers, explorateurs et collectionneurs. Ce site permet aux utilisateurs de découvrir, sélectionner et acheter facilement des objets magiques et artefacts rares issus de l’univers d’Arcania.
+Arcania est un site e-commerce destiné à proposer une large gamme d’objets magiques, artefacts, armes enchantées et accessoires destinés aux aventuriers, collectionneurs et passionnés.
 
-Conçu pour offrir une expérience d’achat fluide, immersive et sécurisée, le site met en avant la qualité, la rareté et l’authenticité des produits proposés. Les utilisateurs peuvent parcourir les différentes catégories, consulter les fiches détaillées de chaque article, gérer leur panier et finaliser leurs commandes en quelques clics.
+image::../../Partie-PHP/FromConnexion.php.png[SEP]
 
-Le présent cahier de l’utilisateur a pour but de guider pas à pas les clients dans la prise en main du site Arcania, en expliquant son fonctionnement, les principales fonctionnalités disponibles, ainsi que les étapes nécessaires pour naviguer, créer un compte et effectuer un achat en toute simplicité.
+Le site permet :
+* de parcourir les catégories d’articles,
+* d’afficher les produits avec leurs fiches détaillées,
+* de créer un compte,
+* de gérer ses informations personnelles,
+* et à terme : un panier et un système de commande.
+
+Ce document guide l’utilisateur dans la prise en main du site.
 
 [[PresProjPres]]
 == 3- Prérequis
 
+* Un accès Internet
+* Un navigateur moderne (Chrome, Firefox, Edge…)
+* Facultatif : compte utilisateur Arcania
 
 [[Connex]]
 == 4- Connexion à un compte Client
 
 Pour vous connecter, rendez-vous sur la page de connexion :
 
-mettre image
+image::mettre_image_connexion.png[]
 
 Puis entrer vos identifiants :
 
-mettre image
+image::mettre_image_formulaire_connexion.png[]
 
 [[ConnexJoueur]]
 === 4.1- Non-connecté : Visiteur
 
-Si vous êtes un Visiteur alors vous aurez accès à :
+En tant que visiteur, vous avez accès à :
 
-Page d'accueil :
+* Page d’accueil  
+image::mettre_image_accueil.png[]
 
-IMAGE
+* Catalogue  
+image::mettre_image_catalogue.png[]
 
-Catalogue :
+* Page produit  
+image::mettre_image_produit.png[]
 
-IMAGE
-
-Page produit :
-
-IMAGE
-
-Panier : Pas encore réaliser
+* Panier : *non réalisé pour l’instant*
 
 [[ConnexCoach]]
 === 4.2- Connecté en tant que Client
 
-Si vous êtes un Client alors vous aurez accès à toutes les sections du site, soit en plus du visiteur :
+En tant que client connecté, vous disposez de :
 
-Son profil Client :
+* Votre profil client  
+image::mettre_image_profil.png[]
 
-IMAGE
-
-Pourvoir passer commande : Pas encore réaliser
-
-Suivis des commandes : Pas encore réaliser
+* Passer commande : *non réalisé pour l’instant*  
+* Suivi des commandes : *non réalisé pour l’instant*
 
 [[UtilAppli]]
 == 5- Utilisation du site d'Arcania
 
-[[GestJeu]]
-=== 5.1- Schéma d'enchaînement des pages :
+Ci-dessous figure la **documentation utilisateur complète du site**, intégrée à cette section.
 
-image::../../Partie-PHP/FromConnexion.php.png[SEP]
+=== 5.1 – Navigation générale
 
+Le site comporte plusieurs pages principales :
+
+* Accueil (index.php) – produits phares
+* Catalogue (Catalogue.php)
+* Détails produit (DetailsProduit.php)
+* Connexion / Création de compte
+* Profil utilisateur (Compte.php)
+* Déconnexion
+
+La navigation se fait via le menu du haut.
+
+=== 5.2 – Créer un compte
+
+1. Menu → **Compte**
+2. Cliquer sur **Créer un compte**
+3. Saisir : nom, prénom, ville, identifiant, mot de passe
+4. Valider
+
+Un message de confirmation apparaît.
+
+=== 5.3 – Se connecter
+
+1. Menu → **Compte**
+2. Entrer identifiant + mot de passe
+3. Valider pour accéder au profil
+
+En cas d’erreur, un message indique que les informations sont incorrectes.
+
+=== 5.4 – Consulter le catalogue
+
+Dans la page **Catalogue**, l’utilisateur peut :
+
+* voir tous les produits
+* visualiser image, nom, prix, note
+* produire hors-stock → grisé + "EN RUPTURE DE STOCK"
+* accéder à la fiche d’un produit via "Détails"
+
+=== 5.5 – Détails d’un produit
+
+La fiche détail présente :
+
+* une image grande
+* une description complète
+* le prix
+* un bouton “Acheter” (placeholder)
+* un bouton “Retour catalogue”
+
+=== 5.6 – Profil utilisateur
+
+Pour les utilisateurs connectés :
+
+Affiche :
+
+* Identifiant
+* Nom / Prénom
+* Ville
+* Adresse mail
+
+=== 5.7 – Déconnexion
+
+Menu → **Déconnexion**
+
+La session utilisateur se ferme.
 
