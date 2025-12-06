@@ -37,8 +37,6 @@
 *** <<ratk>>
 *** <<rats>>
 ** <<mokd>>
-* <<mi>>
-
 
 [[PresProj]]
 == 1- Introduction
@@ -85,16 +83,16 @@ Puis entrer vos identifiants :
 mettre image
 
 [[ConnexJoueur]]
-=== 4.2- Connecté en tant que joueur
+=== 4.2- Connecté en tant que Client
 
-Si vous êtes un joueur alors vous aurez accès à la section " ":
+Si vous êtes un Client alors vous aurez accès à la section " ":
 
 mettre image
 
 [[ConnexCoach]]
-=== 4.3- Connecté en tant que coach
+=== 4.3- Connecté en tant qu'Administrateur
 
-Si vous êtes coach alors vous n'aurez accès qu'à la section " ":
+Si vous êtes Administrateur alors vous n'aurez accès qu'à la section " ":
 
 mettre image 
 
@@ -185,8 +183,3 @@ mettre image
 Puis valider : 
 
 mettre image 
-
-[[mi]]
-== 6- Nous contacter
-
-Si vous avez des questions ou si vous avez besoin d'aide, n'hésitez pas à nous contacter à l'adresse suivante: samuel.bour@etud.univ-tlse2.fr
