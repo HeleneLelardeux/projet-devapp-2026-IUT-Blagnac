@@ -1,4 +1,4 @@
-= Documentation technique du site ARCANIA
+= Documentation technique du site Arcania V0
 
 [cols="1,1", options="header"]
 |===
@@ -6,63 +6,62 @@
 | V0 | 5 Novembre 2025
 |===
 
-
-*Équipe :* g2b11
+*Équipe :* 2B 2
 
 [cols="1,1,1,1,1"]
 |===
-|Hélène LELARDEUX | Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG
+|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG |
 |===
+
+== Nom du site -> Arcania
 
 = Sommaire
 
 * <<PresProj>>
 * <<PresProjCont>>
 * <<PresProjPres>>
-* <<Obj>>
-* <<IdUtilBatch>>
-
+* <<Connex>>
 
 [[PresProj]]
 == 1- Introduction
 
-La présente documentation technique a pour objectif de décrire l’ensemble des éléments techniques nécessaires à la conception, au déploiement et à la maintenance de cette application web. Elle expose les technologies utilisées, l’architecture prévisionnelle, les prérequis techniques ainsi que les procédures d’installation et d’utilisation.
+Ce document présente les aspects techniques du site web Arcania, un site e-commerce développé en PHP procédural, utilisant des fichiers JSON pour les données produits et des sessions PHP pour la gestion utilisateur.
 
-Ce document constitue une référence technique pour les développeurs et administrateurs chargés de la mise en place et du suivi du site Arcania. Il vise à garantir une compréhension claire du fonctionnement interne de l’application et à assurer sa stabilité, sa sécurité et son évolutivité.
+Technologies principales :
+
+* PHP
+* HTML / CSS
 
 [[PresProjCont]]
-== 2- Présentation du site
+== 2- Présentation technique du site
+
+Arcania est constitué de plusieurs pages PHP effectuant à la fois l'affichage et la logique applicative.
+
+Fonctionnalités techniques réalisées :
+
+* Lecture de produits depuis un fichier JSON
+* Affichage dynamique du catalogue
+* Détails produit via paramètres GET
+* Création d’une session de connexion
+* Affichage du profil
+* Navigation responsive
+
+Fonctionnalités non réalisées :
+
+* Panier
+* Paiement
+* Stock dynamique en base de données
+* Interface administrateur
 
 [[PresProjPres]]
-== 3- Prérequis
+== 3- Prérequis techniques
 
-[[Obj]]
-== 4- Architecture technique (prévisionnelle)
+* Serveur Apache/Nginx + PHP 8+
+* Module JSON activé
+* Sessions PHP activées
+* Accès en local via XAMPP / WAMP / Laragon conseillé
 
+[[Connex]]
+== 4- Connexion à un compte Client (côté technique)
 
-
-[[IdUtilBatch]]
-== 5- Utilisation du site
-
-=== 5.1 Connexion
-
-=== 5.2 Accueil
-
-=== 5.3 Produit
-
-=== 5.4 Détail Produit
-
-=== 5.5 Panier 
-
-=== 5.6 Commande 
-
-=== 5.7 Paiement
-
-=== 5.8 Déconnexion
-
-=== 5.9 Inscription
-
-
-== 6- Nous contacter
-
-Si vous avez des questions ou si vous avez besoin d'aide, n'hésitez pas à nous contacter à l'adresse suivante: flavien.grihard@etud.univ-tlse2.fr
+La connexion utilise un formulaire HTML et un traitement PHP minimal, sans base de données, avec stockage des identifiants en session.
