@@ -56,11 +56,6 @@ Fonctionnalités non réalisées :
 [[PresProjPres]]
 == 3- Prérequis techniques
 
-* Serveur Apache/Nginx + PHP 8+
-* Module JSON activé
-* Sessions PHP activées
-* Accès en local via XAMPP / WAMP / Laragon conseillé
-
 [[Connex]]
 == 4- Connexion à un compte Client (côté technique)
 
