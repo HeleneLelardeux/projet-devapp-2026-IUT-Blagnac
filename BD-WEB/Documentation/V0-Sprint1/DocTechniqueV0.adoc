@@ -63,7 +63,59 @@ Page d’accueil du site. Gère l’affichage principal et inclut les fichiers C
 
 [source,php]
 ----
-/* Contenu de index.php */
+/* Extrait de index.php */
+// Préparer la requête SQL pour récupérer les 6 produits les mieux notés avec le nom de la catégorie
+    $sql = "SELECT p.*, c.libelleCate 
+            FROM PRODUIT p
+            LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+            ORDER BY p.noteMoyenne DESC
+            LIMIT 6";
+
+    $pdostat = $conn->prepare($sql);
+    $pdostat->execute();
+
+    echo '
+            <div class="products-grid">';
+
+    // Boucler à travers les résultats
+    while ($ligne = $pdostat->fetch()) {
+        // Récupérer les données de la ligne
+        $idProduit = $ligne['idProduit'];
+        $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
+        $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
+        $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
+        $categorieProduit = htmlspecialchars($ligne['libelleCate']);
+        $photoProduit = htmlspecialchars($ligne['photoProduit']);
+        $noteMoyenne = $ligne['noteMoyenne'];
+        
+        // Calcul des étoiles de la note moyenne
+        $stars = '';
+        for ($i = 1; $i <= 5; $i++) {
+            if ($i <= $noteMoyenne) {
+                $stars .= '<span class="star">★</span>';
+            } else {
+                $stars .= '<span class="star-empty">★</span>';
+            }
+        }
+
+        // Affichage dynamique du produit
+        echo '
+            <div class="product-card">
+                <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+                <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+                <p class="product-price">' . $prixProduit . ' €</p>
+                <p class="product-category">Catégorie: ' . $categorieProduit . '</p>
+                <p class="product-description">' . $descriptionProduit . '</p>
+                <div class="product-rating">
+                    ' . $stars . '
+                </div>
+                <a href="#buy" class="btn-buy">Acheter</a>
+                <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
+            </div>';
+    }
+        echo '
+        </div>';
+?>
 ----
 
 === 2.2. Catalogue.php [[CataloguePhp]]
