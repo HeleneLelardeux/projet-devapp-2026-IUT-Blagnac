@@ -28,10 +28,10 @@
 ** <<CSS>>
 * <<Conclusion>>
 
-== 1. Présentation du Projet [[PresProj]]
+== Introduction [[PresProj]]
 Le site Arcania est une plateforme dédiée à la vente de produits magiques. Il permet aux utilisateurs de consulter un catalogue, visualiser les détails d’objets, créer un compte, se connecter et gérer leur session.
 
-== 2. Contenu du Projet [[PresProjCont]]
+== 1. Contenu du Projet [[PresProjCont]]
 Le projet est principalement constitué de fichiers PHP, CSS, ainsi que d’un ensemble d’images et includes.
 
 Structure principale :
@@ -55,10 +55,10 @@ Code-PHP/
  └─ images/
 ----
 
-== 3. Présentation Technique [[PresProjPres]]
+== 2. Présentation Technique [[PresProjPres]]
 Cette section rassemble les explications techniques du fonctionnement du site, suivies des codes sources encapsulés en blocs AsciiDoc.
 
-=== 3.1. index.php [[IndexPhp]]
+=== 2.1. index.php [[IndexPhp]]
 Page d’accueil du site. Gère l’affichage principal et inclut les fichiers CSS.
 
 [source,php]
@@ -66,7 +66,7 @@ Page d’accueil du site. Gère l’affichage principal et inclut les fichiers C
 /* Contenu de index.php */
 ----
 
-=== 3.2. Catalogue.php [[CataloguePhp]]
+=== 2.2. Catalogue.php [[CataloguePhp]]
 Affiche l’ensemble des produits disponibles.
 
 [source,php]
@@ -74,7 +74,7 @@ Affiche l’ensemble des produits disponibles.
 /* Contenu de Catalogue.php */
 ----
 
-=== 3.3. DetailsProduit.php [[DetailsProduitPhp]]
+=== 2.3. DetailsProduit.php [[DetailsProduitPhp]]
 Affiche les informations détaillées d’un objet magique.
 
 [source,php]
@@ -82,7 +82,7 @@ Affiche les informations détaillées d’un objet magique.
 /* Contenu de DetailsProduit.php */
 ----
 
-=== 3.4. Connexion.php & FormConnexion.php [[ConnexionPhp]]
+=== 2.4. Connexion.php & FormConnexion.php [[ConnexionPhp]]
 Gèrent respectivement la page de connexion et le formulaire.
 
 [source,php]
@@ -90,7 +90,7 @@ Gèrent respectivement la page de connexion et le formulaire.
 /* Contenu de Connexion.php et FormConnexion.php */
 ----
 
-=== 3.5. creationCompte.php & TraitCreation.php [[CreationComptePhp]]
+=== 2.5. creationCompte.php & TraitCreation.php [[CreationComptePhp]]
 Permettent la création d’un compte utilisateur.
 
 [source,php]
@@ -98,7 +98,7 @@ Permettent la création d’un compte utilisateur.
 /* Contenu de creationCompte.php et TraitCreation.php */
 ----
 
-=== 3.6. CSS/ [[CSS]]
+=== 2.6. CSS/ [[CSS]]
 Contient les styles du site.
 
 [source,css]
