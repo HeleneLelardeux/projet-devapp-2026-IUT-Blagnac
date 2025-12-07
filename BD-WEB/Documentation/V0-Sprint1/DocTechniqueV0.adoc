@@ -26,6 +26,7 @@
 ** <<ConnexionPhp>>
 ** <<CreationComptePhp>>
 ** <<CSS>>
+* <<Conclusion>>
 
 == 1. Présentation du Projet [[PresProj]]
 Le site Arcania est une plateforme dédiée à la vente de produits magiques. Il permet aux utilisateurs de consulter un catalogue, visualiser les détails d’objets, créer un compte, se connecter et gérer leur session.
@@ -105,3 +106,9 @@ Contient les styles du site.
 /* Exemple : general.css */
 /* Contenu complet du fichier */
 ----
+
+== Conclusion [[Conclusion]]
+Cette documentation technique présente l’architecture et le fonctionnement des principaux fichiers du site Arcania.  
+Elle constitue la base de travail pour les futures évolutions : connexion à une base de données, ajout du panier, gestion des commandes et amélioration de la sécurité.
+La structure du projet est volontairement simple afin de permettre une extension progressive tout en conservant une compréhension claire du fonctionnement global.
+
