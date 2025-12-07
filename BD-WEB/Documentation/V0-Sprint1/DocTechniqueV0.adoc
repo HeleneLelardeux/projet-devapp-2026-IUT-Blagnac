@@ -20,43 +20,88 @@
 * <<PresProj>>
 * <<PresProjCont>>
 * <<PresProjPres>>
-* <<Connex>>
+** <<IndexPhp>>
+** <<CataloguePhp>>
+** <<DetailsProduitPhp>>
+** <<ConnexionPhp>>
+** <<CreationComptePhp>>
+** <<CSS>>
 
-[[PresProj]]
-== 1- Introduction
+== 1. Présentation du Projet [[PresProj]]
+Le site Arcania est une plateforme dédiée à la vente de produits magiques. Il permet aux utilisateurs de consulter un catalogue, visualiser les détails d’objets, créer un compte, se connecter et gérer leur session.
 
-Ce document présente les aspects techniques du site web Arcania, un site e-commerce développé en PHP procédural, utilisant des fichiers JSON pour les données produits et des sessions PHP pour la gestion utilisateur.
+== 2. Contenu du Projet [[PresProjCont]]
+Le projet est principalement constitué de fichiers PHP, CSS, ainsi que d’un ensemble d’images et includes.
 
-Technologies principales :
+Structure principale :
 
-* PHP
-* HTML / CSS
+[source]
+----
+Code-PHP/
+ ├─ index.php
+ ├─ Catalogue.php
+ ├─ Details.php
+ ├─ DetailsProduit.php
+ ├─ Connexion.php
+ ├─ FormConnexion.php
+ ├─ creationCompte.php
+ ├─ TraitConnexion.php
+ ├─ TraitCreation.php
+ ├─ Compte.php
+ ├─ Deconnexion.php
+ ├─ include/
+ ├─ CSS/
+ └─ images/
+----
 
-[[PresProjCont]]
-== 2- Présentation technique du site
+== 3. Présentation Technique [[PresProjPres]]
+Cette section rassemble les explications techniques du fonctionnement du site, suivies des codes sources encapsulés en blocs AsciiDoc.
 
-Arcania est constitué de plusieurs pages PHP effectuant à la fois l'affichage et la logique applicative.
+=== 3.1. index.php [[IndexPhp]]
+Page d’accueil du site. Gère l’affichage principal et inclut les fichiers CSS.
 
-Fonctionnalités techniques réalisées :
+[source,php]
+----
+/* Contenu de index.php */
+----
 
-* Lecture de produits depuis un fichier JSON
-* Affichage dynamique du catalogue
-* Détails produit via paramètres GET
-* Création d’une session de connexion
-* Affichage du profil
-* Navigation responsive
+=== 3.2. Catalogue.php [[CataloguePhp]]
+Affiche l’ensemble des produits disponibles.
 
-Fonctionnalités non réalisées :
+[source,php]
+----
+/* Contenu de Catalogue.php */
+----
 
-* Panier
-* Paiement
-* Stock dynamique en base de données
-* Interface administrateur
+=== 3.3. DetailsProduit.php [[DetailsProduitPhp]]
+Affiche les informations détaillées d’un objet magique.
 
-[[PresProjPres]]
-== 3- Prérequis techniques
+[source,php]
+----
+/* Contenu de DetailsProduit.php */
+----
 
-[[Connex]]
-== 4- Connexion à un compte Client (côté technique)
+=== 3.4. Connexion.php & FormConnexion.php [[ConnexionPhp]]
+Gèrent respectivement la page de connexion et le formulaire.
 
-La connexion utilise un formulaire HTML et un traitement PHP minimal, sans base de données, avec stockage des identifiants en session.
+[source,php]
+----
+/* Contenu de Connexion.php et FormConnexion.php */
+----
+
+=== 3.5. creationCompte.php & TraitCreation.php [[CreationComptePhp]]
+Permettent la création d’un compte utilisateur.
+
+[source,php]
+----
+/* Contenu de creationCompte.php et TraitCreation.php */
+----
+
+=== 3.6. CSS/ [[CSS]]
+Contient les styles du site.
+
+[source,css]
+----
+/* Exemple : general.css */
+/* Contenu complet du fichier */
+----
