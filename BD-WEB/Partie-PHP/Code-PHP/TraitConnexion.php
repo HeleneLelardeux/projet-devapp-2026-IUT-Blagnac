@@ -1,28 +1,43 @@
 <?php
-
 session_start();
+require_once './include/connect.inc.php';
 
-// à retirer plus tard car c'est en dur là
-$loginDefault = 'Arcania';
-$passwordDefault = 'multipass';
-
+// Récup les données du form
 $login = isset($_POST["login"]) ? trim($_POST["login"]) : '';
 $password = isset($_POST["password"]) ? trim($_POST["password"]) : '';
 
-if (isset($_POST['Envoi']) && $login === $loginDefault && $password === $passwordDefault) {
-    $_SESSION["acces"] = 'oui';
-    $_SESSION["nom"] = htmlspecialchars($login);
-	
-	if (!empty($_POST['SeSouvenir'])) {
-        setcookie("CookieArcania", $_POST['login'], time() + 5 * 60);
-    }
+if (isset($_POST['Envoi'])) {
+    try {
+        // Vérif si le client existe dans la BD
+        $sql = "SELECT idUser, mdpUser, emailUser, roleUser FROM Utilisateur WHERE emailUser = :emailUser";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([':emailUser' => $login]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    header("Location: Compte.php");
-    exit();
+        if ($user && password_verify($password, $user['mdpUser'])) {
+            
+            // A faire lundi : pourquoi emailUser c'est l'identifiant ???? au secours ??
+            $_SESSION["acces"] = 'oui';
+            $_SESSION["nom"] = htmlspecialchars($user['emailUser']);
+            $_SESSION["role"] = $user['roleUser'];
+
+            if (!empty($_POST['SeSouvenir'])) {
+                setcookie("CookieArcania", $user['emailUser'], time() + 5 * 60);
+            }
+
+            header("Location: Compte.php");
+            exit();
+        } else {
+            $message = "Erreur sur vos identifiants, veuillez réessayer.";
+            header("Location: FormConnexion.php?msgErreur=" . urlencode($message));
+            exit();
+        }
+    } catch (PDOException $e) {
+        $message = "Erreur lors de la connexion : " . htmlspecialchars($e->getMessage());
+        header("Location: FormConnexion.php?msgErreur=" . urlencode($message));
+        exit();
+    }
 } else {
-    $message = "erreur sur vos identifiants, veuillez réessayer.";
-    header("Location: FormConnexion.php?msgErreur=" . urlencode($message));
+    header("Location: FormConnexion.php");
     exit();
 }
-
-?>

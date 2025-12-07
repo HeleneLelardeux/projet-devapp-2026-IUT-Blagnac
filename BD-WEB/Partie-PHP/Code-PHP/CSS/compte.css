@@ -1,0 +1,153 @@
+/* Account Page */
+.account-container {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 3rem 1rem;
+}
+
+.page-title {
+    font-size: 1.875rem;
+    margin-bottom: 2rem;
+}
+
+.account-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+}
+
+/* Profile Card */
+.profile-card {
+    background: white;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.profile-avatar {
+    width: 6rem;
+    height: 6rem;
+    background: #fbbf24;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: white;
+}
+
+.profile-name {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.profile-email {
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+.btn-edit-profile {
+    color: #2563eb;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.btn-edit-profile:hover {
+    color: #1d4ed8;
+}
+
+/* Account Sections */
+.account-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.account-section {
+    background: white;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: #2563eb;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.section-content {
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+.section-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color 0.3s;
+}
+
+.section-link:hover {
+    color: #1d4ed8;
+}
+
+.section-link::after {
+    content: ' →';
+}
+
+/* Settings Section */
+.settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+
+    .account-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+    }
+}
+
+/* SVG Icons (inline) */
+svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}

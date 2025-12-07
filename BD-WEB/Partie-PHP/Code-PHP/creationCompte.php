@@ -2,9 +2,9 @@
 // Inclusion de la connexion PDO
 require_once './include/connect.inc.php';
 
-// VÈrifier si le formulaire est soumis
+// V√©rifier si le formulaire est soumis
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // RÈcupÈration des donnÈes du formulaire
+    // R√©cup√©ration des donn√©es du formulaire
     $nomComplet = trim($_POST['name']);
     $emailUser = trim($_POST['email']);
     $mdpUser = trim($_POST['password']);
@@ -26,12 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([
                 ':mdpUser' => $mdpHash,
                 ':emailUser' => $emailUser,
-                ':roleUser' => 'user' // rÙle par dÈfaut
+                ':roleUser' => 'user' // r√¥le par d√©faut
             ]);
 
-            $message = "? Compte crÈÈ avec succËs !";
+            $message = "? Compte cr√©√© avec succ√®s !";
         } catch (PDOException $e) {
-            $message = "Erreur lors de la crÈation du compte : " . htmlspecialchars($e->getMessage());
+            $message = "Erreur lors de la cr√©ation du compte : " . htmlspecialchars($e->getMessage());
         }
     }
 }
@@ -41,12 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>CrÈation de compte</title>
+    <title>Cr√©ation de compte</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="register-container">
-        <h1>CrÈer un compte</h1>
+        <h1>Cr√©er un compte</h1>
 
         <?php if (!empty($message)) : ?>
             <p style="color:red;"><?= $message ?></p>
@@ -73,10 +73,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="password" id="confirm" name="confirm" required>
             </div>
 
-            <button type="submit">CrÈer mon compte</button>
+            <button type="submit">Cr√©er mon compte</button>
         </form>
 
-        <p><a href="index.php">? Retour ‡ l'accueil</a></p>
+        <p><a href="index.php">‚Üê Retour √† l'accueil</a></p>
     </div>
 </body>
 </html>

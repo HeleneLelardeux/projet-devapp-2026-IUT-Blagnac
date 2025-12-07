@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 	
 	
-	<!-- CSS pour le header -->
+	<!-- CSS général des pages -->
 	<link rel="stylesheet" href="CSS/general.css">
 	
 	<!-- CSS pour le header -->

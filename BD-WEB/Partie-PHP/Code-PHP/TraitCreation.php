@@ -11,7 +11,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $motDePasse   = $_POST['reg-password'];
     $confirmMdp   = $_POST['reg-confirm'];
 
-    // Vérification des mots de passe
+    // VÃ©rification des mots de passe
     if ($motDePasse !== $confirmMdp) {
         header("Location: FormConnexion.php?msgErreur=Les mots de passe ne correspondent pas");
         
@@ -22,23 +22,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $hashMdp = password_hash($motDePasse, PASSWORD_DEFAULT);
 
     try {
-        // Vérifier si l'email existe déjà
+        // VÃ©rifier si l'email existe dÃ©jÃ 
         $sqlCheck = "SELECT COUNT(*) FROM UTILISATEUR WHERE emailUser = :email";
         $stmtCheck = $conn->prepare($sqlCheck);
         $stmtCheck->execute([':email' => $identifiant]);
 
         if ($stmtCheck->fetchColumn() > 0) {
-            header("Location: FormConnexion.php?msgErreur=Identifiant déjà utilisé");
+            header("Location: FormConnexion.php?msgErreur=Identifiant dÃ©jÃ  utilisÃ©");
             exit();
         }
 
-        // Calculer le prochain idUser même si la table est vide
+        // Calculer le prochain idUser mÃªme si la table est vide
         $sqlMax = "SELECT MAX(idUser) AS maxId FROM UTILISATEUR";
         $stmtMax = $conn->query($sqlMax);
         $row = $stmtMax->fetch();
         $nextId = (!empty($row['maxId'])) ? (int)$row['maxId'] + 1 : 1;
 
-        // Préparer la requête d'insertion
+        // PrÃ©parer la requÃªte d'insertion
         $sql = "INSERT INTO UTILISATEUR (idUser, mdpUser, emailUser, roleUser, dateCreationUser) 
                 VALUES (:idUser, :mdpUser, :emailUser, :roleUser, CURDATE())";
         $stmt = $conn->prepare($sql);
@@ -50,8 +50,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             ':roleUser'  => 'acheteur'
         ]);
 
-        // Redirection après succès
-        header("Location: index.php?msg=Compte créé avec succès");
+        // Redirection aprÃ¨s succÃ¨s
+        header("Location: index.php?msg=Compte crÃ©Ã© avec succÃ¨s");
         exit();
 
     } catch (PDOException $e) {

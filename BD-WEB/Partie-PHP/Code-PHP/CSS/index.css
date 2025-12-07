@@ -1,89 +1,89 @@
-		.section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-        }
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
 
-        .section-header h2 {
-            font-size: 1.5rem;
-            color: #212121;
-        }
+.section-header h2 {
+    font-size: 1.5rem;
+    color: #212121;
+}
 
-        .section-header a {
-            color: #2563eb;
-            text-decoration: none;
-        }
+.section-header a {
+    color: #2563eb;
+    text-decoration: none;
+}
 
-        .section-header a:hover {
-            color: #4a97c7;
-        }
-		
-		/* partie catalogue */
-		
-        .cta-section {
-            max-width: 80rem;
-            margin: 0 auto 3rem;
-            padding: 0 1rem;
-        }
+.section-header a:hover {
+    color: #4a97c7;
+}
 
-        .cta-banner {
-			background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
-						url('../images/banniere.jpg') center bottom/cover;
-			border-radius: 0.75rem;
-			padding: 3rem;
-			text-align: center;
-			color: white;
-		}
+/* partie catalogue */
 
-        .cta-banner h2 {
-            font-size: 2rem;
-            margin-bottom: 2rem;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
-            font-family: Lato;
-        }
+.cta-section {
+    max-width: 80rem;
+    margin: 0 auto 3rem;
+    padding: 0 1rem;
+}
 
-        .cta-banner p {
-            font-size: 1.5rem;
-            max-width: 42rem;
-            margin: 0 auto 2rem;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
-            font-family: Lato;
-        }
+.cta-banner {
+    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+        url('../images/banniere.jpg') center bottom/cover;
+    border-radius: 0.75rem;
+    padding: 3rem;
+    text-align: center;
+    color: white;
+}
 
-        .btn-cta {
-            display: inline-block;
-            background: white;
-            color: #2563eb;
-            padding: 0.75rem 2rem;
-            border-radius: 0.5rem;
-            text-decoration: none;
-            font-weight: 500;
-            transition: background 0.3s;
-        }
+.cta-banner h2 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
+    font-family: Lato;
+}
 
-        .btn-cta:hover {
-            color: #212121;
-            background: #FF6B6B;
-        }
-		
-		
-		/* Responsive */
-		
-        @media (max-width: 768px) {
-            .products-grid {
-                grid-template-columns: 1fr;
-            }
+.cta-banner p {
+    font-size: 1.5rem;
+    max-width: 42rem;
+    margin: 0 auto 2rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
+    font-family: Lato;
+}
 
-            .cta-banner {
-                padding: 2rem 1rem;
-            }
+.btn-cta {
+    display: inline-block;
+    background: white;
+    color: #2563eb;
+    padding: 0.75rem 2rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.3s;
+}
 
-            .cta-banner h2 {
-                font-size: 1.5rem;
-            }
+.btn-cta:hover {
+    color: #212121;
+    background: #FF6B6B;
+}
 
-            .cta-banner p {
-                font-size: 1rem;
-            }
-        }
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cta-banner {
+        padding: 2rem 1rem;
+    }
+
+    .cta-banner h2 {
+        font-size: 1.5rem;
+    }
+
+    .cta-banner p {
+        font-size: 1rem;
+    }
+}
