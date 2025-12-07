@@ -8,7 +8,7 @@
 
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(18.75rem, 1fr));
     gap: 1.5rem;
 }
 
@@ -16,7 +16,7 @@
     background: white;
     border-radius: 0.5rem;
     padding: 1rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.1);
     transition: box-shadow 0.3s;
 }
 
@@ -33,7 +33,7 @@
 }
 
 .product-card:hover {
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 0.25rem 0.375rem rgba(0, 0, 0, 0.15);
 }
 
 .product-image {
@@ -42,11 +42,12 @@
     object-fit: cover;
     border-radius: 0.5rem;
     margin-bottom: 1rem;
+    border: 1px solid black;
 }
 
 .product-image:hover {
     transform: scale(1.02);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.2);
 }
 
 .product-name {
@@ -154,4 +155,88 @@
 
 .btn-unavailable:hover {
     background: #d1d5db;
+}
+
+
+/* Styles pour la section des filtres */
+.filters-section {
+    background-color: #f9f9f9;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.25rem;
+    margin-top: 1rem;
+}
+
+.filters-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9375rem;
+}
+
+.filter-row {
+    flex: 1 1 12.5rem;
+}
+
+.filter-row.buttons {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.9375rem;           
+    margin-top: 1.5rem;
+}
+
+label {
+    font-weight: 500;
+    margin-bottom: 0.3125rem;
+    display: block;
+}
+
+.filter-select,
+.filter-input {
+    width: 100%;
+    padding: 0.625rem;
+    border: 0.0625rem solid #ccc;
+    border-radius: 0.25rem;
+    font-size: 1rem;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+.btn-apply,
+.btn-clear {
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0.625rem 1.25rem;
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.5rem;
+}
+
+
+.btn-apply {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-apply:hover {
+    background-color: #0056b3;
+}
+
+.btn-clear {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-clear:hover {
+    background-color: #c82333;
 }
