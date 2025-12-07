@@ -24,13 +24,14 @@
 ** <<ConnexJoueur>>
 ** <<ConnexCoach>>
 * <<UtilAppli>>
-** <<navGenerale, 5.1 – Navigation générale>>
-** <<creaCompte, 5.2 – Créer un compte>>
-** <<connexion, 5.3 – Se connecter>>
-** <<catalogue, 5.4 – Consulter le catalogue>>
-** <<detailsProduit, 5.5 – Détails d’un produit>>
-** <<profil, 5.6 – Profil utilisateur>>
-** <<deconnexion, 5.7 – Déconnexion>>
+** <<navGenerale, 4.1 – Navigation générale>>
+** <<creaCompte, 4.2 – Créer un compte>>
+** <<connexion, 4.3 – Se connecter>>
+** <<catalogue, 4.4 – Consulter le catalogue>>
+** <<detailsProduit, 4.5 – Détails d’un produit>>
+** <<profil, 4.6 – Profil utilisateur>>
+** <<deconnexion, 4.7 – Déconnexion>>
+* <<Conclusion, Conclusion>>
 
 [[PresProj]]
 == Introduction
@@ -235,3 +236,11 @@ Affiche :
 Menu → **Déconnexion**
 
 La session utilisateur se ferme.
+
+[[Conclusion]]
+== Conclusion
+
+Le site Arcania propose une première version fonctionnelle permettant la découverte des produits, la consultation des fiches détaillées et la gestion d’un compte utilisateur.  
+Bien que certaines fonctionnalités comme le panier ou le passage de commande ne soient pas encore disponibles, cette V0 constitue une base solide pour l’évolution future du projet.  
+L’interface est pensée pour être claire, intuitive et accessible à tous les utilisateurs, qu’ils soient visiteurs ou clients connectés.
+
