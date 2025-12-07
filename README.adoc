@@ -208,7 +208,7 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 | 07/12 
 | Release V0
-| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/Release[Release v0]
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/ReleaseV0[Release v0]
 |
 
 | 14/12 
