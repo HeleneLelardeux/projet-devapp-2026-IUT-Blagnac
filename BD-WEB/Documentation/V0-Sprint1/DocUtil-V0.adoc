@@ -33,7 +33,7 @@
 ** <<deconnexion, 5.7 – Déconnexion>>
 
 [[PresProj]]
-== 1- Introduction
+== Introduction
 
 Ce document est un guide pour les utilisateurs du site Arcania.
 
@@ -101,7 +101,7 @@ Responsive.
 |===
 
 [[PresProjCont]]
-== 2- Présentation du site
+== 1- Présentation du site
 
 Arcania est un site e-commerce destiné à proposer une large gamme d’objets magiques, artefacts, armes enchantées et accessoires destinés aux aventuriers, collectionneurs et passionnés.
 
@@ -122,21 +122,21 @@ Le site permet :
 Ce document guide l’utilisateur dans la prise en main du site.
 
 [[PresProjPres]]
-== 3- Prérequis
+== 2- Prérequis
 
 * Un accès Internet  
 * Un navigateur moderne (Chrome, Firefox, Edge…)  
 * Facultatif : compte utilisateur Arcania  
 
 [[Connex]]
-== 4- Connexion à un compte Client
+== 3- Connexion à un compte Client
 
 Pour vous connecter, rendez-vous sur la page de connexion,
 
 Puis entrer vos identifiants
 
 [[ConnexJoueur]]
-=== 4.1- Non-connecté : Visiteur
+=== 3.1- Non-connecté : Visiteur
 
 En tant que visiteur, vous avez accès à :
 
@@ -149,7 +149,7 @@ En tant que visiteur, vous avez accès à :
 * Panier : *non réalisé pour l’instant*
 
 [[ConnexCoach]]
-=== 4.2- Connecté en tant que Client
+=== 3.2- Connecté en tant que Client
 
 En tant que client connecté, vous disposez de :
 
@@ -159,12 +159,12 @@ En tant que client connecté, vous disposez de :
 * Suivi des commandes : *non réalisé pour l’instant*
 
 [[UtilAppli]]
-== 5- Utilisation du site d'Arcania
+== 4- Utilisation du site d'Arcania
 
 Ci-dessous figure la **documentation utilisateur complète du site**, intégrée à cette section.
 
 [[navGenerale]]
-=== 5.1 – Navigation générale
+=== 4.1 – Navigation générale
 
 Le site comporte plusieurs pages principales :
 
@@ -178,7 +178,7 @@ Le site comporte plusieurs pages principales :
 La navigation se fait via le menu du haut.
 
 [[creaCompte]]
-=== 5.2 – Créer un compte
+=== 4.2 – Créer un compte
 
 1. Menu → **Compte**
 2. Cliquer sur **Créer un compte**
@@ -188,7 +188,7 @@ La navigation se fait via le menu du haut.
 Un message de confirmation apparaît.
 
 [[connexion]]
-=== 5.3 – Se connecter
+=== 4.3 – Se connecter
 
 1. Menu → **Compte**
 2. Entrer identifiant + mot de passe
@@ -197,7 +197,7 @@ Un message de confirmation apparaît.
 En cas d’erreur, un message indique que les informations sont incorrectes.
 
 [[catalogue]]
-=== 5.4 – Consulter le catalogue
+=== 4.4 – Consulter le catalogue
 
 Dans la page **Catalogue**, l’utilisateur peut :
 
@@ -207,7 +207,7 @@ Dans la page **Catalogue**, l’utilisateur peut :
 * accéder à la fiche d’un produit via "Détails"  
 
 [[detailsProduit]]
-=== 5.5 – Détails d’un produit
+=== 4.5 – Détails d’un produit
 
 La fiche détail présente :
 
@@ -218,7 +218,7 @@ La fiche détail présente :
 * un bouton “Retour catalogue”  
 
 [[profil]]
-=== 5.6 – Profil utilisateur
+=== 4.6 – Profil utilisateur
 
 Pour les utilisateurs connectés :
 
@@ -230,7 +230,7 @@ Affiche :
 * Adresse mail  
 
 [[deconnexion]]
-=== 5.7 – Déconnexion
+=== 4.7 – Déconnexion
 
 Menu → **Déconnexion**
 
