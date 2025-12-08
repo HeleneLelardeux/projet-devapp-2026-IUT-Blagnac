@@ -70,8 +70,12 @@
                 // Calcul des étoiles de la note moyenne
                 $stars = '';
                 for ($i = 1; $i <= 5; $i++) {
-                    if ($i <= $noteMoyenne) {
-                        $stars .= '<span class="star">★</span>';
+                    if ($i <= $noteMoyenne * 5) {
+                        if ($i - 0.5 <= $noteMoyenne * 5 && $noteMoyenne * 5 < $i) {
+                            $stars .= '<span class="star-half">★</span>';
+                        } else {
+                            $stars .= '<span class="star">★</span>';
+                        }
                     } else {
                         $stars .= '<span class="star-empty">★</span>';
                     }
@@ -86,7 +90,7 @@
                         <p class="product-category">Catégorie: ' . $categorieProduit . '</p>
                         <p class="product-description">' . $descriptionProduit . '</p>
                         <div class="product-rating">
-                            ' . $stars . '
+                            ' . $stars . ' ('. ($noteMoyenne*5) .')
                         </div>
                         <a href="#buy" class="btn-buy">Acheter</a>
                         <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>

@@ -12,16 +12,18 @@
         </nav>
 
         <div class="search-bar">
-			<input type="text" placeholder="Rechercher...">
-        </div>	
+            <form action="Catalogue.php" method="get" class="search-form">
+                <input type="text" name="q" placeholder="Rechercher..." value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
+            </form>
+        </div>
 
 		<nav>
 			<a href="Contact.php">Contacts</a>
-            <a href="#Commandes">Suivis des commandes</a>
+      <a href="SuiviCommande.php">Suivis des commandes</a>
 		</nav>
 
         <div class="header-actions">
-            <a href="#panier" class="btn-cart">
+            <a href="Panier.php" class="btn-cart">
 				<img src="images/panier.png" alt="Panier" class="icon-cart">
 				Accéder au panier
 			</a>

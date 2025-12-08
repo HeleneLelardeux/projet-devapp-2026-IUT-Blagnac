@@ -7,9 +7,10 @@ if (isset($_GET['idProduit'])) {
     $idProduit = $_GET['idProduit'];
 
     // Requête pour récupérer les détails du produit
-    $sql = "SELECT p.*, c.libelleCate
+    $sql = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate
             FROM PRODUIT p
             LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+            LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie
             WHERE p.idProduit = :idProduit";
     
     $pdostat = $conn->prepare($sql);
@@ -25,7 +26,16 @@ if (isset($_GET['idProduit'])) {
         $stockProduit = $ligne['stockProduit'];
         $photoProduit = htmlspecialchars($ligne['photoProduit']);
         $noteMoyenne = $ligne['noteMoyenne'];
-        $categorieProduit = htmlspecialchars($ligne['libelleCate']);
+        $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
+        $categorieProduit = '';
+        if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] !== null && $ligne['parentLibelleCate'] !== '') {
+            $categorieProduit = $ligne['parentLibelleCate'];
+        } else {
+            // Si pas de parent, utiliser la catégorie courante
+            $categorieProduit = $sousCategorieProduit;
+        }
+        $categorieProduit = htmlspecialchars($categorieProduit);
+        $sousCategorieProduit = htmlspecialchars($sousCategorieProduit);
         $tailleProduit = htmlspecialchars($ligne['tailleProduit']);
         $poidsProduit = htmlspecialchars($ligne['poidsProduit']);
         $provenanceProduit = htmlspecialchars($ligne['regionOrigine']);
@@ -75,7 +85,7 @@ if (isset($_GET['idProduit'])) {
             <div class="product-info">
                 <div class="product-header">
                     <h1><?php echo $libelleProduit; ?></h1>
-                    <p class="product-category"><?php echo $categorieProduit; ?></p>
+                    <p class="product-category"><?php echo $categorieProduit; ?> - <?php echo $sousCategorieProduit; ?></p>
                 </div>
 
                 <div class="price-section">
@@ -88,14 +98,18 @@ if (isset($_GET['idProduit'])) {
                 <div class="product-rating">
                     <?php
                     for ($i = 1; $i <= 5; $i++) {
-                        if ($i <= $noteMoyenne) {
-                            echo '<span class="star">★</span>';
+                        if ($i <= $noteMoyenne * 5) {
+                            if ($i - 0.5 <= $noteMoyenne * 5 && $noteMoyenne * 5 < $i) {
+                               echo '<span class="star-half">★</span>';
+                            } else {
+                                echo '<span class="star">★</span>';
+                            }
                         } else {
                             echo '<span class="star-empty">★</span>';
                         }
                     }
                     ?>
-                    <span class="rating-value">(<?php echo $noteMoyenne; ?>)</span>
+                    <span class="rating-value">(<?php echo $noteMoyenne*5; ?>)</span>
                 </div>
 
                 <div class="description-section">
@@ -119,40 +133,48 @@ if (isset($_GET['idProduit'])) {
                         <span class="spec-value"><?php echo $poidsProduit; ?></span>
                     </div>
                 </div>
-                <div class="variants-section"> 
-                    <h3>Variantes disponibles:</h3>
-                    <div class="variant-option">
-                        <input type="radio" id="variant2" name="variant" value="standard" checked> 
-                        <label for="variant1">Type 1 - Standard</label>
-                    </div> 
-                    <div class="variant-option"> 
-                        <input type="radio" id="variant2" name="variant" value="premium"> 
-                        <label for="variant2">Type 2 - Premium</label> 
-                    </div> 
-                    <div class="variant-option"> 
-                        <input type="radio" id="variant3" name="variant" value="deluxe"> 
-                        <label for="variant3">Type 3 - Deluxe</label> 
+
+                <!-- Show variants only if the product category is "Potion et Elixirs" -->
+                <?php if ($categorieProduit === 'Potions et Élixirs') { ?>
+                    <div class="variants-section"> 
+                        <h3>Variantes disponibles:</h3>
+                        <div class="variant-option">
+                            <input type="radio" id="variant1" name="variant" value="standard" checked> 
+                            <label for="variant1">Type 1 - Standard</label>
+                        </div> 
+                        <div class="variant-option"> 
+                            <input type="radio" id="variant2" name="variant" value="premium"> 
+                            <label for="variant2">Type 2 - Premium</label> 
+                        </div> 
+                        <div class="variant-option"> 
+                            <input type="radio" id="variant3" name="variant" value="deluxe"> 
+                            <label for="variant3">Type 3 - Deluxe</label> 
+                        </div>
                     </div>
-                </div>
-                <div class="quantity-section">
-                    <div class="quantity-selector">
-                        <button class="quantity-btn">−</button>
-                        <span class="quantity-value">1</span>
-                        <button class="quantity-btn">+</button>
+                <?php } ?>
+                
+                <form method="post" action="Panier.php">
+                    <input type="hidden" name="action" value="ajouter">
+                    <input type="hidden" name="idProduit" value="<?php echo $idProduit; ?>"> 
+
+                    <div class="quantity-section">
+                        <div class="quantity-selector">
+                            <input type="number" name="quantite" value="1" min="1" max="<?php echo $stockProduit; ?>" class="quantity-input" style="width: 50px; text-align: center;">
+                        </div>
+
+                        <div class="total-section">
+                            <p>Prix Unitaire:</p>
+                            <p class="total-price"><?php echo $prixProduit; ?> €</p>
+                        </div>
                     </div>
 
-                    <div class="total-section">
-                        <p>Total:</p>
-                        <p class="total-price"><?php echo $prixProduit; ?> €</p>
-                    </div>
-                </div>
-
-                <button class="btn-add-cart">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                    Ajouter au panier
-                </button>
+                    <button type="submit" class="btn-add-cart">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 000-4z"></path>
+                        </svg>
+                        Ajouter au panier
+                    </button>
+                </form>
             </div>
         </div>
     </div>

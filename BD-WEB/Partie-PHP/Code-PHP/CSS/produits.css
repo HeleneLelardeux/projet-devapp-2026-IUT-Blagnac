@@ -1,8 +1,7 @@
 /* partie produit (peut-être faire un css pour ça */
 
 .products-section {
-    max-width: 80rem;
-    margin: 3rem auto;
+    margin: auto;
     padding: 0 1rem 3rem;
 }
 
@@ -14,6 +13,7 @@
 
 .product-card {
     background: white;
+    max-width: 22.5rem;
     border-radius: 0.5rem;
     padding: 1rem;
     box-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.1);
@@ -85,6 +85,10 @@
 
 .star {
     color: #fbbf24;
+}
+.star-half {
+    color: #fbbf24;
+    overflow: hidden;
 }
 
 .star-empty {

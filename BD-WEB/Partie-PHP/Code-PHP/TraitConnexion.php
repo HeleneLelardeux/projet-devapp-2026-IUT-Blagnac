@@ -9,7 +9,7 @@ $password = isset($_POST["password"]) ? trim($_POST["password"]) : '';
 if (isset($_POST['Envoi'])) {
     try {
         // Vérif si le client existe dans la BD
-        $sql = "SELECT idUser, mdpUser, emailUser, roleUser FROM Utilisateur WHERE emailUser = :emailUser";
+        $sql = "SELECT idUser, mdpUser, emailUser, roleUser FROM UTILISATEUR WHERE emailUser = :emailUser";
         $stmt = $conn->prepare($sql);
         $stmt->execute([':emailUser' => $login]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);

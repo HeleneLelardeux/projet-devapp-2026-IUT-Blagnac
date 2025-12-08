@@ -34,15 +34,7 @@
 
     <div class="page-content">
     <?php
-        // Récupérer les catégories (id <= 999) pour le filtre "Catégorie"
-        $catStmt = $conn->query("SELECT idCategorie, libelleCate FROM CATEGORIE WHERE idCategorie <= 999 ORDER BY libelleCate");
-        $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
-
-        // Récupérer les sous-catégories (id >= 1000) pour le filtre "Sous-catégorie"
-        $subStmt = $conn->query("SELECT idCategorie, libelleCate FROM CATEGORIE WHERE idCategorie >= 1000 ORDER BY libelleCate");
-        $subcategories = $subStmt->fetchAll(PDO::FETCH_ASSOC);
-
-        // Récupérer les régions distinctes pour le filtre
+        // Récupérer les régions distinctes pour le filtre (toujours disponible)
         $regStmt = $conn->query("SELECT DISTINCT regionOrigine FROM PRODUIT WHERE regionOrigine IS NOT NULL AND regionOrigine <> '' ORDER BY regionOrigine");
         $regions = $regStmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -53,6 +45,38 @@
         $priceMin = isset($_GET['price_min']) ? $_GET['price_min'] : '';
         $priceMax = isset($_GET['price_max']) ? $_GET['price_max'] : '';
         $noteOrder = isset($_GET['note_order']) ? $_GET['note_order'] : '';
+
+        // Terme de recherche par nom de produit
+        $q = isset($_GET['q']) ? trim($_GET['q']) : '';
+
+        // Récupérer les catégories top-level (parents)
+        $catStmt = $conn->query("SELECT idCategorie, libelleCate FROM CATEGORIE WHERE idCategorieParent IS NULL ORDER BY libelleCate");
+        $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Récupérer toutes les sous-catégories (utilisé côté client pour filtrage dynamique)
+    $allSubStmt = $conn->query("SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorieParent IS NOT NULL ORDER BY libelleCate");
+    $allSubcategories = $allSubStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Si une sous-catégorie est fournie mais pas la catégorie, récupérer son parent pour pré-sélection
+        if ($selSubcategory !== '' && $selCategory === '') {
+            $parentStmt = $conn->prepare("SELECT idCategorieParent FROM CATEGORIE WHERE idCategorie = :id");
+            $parentStmt->execute([':id' => $selSubcategory]);
+            $parentId = $parentStmt->fetchColumn();
+            if ($parentId !== false && $parentId !== null) {
+                $selCategory = intval($parentId);
+            }
+        }
+
+        // Récupérer les sous-catégories selon la catégorie sélectionnée (sinon afficher toutes les sous-catégories)
+        if ($selCategory !== '') {
+            $subStmt = $conn->prepare("SELECT idCategorie, libelleCate FROM CATEGORIE WHERE idCategorieParent = :parent ORDER BY libelleCate");
+            $subStmt->execute([':parent' => $selCategory]);
+            $subcategories = $subStmt->fetchAll(PDO::FETCH_ASSOC);
+        } else {
+            // Pas de catégorie sélectionnée : afficher toutes les sous-catégories
+            $subStmt = $conn->query("SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorieParent IS NOT NULL ORDER BY libelleCate");
+            $subcategories = $subStmt->fetchAll(PDO::FETCH_ASSOC);
+        }
 
     ?>
 
@@ -121,26 +145,90 @@
         </form>
     </section>
 
+    <script>
+    (function(){
+        // Données des sous-catégories côté client
+        const allSubcats = <?php echo json_encode(isset($allSubcategories) ? $allSubcategories : []); ?>;
+
+        function $(id){ return document.getElementById(id); }
+
+        const categorySelect = $('category');
+        const subSelect = $('subcategory');
+
+        function clearSubOptions(){
+            subSelect.innerHTML = '<option value="">Toutes</option>';
+        }
+
+        function populateSubOptions(subs, selectedId){
+            clearSubOptions();
+            subs.forEach(function(s){
+                var opt = document.createElement('option');
+                opt.value = s.idCategorie;
+                opt.textContent = s.libelleCate;
+                if (selectedId !== '' && String(selectedId) === String(s.idCategorie)) opt.selected = true;
+                subSelect.appendChild(opt);
+            });
+        }
+
+        function onCategoryChange(){
+            var cat = categorySelect.value;
+            var filtered;
+            if (cat === '') {
+                // pas de catégorie sélectionnée => afficher toutes les sous-catégories
+                filtered = allSubcats;
+            } else {
+                filtered = allSubcats.filter(function(s){ return String(s.idCategorieParent) === String(cat); });
+            }
+            // conserver la sous-catégorie sélectionnée si elle appartient au nouveau jeu
+            var currentSub = subSelect.value;
+            var stillExists = filtered.some(function(s){ return String(s.idCategorie) === String(currentSub); });
+            var keep = stillExists ? currentSub : '';
+            populateSubOptions(filtered, keep);
+        }
+
+        function onSubChange(){
+            var sub = subSelect.value;
+            if (!sub) return;
+            var found = allSubcats.find(function(s){ return String(s.idCategorie) === String(sub); });
+            if (found) {
+                // pré-sélectionner la catégorie parente
+                categorySelect.value = found.idCategorieParent || '';
+                // et déclencher la mise à jour des options (pour afficher uniquement les sous-cat de cette catégorie)
+                onCategoryChange();
+                // s'assurer que la sous-catégorie précédemment sélectionnée reste sélectionnée
+                subSelect.value = sub;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+            if (!categorySelect || !subSelect) return;
+            categorySelect.addEventListener('change', onCategoryChange);
+            subSelect.addEventListener('change', onSubChange);
+            // initialiser l'affichage des sous-catégories selon la catégorie déjà sélectionnée
+            onCategoryChange();
+        });
+    })();
+    </script>
+
     <?php
         // Construction dynamique de la requête produits selon les filtres
-        $sql = "SELECT p.*, c.libelleCate 
-                FROM PRODUIT p
-                LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie";
+        $sql = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate
+            FROM PRODUIT p
+            LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+            LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie";
         $where = [];
         $params = [];
 
-        // Priorité : si une sous-catégorie est fournie et valide (id >= 1000), l'utiliser.
+        // Filtrage par catégorie / sous-catégorie :
+        // - si une sous-catégorie est fournie, filtrer sur cette sous-catégorie exacte
+        // - sinon si une catégorie est fournie, retourner les produits appartenant soit à cette catégorie,
+        //   soit à ses sous-catégories (c.idCategorieParent = :idCate)
         if ($selSubcategory !== '') {
-            if ($selSubcategory >= 1000) {
-                $where[] = "p.idCategorie = :idSubCate";
-                $params[':idSubCate'] = $selSubcategory;
-            }
+            $where[] = "p.idCategorie = :idSubCate";
+            $params[':idSubCate'] = $selSubcategory;
         } elseif ($selCategory !== '') {
-            // sinon utiliser la catégorie (id <= 999)
-            if ($selCategory <= 999) {
-                $where[] = "p.idCategorie = :idCate";
-                $params[':idCate'] = $selCategory;
-            }
+            $where[] = "(c.idCategorie = :idCate OR c.idCategorieParent = :idCate)";
+            $params[':idCate'] = $selCategory;
         }
 
         if ($selRegion !== '') {
@@ -154,6 +242,12 @@
         if ($priceMax !== '') {
             $where[] = "p.prixProduit <= :priceMax";
             $params[':priceMax'] = $priceMax;
+        }
+
+        // Filtre par nom (recherche texte) si fourni
+        if ($q !== '') {
+            $where[] = "p.libelleProduit LIKE :q";
+            $params[':q'] = "%$q%";
         }
 
         if (!empty($where)) {
@@ -174,7 +268,8 @@
         $results = $pdostat->fetchAll(PDO::FETCH_ASSOC);
 
         echo '
-            <section class="products-section" id="catalogue">';
+            <section class="products-section" id="catalogue">
+                <h2>Catalogue</h2><br>';
 
         if (empty($results)) {
             // Aucun produit trouvé selon les filtres
@@ -192,19 +287,34 @@
                 $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
                 $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
                 $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
-                $categorieProduit = htmlspecialchars($ligne['libelleCate']);
+                // Si la catégorie a un parent, on veut afficher le libellé du parent
+                $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
+                $categorieProduit = '';
+                if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] !== null && $ligne['parentLibelleCate'] !== '') {
+                    $categorieProduit = $ligne['parentLibelleCate'];
+                } else {
+                    // Si pas de parent, utiliser la catégorie courante
+                    $categorieProduit = $sousCategorieProduit;
+                }
+                $categorieProduit = htmlspecialchars($categorieProduit);
+                $sousCategorieProduit = htmlspecialchars($sousCategorieProduit);
                 $photoProduit = htmlspecialchars($ligne['photoProduit']);
                 $noteMoyenne = $ligne['noteMoyenne'];
 
                 // Calcul des étoiles de la note moyenne
                 $stars = '';
                 for ($i = 1; $i <= 5; $i++) {
-                    if ($i <= $noteMoyenne) {
-                        $stars .= '<span class="star">★</span>';
+                    if ($i <= $noteMoyenne * 5) {
+                        if ($i - 0.5 <= $noteMoyenne * 5 && $noteMoyenne * 5 < $i) {
+                            $stars .= '<span class="star-half">★</span>';
+                        } else {
+                            $stars .= '<span class="star">★</span>';
+                        }
                     } else {
                         $stars .= '<span class="star-empty">★</span>';
                     }
                 }
+
 
                 // Affichage dynamique du produit
                 echo '
@@ -213,9 +323,10 @@
                         <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
                         <p class="product-price">' . $prixProduit . ' €</p>
                         <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
+                        <p class="product-category">Sous-catégorie : ' . $sousCategorieProduit . '</p>
                         <p class="product-description">' . $descriptionProduit . '</p>
                         <div class="product-rating">
-                            ' . $stars . '
+                            ' . $stars . ' ('. ($noteMoyenne*5) .')
                         </div>
                         <a href="#buy" class="btn-buy">Acheter</a>
                         <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
@@ -229,7 +340,7 @@
         echo '
             </section>';
     ?>
-    </div> <!-- .page-content -->
+    </div>
 
     <?php include 'include/footer.php'; ?>
 </body>

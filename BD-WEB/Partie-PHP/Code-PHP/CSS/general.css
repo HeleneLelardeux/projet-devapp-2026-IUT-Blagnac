@@ -18,3 +18,13 @@ header {
     top: 0;
     z-index: 50;
 }
+
+.btn-remove {
+    cursor: pointer;
+    color: #6c757d; 
+    transition: color 0.2s ease-in-out;
+}
+
+.btn-remove:hover {
+    color: #dc3545;
+}

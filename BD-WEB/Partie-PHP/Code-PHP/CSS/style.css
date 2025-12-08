@@ -1,0 +1,41 @@
+/* Style du tableau commandes */
+table {
+    width: 80%;               /* plus grand : occupe 80% de la largeur */
+    margin: 30px auto;        /* auto = centre horizontalement */
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+    font-size: 16px;          /* texte un peu plus grand */
+}
+
+/* En-tête du tableau */
+table thead {
+    background-color: #1E3A8A; /* bleu foncé */
+    color: #ffffff;            /* texte blanc */
+}
+
+table th, table td {
+    padding: 12px;             /* plus d’espace dans les cellules */
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+/* Alternance des lignes */
+table tbody tr:nth-child(even) {
+    background-color: #f0f8ff;
+}
+
+table tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+/* Survol des lignes */
+table tbody tr:hover {
+    background-color: #cce7ff;
+    cursor: pointer;
+}
+
+/* Mettre en valeur le total */
+table td strong {
+    color: #1E3A8A;
+    font-weight: bold;
+}

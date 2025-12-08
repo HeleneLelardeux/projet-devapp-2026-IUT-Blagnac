@@ -12,11 +12,8 @@ session_start();
         echo "<br> </br>";
         echo "<center><h2>".htmlentities($_GET['msgErreur'])."</h2></center>" ; }
     else { 
-        echo "<br> </br>";
         echo "<h2> <center>";
         echo $accueilDef;
-        echo "<br>"; 
-        echo "</br>";
         echo "</center> </h2>";
     }
 ?>
@@ -81,14 +78,20 @@ session_start();
                 <!-- Register Form -->
                 <form class="register-form" method="POST" action="TraitCreation.php" style="display: none;">
                     <div class="form-group">
-                        <label for="reg-name">Nom complet</label>
-                        <input type="text" id="reg-name" name="reg-name" placeholder="Votre nom" required>
+                        <label for="reg-fullname">Nom</label>
+                        <input type="text" id="reg-fullname" name="reg-fullname" placeholder="Votre nom" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="reg-email">Identifiant</label>
-                        <input type="text" id="reg-email" name="reg-email" placeholder="identifiant" required>
+                        <label for="reg-username">Prenom</label>
+                        <input type="text" id="reg-username" name="reg-username" placeholder="Votre prenom" required>
                     </div>
+
+                    <div class="form-group">
+                        <label for="reg-email">Adresse email</label>
+                        <input type="text" id="reg-email" name="reg-email" placeholder="Adresse email" required>
+                    </div>
+                    
 
                        <div class="form-group">
                                   <label for="reg-password">Mot de passe</label>
@@ -160,8 +163,5 @@ session_start();
         });
     </script>
 </body>
-
-<br>
-<a href="Compte.php">chemin rapide vers compte</a>
 
 </html>

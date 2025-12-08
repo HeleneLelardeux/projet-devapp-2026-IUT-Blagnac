@@ -25,7 +25,6 @@
 
 /* Image Gallery */
 .image-gallery {
-    position: sticky;
     top: 6rem;
     align-self: start;
 }
@@ -36,7 +35,7 @@
     object-fit: cover;
     border-radius: 0.5rem;
     background: #f3f4f6;
-    margin-bottom: 1rem;
+    border: 1px solid black;
 }
 
 /* Product Info */
