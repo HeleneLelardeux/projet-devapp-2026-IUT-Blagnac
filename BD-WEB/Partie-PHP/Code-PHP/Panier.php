@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon Panier - Arcania</title>
+    <title>Arcania - Mon Panier</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="CSS/general.css">
@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         .cart-item { 
             display: flex; 
             align-items: center; 
-            border-bottom: 1px solid  
+            border-bottom: 1px solid #dee2e6;
             padding: 15px 0; 
             gap: 20px;
         }
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         .item-quantity { width: 100px; }
         .cart-summary { 
             margin-top: 30px; 
-            border-top: 2px solid 
+            border-top: 2px solid #dee2e6;
             padding-top: 15px; 
             text-align: right;
         }
@@ -131,7 +131,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
         .btn-checkout {
             padding: 12px 25px;
-            background-color:
             color: white;
             border: none;
             border-radius: 5px;

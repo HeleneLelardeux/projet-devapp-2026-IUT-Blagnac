@@ -54,7 +54,7 @@
             $pdostat->execute();
 
             echo '
-                    <div class="products-grid">';
+                    <div class="products-gridI">';
 
             // Boucler à travers les résultats
             while ($ligne = $pdostat->fetch()) {

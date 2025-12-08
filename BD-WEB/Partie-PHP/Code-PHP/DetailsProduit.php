@@ -22,7 +22,9 @@ if (isset($_GET['idProduit'])) {
         // Récupérer les informations du produit
         $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
         $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
-        $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' ');
+        $prixUnitaire = $ligne['prixProduit']; // prix brut non formaté
+        $sousTotal = $prixUnitaire * 1; // quantité par défaut = 1
+        $sousTotal = number_format($sousTotal, 2, ',', ' ');
         $stockProduit = $ligne['stockProduit'];
         $photoProduit = htmlspecialchars($ligne['photoProduit']);
         $noteMoyenne = $ligne['noteMoyenne'];
@@ -56,7 +58,7 @@ if (isset($_GET['idProduit'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $libelleProduit; ?> - Arcania</title>
+    <title>Arcania - <?php echo $libelleProduit; ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <!-- CSS général des pages -->
@@ -89,7 +91,7 @@ if (isset($_GET['idProduit'])) {
                 </div>
 
                 <div class="price-section">
-                    <p class="price">Prix unitaire: <?php echo $prixProduit; ?> €</p>
+                    <p class="price">Prix unitaire : <?php echo $prixUnitaire; ?> €</p>
                     <p class="stock-status <?php echo ($stockProduit > 0) ? 'in-stock' : 'out-of-stock'; ?>">
                         <?php echo ($stockProduit > 0) ? 'En stock' : 'Rupture de stock'; ?>
                     </p>
@@ -134,21 +136,21 @@ if (isset($_GET['idProduit'])) {
                     </div>
                 </div>
 
-                <!-- Show variants only if the product category is "Potion et Elixirs" -->
+                <!-- Visible que pour "Potions et Élixirs" -->
                 <?php if ($categorieProduit === 'Potions et Élixirs') { ?>
                     <div class="variants-section"> 
                         <h3>Variantes disponibles:</h3>
                         <div class="variant-option">
                             <input type="radio" id="variant1" name="variant" value="standard" checked> 
-                            <label for="variant1">Type 1 - Standard</label>
+                            <label for="variant1">Standard - Mineur</label>
                         </div> 
                         <div class="variant-option"> 
                             <input type="radio" id="variant2" name="variant" value="premium"> 
-                            <label for="variant2">Type 2 - Premium</label> 
+                            <label for="variant2">Premium - Majeur</label> 
                         </div> 
                         <div class="variant-option"> 
                             <input type="radio" id="variant3" name="variant" value="deluxe"> 
-                            <label for="variant3">Type 3 - Deluxe</label> 
+                            <label for="variant3">Deluxe - Suprême</label> 
                         </div>
                     </div>
                 <?php } ?>
@@ -163,8 +165,7 @@ if (isset($_GET['idProduit'])) {
                         </div>
 
                         <div class="total-section">
-                            <p>Prix Unitaire:</p>
-                            <p class="total-price"><?php echo $prixProduit; ?> €</p>
+                            <p>Sous-total: <span class="total-price"><?php echo $sousTotal; ?> €</span></p>
                         </div>
                     </div>
 
@@ -178,6 +179,23 @@ if (isset($_GET['idProduit'])) {
             </div>
         </div>
     </div>
+    <script>
+        const quantiteInput = document.querySelector('.quantity-input');
+        const totalSpan = document.querySelector('.total-price');
+
+        // prix brut NON formaté (nombre réel)
+        const prixUnitaire = <?php echo $ligne['prixProduit']; ?>;
+
+        quantiteInput.addEventListener('input', () => {
+            let qte = parseInt(quantiteInput.value);
+            if (!qte || qte < 1) qte = 1;
+
+            let total = (prixUnitaire * qte).toFixed(2);
+            total = total.replace('.', ','); // format français
+
+            totalSpan.textContent = total + " €";
+        });
+    </script>
 </body>
 
 <link rel="stylesheet" href="CSS/footer.css">

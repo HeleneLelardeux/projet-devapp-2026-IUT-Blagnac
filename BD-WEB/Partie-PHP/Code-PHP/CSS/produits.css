@@ -7,8 +7,9 @@
 
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18.75rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(18.75rem, auto));
     gap: 1.5rem;
+    justify-content: left;
 }
 
 .product-card {

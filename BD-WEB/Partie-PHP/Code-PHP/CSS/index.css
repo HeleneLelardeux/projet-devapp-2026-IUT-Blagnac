@@ -73,6 +73,12 @@
     padding: 0 1rem 3rem;
 }
 
+.products-gridI {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18.75rem, auto));
+    gap: 1.5rem;
+    justify-content: center;
+}
 
 /* Responsive */
 
