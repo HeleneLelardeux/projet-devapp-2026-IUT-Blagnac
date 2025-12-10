@@ -736,6 +736,59 @@ INSERT INTO UTILISATEUR (idUser, mdpUser, emailUser, roleUser, dateCreationUser)
 (49, LEFT('$2y$10$admin4abcdefghijklmnopqr',25), 'admin4@example.com', 'administrateur', '2025-01-31'),
 (50, LEFT('$2y$10$admin5abcdefghijklmnopqr',25), 'admin5@example.com', 'administrateur', '2025-01-31');
 
+/* ============================================================
+   // LES INSERT : CLIENT
+   ============================================================ */
+
+INSERT INTO CLIENT 
+(idClient, CivilitéClient, NomClient, PrenomClient, TelClient, DatenClient, NumAdrClient, VoieAdrClient, CompAdrClient, CodePosteAdrClient, VilleClient, pointsFideliteClient, idUser)
+VALUES
+(1, 'M.', 'Dupont', 'Jean', '0612345678', '1985-03-12', 12, 'Rue de la Paix', NULL, '75001', 'Paris', 34, 1),
+(2, 'Mme', 'Martin', 'Sophie', '0623456789', '1990-07-22', 8, 'Avenue Victor Hugo', 'Appt 3', '75116', 'Paris', 12, 2),
+(3, 'M.', 'Bernard', 'Luc', '0634567890', '1978-11-05', 15, 'Boulevard Saint-Germain', NULL, '75005', 'Paris', 56, 3),
+(4, 'Mme', 'Petit', 'Claire', '0645678901', '1995-02-17', 22, 'Rue de la République', NULL, '69001', 'Lyon', 20, 4),
+(5, 'M.', 'Durand', 'Pierre', '0656789012', '1982-08-30', 3, 'Rue de la Liberté', NULL, '13001', 'Marseille', 45, 5),
+(6, 'Mme', 'Lefevre', 'Emma', '0667890123', '1993-12-11', 7, 'Rue Lafayette', NULL, '69002', 'Lyon', 5, 6),
+(7, 'M.', 'Moreau', 'Antoine', '0678901234', '1980-06-25', 18, 'Rue Nationale', NULL, '59000', 'Lille', 60, 7),
+(8, 'Mme', 'Simon', 'Julie', '0689012345', '1992-09-10', 5, 'Rue de la Gare', NULL, '44000', 'Nantes', 22, 8),
+(9, 'M.', 'Michel', 'Julien', '0690123456', '1987-04-03', 10, 'Avenue de la République', NULL, '31000', 'Toulouse', 15, 9),
+(10, 'Mme', 'Thomas', 'Laura', '0601234567', '1991-01-20', 14, 'Rue Victor Hugo', NULL, '67000', 'Strasbourg', 8, 10),
+(11, 'M.', 'Robert', 'Alexandre', '0612345670', '1984-10-14', 11, 'Boulevard Voltaire', NULL, '75011', 'Paris', 50, 11),
+(12, 'Mme', 'Richard', 'Camille', '0623456781', '1996-05-29', 6, 'Rue de Lille', NULL, '59000', 'Lille', 30, 12),
+(13, 'M.', 'Petit', 'Hugo', '0634567892', '1988-07-12', 9, 'Avenue Jean Jaurès', NULL, '75019', 'Paris', 12, 13),
+(14, 'Mme', 'Durand', 'Manon', '0645678903', '1994-03-03', 4, 'Rue des Fleurs', NULL, '13002', 'Marseille', 27, 14),
+(15, 'M.', 'Lemoine', 'Thomas', '0656789014', '1983-12-18', 2, 'Rue Carnot', NULL, '69003', 'Lyon', 42, 15),
+(16, 'Mme', 'Faure', 'Chloé', '0667890125', '1997-09-07', 13, 'Rue de la Paix', NULL, '75002', 'Paris', 7, 16),
+(17, 'M.', 'Mercier', 'David', '0678901236', '1981-11-21', 17, 'Boulevard de la République', NULL, '13003', 'Marseille', 35, 17),
+(18, 'Mme', 'Garnier', 'Marie', '0689012347', '1995-06-02', 19, 'Rue des Lilas', NULL, '44000', 'Nantes', 18, 18),
+(19, 'M.', 'Chevalier', 'Nicolas', '0690123458', '1986-08-14', 20, 'Avenue du Général Leclerc', NULL, '75014', 'Paris', 40, 19),
+(20, 'Mme', 'François', 'Sarah', '0601234569', '1993-04-26', 16, 'Rue de l’Église', NULL, '69004', 'Lyon', 11, 20),
+(21, 'M.', 'Blanc', 'Maxime', '0612345671', '1982-02-09', 12, 'Rue des Champs', NULL, '31000', 'Toulouse', 28, 21),
+(22, 'Mme', 'Gauthier', 'Elodie', '0623456782', '1990-07-15', 8, 'Boulevard Saint-Michel', NULL, '75006', 'Paris', 22, 22),
+(23, 'M.', 'Garcia', 'Vincent', '0634567893', '1989-01-30', 21, 'Rue du Château', NULL, '13004', 'Marseille', 16, 23),
+(24, 'Mme', 'Roux', 'Julie', '0645678904', '1992-10-10', 23, 'Rue des Acacias', NULL, '69005', 'Lyon', 9, 24),
+(25, 'M.', 'David', 'Kevin', '0656789015', '1985-05-05', 24, 'Rue Pasteur', NULL, '59001', 'Lille', 33, 25),
+(26, 'Mme', 'Bertrand', 'Inès', '0667890126', '1991-11-19', 25, 'Rue Victor Hugo', NULL, '67001', 'Strasbourg', 14, 26),
+(27, 'M.', 'Morel', 'Julien', '0678901237', '1983-03-22', 26, 'Rue de Lyon', NULL, '44001', 'Nantes', 20, 27),
+(28, 'Mme', 'Laurent', 'Camille', '0689012348', '1994-12-28', 27, 'Boulevard de l’Indépendance', NULL, '75020', 'Paris', 31, 28),
+(29, 'M.', 'Simon', 'Romain', '0690123459', '1987-06-11', 28, 'Rue de la Gare', NULL, '31001', 'Toulouse', 19, 29),
+(30, 'Mme', 'Michel', 'Lucie', '0601234570', '1996-09-04', 29, 'Rue des Jardins', NULL, '13005', 'Marseille', 25, 30),
+(31, 'M.', 'Lefevre', 'Paul', '0612345672', '1980-01-18', 30, 'Avenue des Champs-Élysées', NULL, '75008', 'Paris', 37, 31),
+(32, 'Mme', 'Moreau', 'Alice', '0623456783', '1993-07-23', 31, 'Rue du Moulin', NULL, '69006', 'Lyon', 13, 32),
+(33, 'M.', 'Girard', 'Marc', '0634567894', '1988-11-01', 32, 'Boulevard de la Liberté', NULL, '59002', 'Lille', 21, 33),
+(34, 'Mme', 'Andre', 'Léa', '0645678905', '1995-03-14', 33, 'Rue de Paris', NULL, '44002', 'Nantes', 7, 34),
+(35, 'M.', 'Lemoine', 'Damien', '0656789016', '1984-08-20', 34, 'Rue Jean Jaurès', NULL, '13006', 'Marseille', 29, 35),
+(36, 'Mme', 'Fabre', 'Julie', '0667890127', '1992-05-07', 35, 'Rue Victor Hugo', NULL, '67002', 'Strasbourg', 5, 36),
+(37, 'M.', 'Gautier', 'Sébastien', '0678901238', '1986-12-12', 36, 'Rue Lafayette', NULL, '69007', 'Lyon', 18, 37),
+(38, 'Mme', 'Perrin', 'Émilie', '0689012349', '1994-09-17', 37, 'Rue des Fleurs', NULL, '75003', 'Paris', 27, 38),
+(39, 'M.', 'Renaud', 'Olivier', '0690123460', '1989-02-02', 38, 'Rue de la Paix', NULL, '31002', 'Toulouse', 10, 39),
+(40, 'Mme', 'Blanchard', 'Julie', '0601234571', '1991-06-29', 39, 'Rue de l’Église', NULL, '13007', 'Marseille', 22, 40),
+(41, 'M.', 'Carre', 'Julien', '0612345673', '1983-09-09', 40, 'Boulevard Voltaire', NULL, '75010', 'Paris', 38, 41),
+(42, 'Mme', 'Chevalier', 'Clara', '0623456784', '1990-12-21', 41, 'Rue de Lyon', NULL, '69008', 'Lyon', 16, 42),
+(43, 'M.', 'Garnier', 'Alexis', '0634567895', '1987-04-30', 42, 'Rue de la République', NULL, '13008', 'Marseille', 24, 43),
+(44, 'Mme', 'Fernandez', 'Camille', '0645678906', '1995-08-12', 43, 'Rue des Lilas', NULL, '44003', 'Nantes', 19, 44),
+(45, 'M.', 'Dupuis', 'Mathieu', '0656789017', '1985-11-27', 44, 'Rue Pasteur', NULL, '59003', 'Lille', 32, 45);
+
 
 /* ============================================================
    // LES INSERT : COMMANDES (100) — placées après les INSERT UTILISATEURS
