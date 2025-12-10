@@ -523,82 +523,68 @@ INSERT INTO PRODUIT VALUES
 /* ============================================================
    // LES INSERT : PRODUITS_APPARENTES
    ============================================================ */
-/*
-   Relations logiques entre produits similaires/recommandés
-*/
--- Épées Enchantées (1001)
-INSERT INTO PRODUITS_APPARENTES VALUES
-(2001, 2002, TRUE),
-(2001, 2003, TRUE),
-(2001, 2004, TRUE),
-(2001, 2005, TRUE),
-(2002, 2003, TRUE),
-(2002, 2004, TRUE),
-(2002, 2005, TRUE),
-(2003, 2004, TRUE),
-(2003, 2005, TRUE),
-(2004, 2005, TRUE);
+/* ============================================================
+   INSERT : PRODUITS_APPARENTES (ids réels 1 à 38)
+   ============================================================ */
 
--- Armures (1003–1004)
+/* Épées Enchantées (produits 1–6) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2006, 2007, TRUE),
-(2008, 2009, TRUE);
+(1, 2, TRUE),
+(1, 3, TRUE),
+(1, 4, TRUE),
+(1, 5, TRUE),
+(2, 3, TRUE),
+(2, 4, TRUE),
+(2, 5, TRUE),
+(3, 4, TRUE),
+(3, 5, TRUE),
+(4, 5, TRUE);
 
--- Artéfacts Divins (1005)
+/* Arcs (produits 7–10) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2010, 2011, TRUE);
+(7, 8, TRUE),
+(9, 10, TRUE);
 
--- Arcs (1007–1008)
+/* Armures (produits 11–18) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2012, 2013, TRUE),
-(2013, 2014, TRUE),
-(2012, 2014, TRUE);
+(11, 12, TRUE),
+(13, 14, TRUE),
+(15, 16, TRUE),
+(17, 18, TRUE);
 
--- Potions (1009–1010)
+/* Bijoux magiques (produits 19–25) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2015, 2016, TRUE),
-(2017, 2018, TRUE);
+(19, 20, TRUE),
+(20, 21, TRUE),
+(21, 22, TRUE),
+(22, 23, TRUE),
+(23, 24, TRUE),
+(24, 25, TRUE);
 
--- Tomes / Grimoires (1011–1012)
+/* Grimoires (produits 26–28) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2019, 2020, TRUE),
-(2021, 2020, TRUE),
-(2019, 2021, TRUE);
+(26, 27, TRUE),
+(27, 28, TRUE),
+(26, 28, TRUE);
 
--- Instruments (1013–1014)
+/* Instruments (produits 29–32) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2022, 2023, TRUE),
-(2022, 2024, TRUE),
-(2022, 2025, TRUE),
-(2023, 2024, TRUE),
-(2023, 2025, TRUE),
-(2024, 2025, TRUE);
+(29, 30, TRUE),
+(29, 31, TRUE),
+(29, 32, TRUE),
+(30, 31, TRUE),
+(30, 32, TRUE),
+(31, 32, TRUE);
 
--- Baguettes & Sceptres (1015–1016)
+/* Artefacts / baguettes (produits 33–35) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2026, 2027, TRUE),
-(2026, 2028, TRUE),
-(2026, 2029, TRUE),
-(2027, 2028, TRUE),
-(2027, 2029, TRUE),
-(2028, 2029, TRUE),
+(33, 34, TRUE),
+(33, 35, TRUE),
+(34, 35, TRUE);
 
-(2030, 2031, TRUE),
-(2030, 2032, TRUE),
-(2030, 2033, TRUE),
-(2031, 2032, TRUE),
-(2031, 2033, TRUE),
-(2032, 2033, TRUE);
-
--- Talismans & Amulettes (1017–1018)
+/* Objets maudits (produits 36–37) */
 INSERT INTO PRODUITS_APPARENTES VALUES
-(2034, 2035, TRUE),
-(2034, 2036, TRUE),
-(2035, 2036, TRUE);
-
--- Objets Maudits (1019–1020)
-INSERT INTO PRODUITS_APPARENTES VALUES
-(2037, 2038, TRUE);
+(36, 37, TRUE);
 
 
 
@@ -608,58 +594,62 @@ INSERT INTO PRODUITS_APPARENTES VALUES
 /*
    Définition des produits composés d'autres produits
 */
--- Armes Légendaires : chaque épée contient un fragment d'une autre
-INSERT INTO COMPOSITION_PRODUIT VALUES
-(2001, 2002, 1),
-(2002, 2003, 1),
-(2003, 2004, 1),
-(2004, 2005, 1);
+/* ============================================================
+   INSERT : COMPOSITION_PRODUIT (ids 1 à 38)
+   ============================================================ */
 
--- Armures
+/* Armes Légendaires : chaque épée contient un fragment d'une autre */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2006, 2008, 1),
-(2007, 2009, 1);
+(1, 2, 1),
+(2, 3, 1),
+(3, 4, 1),
+(4, 5, 1);
 
--- Artéfacts Divins
+/* Armures */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2010, 2011, 1);
+(11, 13, 1),
+(12, 14, 1);
 
--- Arcs mystiques
+/* Artéfacts Divins */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2012, 2013, 1),
-(2013, 2014, 1);
+(19, 20, 1);
 
--- Potions
+/* Arcs */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2016, 2015, 1),
-(2017, 2018, 1);
+(7, 8, 1),
+(8, 9, 1);
 
--- Tomes / Grimoires
+/* Potions (à adapter selon tes vrais IDs potion) */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2019, 2021, 1),
-(2020, 2021, 1);
+(16, 15, 1),
+(17, 18, 1);
 
--- Instruments enchantés
+/* Tomes / Grimoires */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2023, 2022, 1),
-(2024, 2022, 1),
-(2025, 2022, 1);
+(26, 28, 1),
+(27, 28, 1);
 
--- Baguettes et Sceptres
+/* Instruments enchantés */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2030, 2026, 1),
-(2031, 2027, 1),
-(2032, 2028, 1),
-(2033, 2029, 1);
+(30, 29, 1),
+(31, 29, 1),
+(32, 29, 1);
 
--- Amulettes / Talismans
+/* Baguettes et Sceptres */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2034, 2036, 1),
-(2035, 2036, 1);
+(33, 26, 1),
+(34, 27, 1),
+(35, 28, 1),
+(36, 29, 1);
 
--- Objets Maudits
+/* Talismans */
 INSERT INTO COMPOSITION_PRODUIT VALUES
-(2037, 2038, 1);
+(34, 36, 1),
+(35, 36, 1);
+
+/* Objets Maudits */
+INSERT INTO COMPOSITION_PRODUIT VALUES
+(36, 37, 1);
 
 /* ============================================================
    INSERT : REGROUPEMENT (exemples) A VALIDER
