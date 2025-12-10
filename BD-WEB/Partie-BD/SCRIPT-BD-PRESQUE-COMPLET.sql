@@ -968,6 +968,20 @@ SET idPaiement = idCommande
 WHERE idPaiement IS NULL;
 
 
+-- conserver les info pariments pour 10 clients
+INSERT INTO CARTE_BANCAIRE 
+(cardToken, cardLast4, cardBrand, titulaireCarte, dateExp, idClient, dateAjout, isActive)
+VALUES
+('tok_1A2B3C4D', '1234', 'Visa', 'Alice Dupont', '12/25', 1, CURDATE(), 1),
+('tok_2B3C4D5E', '5678', 'MasterCard', 'Bob Martin', '11/24', 2, CURDATE(), 1),
+('tok_3C4D5E6F', '9012', 'Visa', 'Carole Petit', '08/26', 3, CURDATE(), 1),
+('tok_4D5E6F7G', '3456', 'American Express', 'David Laurent', '05/25', 4, CURDATE(), 1),
+('tok_5E6F7G8H', '7890', 'MasterCard', 'Emma Girard', '09/27', 5, CURDATE(), 1),
+('tok_6F7G8H9I', '2345', 'Visa', 'François Moreau', '07/25', 6, CURDATE(), 1),
+('tok_7G8H9I0J', '6789', 'Visa', 'Gabriel Lefevre', '03/26', 7, CURDATE(), 1),
+('tok_8H9I0J1K', '0123', 'MasterCard', 'Hélène Dubois', '10/24', 8, CURDATE(), 1),
+('tok_9I0J1K2L', '4567', 'Visa', 'Isabelle Roche', '06/25', 9, CURDATE(), 1),
+('tok_0J1K2L3M', '8901', 'American Express', 'Julien Bernard', '01/26', 10, CURDATE(), 1);
 
 
 
