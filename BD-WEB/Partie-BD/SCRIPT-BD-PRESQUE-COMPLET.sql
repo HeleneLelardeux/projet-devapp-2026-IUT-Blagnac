@@ -201,6 +201,10 @@ CREATE TABLE CARTE_BANCAIRE (
     FOREIGN KEY (idClient) REFERENCES CLIENT(idClient)
 );
 
+ALTER TABLE CARTE_BANCAIRE 
+MODIFY idCarte INT NOT NULL AUTO_INCREMENT;
+
+
 /* ============================================================
    // LES INSERT
    ============================================================ */
