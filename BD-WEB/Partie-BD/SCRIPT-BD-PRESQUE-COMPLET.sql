@@ -918,71 +918,29 @@ avant la section "LES CONTRAINTES CHECK".*/
    Quantité = 3 si n%7=0, 2 si n%5=0, sinon 1
    PrixUnitaire et sousTotal récupérés depuis PRODUIT
    ============================================================ */
-WITH RECURSIVE seq AS (
-  SELECT 1 AS n
-  UNION ALL
-  SELECT n + 1 FROM seq WHERE n < 500
-)
 INSERT INTO LIGNE_COMMANDE (idLigneCommande, quantite, prixUnitaire, sousTotal, idCommande, idProduit)
 SELECT
-  n AS idLigneCommande,
-  CASE WHEN (n % 7) = 0 THEN 3 WHEN (n % 5) = 0 THEN 2 ELSE 1 END AS quantite,
-  p.prixProduit AS prixUnitaire,
-  (CASE WHEN (n % 7) = 0 THEN 3 WHEN (n % 5) = 0 THEN 2 ELSE 1 END) * p.prixProduit AS sousTotal,
-  FLOOR((n - 1) / 5) + 1 AS idCommande,
-  MOD(n - 1, 80) + 1 AS idProduit
-FROM seq
-JOIN PRODUIT p ON p.idProduit = MOD(seq.n - 1, 80) + 1
-ORDER BY n;
-
--- OU ALORS
-/*
-Je fournis un petit script Python qui génère 500 INSERT explicites (100 commandes × ~5 lignes) et les insère juste avant la section "LES CONTRAINTES CHECK" de ton fichier actif. Exécute-le depuis le terminal Linux de ton projet.*/
-
-/* # Génère des INSERT explicites pour LIGNE_COMMANDE et les insère dans Script-SQL-V3.txt
-# Usage : python3 generate_ligne_commande.py
-# Placez ce fichier n'importe où et lancez-le; il modifie directement le fichier actif.
-import re
-from decimal import Decimal
-from pathlib import Path
-
-SRC = Path("/home/etudiant/Téléchargements/sae-3-01-devapp-2025-2026-g2b_2/BD-WEB/Partie-BD/Script-SQL-V3.txt")
-txt = SRC.read_text(encoding="utf-8")
-
-# Récupère prix des produits depuis les lignes INSERT INTO PRODUIT VALUES(...)
-pat = re.compile(
-    r"INSERT INTO PRODUIT VALUES\s*\(\s*(\d+)\s*,\s*'(?:[^']|'')*'\s*,\s*'(?:[^']|'')*'\s*,\s*([0-9]+\.[0-9]{2})",
-    re.MULTILINE
-)
-prices = {int(m.group(1)): Decimal(m.group(2)) for m in pat.finditer(txt)}
-
-# Génère 500 INSERTs explicites
-lines = []
-lines.append("/* ============================================================\n   INSERT : LIGNE_COMMANDE (500 lignes explicites)\n   Généré automatiquement\n   ============================================================ */\n")
-for n in range(1, 501):
-    quantite = 3 if (n % 7) == 0 else 2 if (n % 5) == 0 else 1
-    idCommande = ((n - 1) // 5) + 1
-    idProduit = ((n - 1) % 80) + 1
-    prix = prices.get(idProduit, Decimal("0.00"))
-    sous = prix * quantite
-    lines.append(
-        f"INSERT INTO LIGNE_COMMANDE (idLigneCommande, quantite, prixUnitaire, sousTotal, idCommande, idProduit) VALUES "
-        f"({n}, {quantite}, {prix:.2f}, {sous:.2f}, {idCommande}, {idProduit});\n"
-    )
-
-insertion_block = "".join(lines) + "\n"
-
-# Insère avant la section LES CONTRAINTES CHECK si trouvée, sinon ajoute à la fin
-marker = "/* ============================================================\n   // LES CONTRAINTES CHECK"
-pos = txt.find(marker)
-if pos != -1:
-    new_txt = txt[:pos] + insertion_block + txt[pos:]
-else:
-    new_txt = txt + "\n" + insertion_block
-
-SRC.write_text(new_txt, encoding="utf-8")
-print("OK: 500 INSERTs générés et insérés dans", SRC)*/
-
+    n AS idLigneCommande,
+    CASE WHEN (n % 7) = 0 THEN 3
+         WHEN (n % 5) = 0 THEN 2
+         ELSE 1 END AS quantite,
+    p.prixProduit AS prixUnitaire,
+    (CASE WHEN (n % 7) = 0 THEN 3
+          WHEN (n % 5) = 0 THEN 2
+          ELSE 1 END) * p.prixProduit AS sousTotal,
+    FLOOR((n - 1) / 5) + 1 AS idCommande,
+    MOD(n - 1, 80) + 1 AS idProduit
+FROM (
+    SELECT @row := @row + 1 AS n
+    FROM (SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0
+          UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0) t1,
+         (SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0
+          UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0 UNION ALL SELECT 0) t2,
+         (SELECT @row := 0) r
+    LIMIT 500
+) numbers
+JOIN PRODUIT p ON p.idProduit = MOD(numbers.n - 1, 80) + 1
+ORDER BY numbers.n;
 
 /* CONSIGNE : J'ai oublé de le préciser mais Il sera nécessaire pour les commandes de conserver les règlements (paiements)*/
 /* Ceci est un bloc qui crée les paiements à partir des commandes insérées puis lie chaque commande à son paiement. Colle/merge ce patch dans ton fichier actif (après le bloc INSERT INTO COMMANDE et avant l'INSERT des LIGNE_COMMANDE).*/
