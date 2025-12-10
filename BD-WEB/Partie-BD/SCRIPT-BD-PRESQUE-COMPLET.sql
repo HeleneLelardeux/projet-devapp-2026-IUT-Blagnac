@@ -134,7 +134,7 @@ CREATE TABLE PRODUIT (
     tailleProduit VARCHAR(50) NOT NULL,
     regionOrigine VARCHAR(100) NOT NULL,
     photoProduit LONGBLOB NOT NULL,
-    noteMoyenne DECIMAL(3,2) DEFAULT 0.00,
+    noteMoyenne DECIMAL(3,1) DEFAULT 0.00,
     idCategorie INT,
     FOREIGN KEY (idCategorie) REFERENCES CATEGORIE(idCategorie)
 );
