@@ -118,6 +118,21 @@ class PRODUITS_APPARENTES {
   +symetrie : BOOLEAN
 }
 
+class CARTE_BANCAIRE {
+  +idCarte : INT <<PK>>
+  +cardToken : VARCHAR(100)
+  +cardLast4 : CHAR(4)
+  +cardBrand : VARCHAR(30)
+  +titulaireCarte : VARCHAR(100)
+  +dateExp : VARCHAR(7)
+  +idClient : INT <<FK>>
+  +dateAjout : DATE
+  +isActive : BOOLEAN
+}
+
+' Relation avec CLIENT
+Client "1" -- "0..*" CARTE_BANCAIRE : possède
+
 
 Utilisateur "1" -- "0..*" Client
 Client "1" -- "0..*" Adresse_Livraison
