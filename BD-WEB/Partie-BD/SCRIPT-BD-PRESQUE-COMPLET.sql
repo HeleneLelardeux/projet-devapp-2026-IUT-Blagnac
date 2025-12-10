@@ -205,6 +205,60 @@ CREATE TABLE CARTE_BANCAIRE (
    // LES INSERT
    ============================================================ */
 
+/* ============================================================
+   // INSERT CATEGORIE
+   ============================================================ */
+
+INSERT INTO CATEGORIE (idCategorie, libelleCate, descriptionCate, idCategorieParent) VALUES
+-- Top-level (niveau 1)
+(100, 'Armes & Armures', 'Toutes les armes, armures et équipements de combat', NULL),
+(200, 'Magie & Grimoires', 'Livres, codex et supports magiques', NULL),
+(300, 'Bijoux & Cristaux', 'Bijoux enchantés et pierres magiques', NULL),
+(400, 'Potions & Élixirs', 'Consommables et breuvages magiques', NULL),
+(500, 'Instruments & Musique', 'Instruments enchantés et accessoires', NULL),
+(600, 'Baguettes & Sceptres', 'Baguettes, sceptres et bâtons magiques', NULL),
+(700, 'Artéfacts Divins', 'Reliques et objets sacrés', NULL),
+(800, 'Talismans & Amulettes', 'Talismans, amulettes et charms', NULL),
+(900, 'Objets Maudits', 'Objets corrompus ou dangereux', NULL),
+(1000, 'Accessoires & Matériaux', 'Accessoires, composants et matériaux', NULL),
+
+-- Sous-catégories (niveau 2)
+(1001, 'Épées Enchantées', 'Épées légendaires et enchantées', 100),
+(1002, 'Arcs Mystiques', 'Arcs, arbalètes et équipements de tir', 100),
+(1003, 'Armures Enchantées', 'Armures complètes, boucliers et protections', 100),
+
+(1007, 'Tomes & Grimoires', 'Livres de sorts et grimoires anciens', 200),
+(1008, 'Codex Élémentaires', 'Grimoires axés sur les éléments', 200),
+
+(1005, 'Bijoux Mystiques', 'Anneaux, colliers et bagues magiques', 300),
+(1011, 'Cristaux de Pouvoir', 'Gemmes et cristaux élémentaires', 300),
+
+(1013, 'Potions de Guérison', 'Potions et élixirs restaurateurs', 400),
+(1014, 'Potions de Pouvoir', 'Potions conférant bonus temporaires', 400),
+
+(1015, 'Instruments à Vent', 'Flûtes, cors, ocarinas', 500),
+(1016, 'Instruments à Cordes', 'Harpe, lyre, luth', 500),
+
+(1017, 'Baguettes Magiques', 'Baguettes et baguettes spécialisées', 600),
+(1018, 'Sceptres Royaux', 'Sceptres, bâtons de commandement', 600),
+
+(1009, 'Reliques Sacrées', 'Objets sacrés et reliques', 700),
+(1010, 'Objets Bénits', 'Objets consacrés et rituels', 700),
+
+(1019, 'Amulettes Protectrices', 'Amulettes et talismans protecteurs', 800),
+(1020, 'Charms Magiques', 'Petits charms et breloques enchantées', 800),
+
+(1021, 'Objets Maudits', 'Objets imprégnés de malédictions', 900),
+(1022, 'Artefacts Corrompus', 'Artefacts corrompus par magie noire', 900),
+
+(1023, 'Accessoires d''Aventure', 'Sacs, outils et fournitures', 1000),
+(1024, 'Composants & Matériaux', 'Ingrédients et matériaux de craft', 1000),
+
+-- Sous-catégories de niveau inférieur (niveau 3) pour "Épées Enchantées"
+(1101, 'Épées Légères', 'Épées rapides et maniables (épées courtes, rapières)', 1001),
+(1102, 'Épées Lourdes', 'Épées à deux mains et lourdes (espadons, claymores)', 1001),
+(1103, 'Fragments & Composants d''Épée', 'Fragments, gemmes et composants pour modifications', 1001);
+
 -- ============================================================
 -- ARMES LÉGENDAIRES - ÉPÉES ENCHANTÉES
 -- ============================================================
@@ -227,7 +281,7 @@ INSERT INTO PRODUIT VALUES
 -- ============================================================
 
 INSERT INTO PRODUIT VALUES
-(7,'Arc de la Lune d''Argent','Arc elfique légendaire sculpté dans le bois lunaire d''Elvendar. La corde tissée avec des rayons de lune solidifiés ne se rompt jamais. Les flèches tirées laissent une traînée argentée et ignorent l''armure physique. Frappe silencieusement. Précision parfaite même dans l''obscurité totale. Brille doucement la nuit.',1890.00,100,1.20,'165 cm','Forêt d''Elvendar, Écosse','images/Armes_Légendaires/Arcs_Mystiques/Arc_de_la_Lune_d'Argent.jpg',0.00,1002);
+(7,'Arc de la Lune d''Argent','Arc elfique légendaire sculpté dans le bois lunaire d''Elvendar. La corde tissée avec des rayons de lune solidifiés ne se rompt jamais. Les flèches tirées laissent une traînée argentée et ignorent l''armure physique. Frappe silencieusement. Précision parfaite même dans l''obscurité totale. Brille doucement la nuit.',1890.00,100,1.20,'165 cm','Forêt d''Elvendar, Écosse','images/Armes_Légendaires/Arcs_Mystiques/Arc_de_la_Lune_d''Argent.jpg',0.00,1002);
 INSERT INTO PRODUIT VALUES
 (8,'Arc du Chasseur Divin','Arc composite béni par Artémis elle-même. Fabriqué avec les cornes d''une licorne divine et du bois de frêne sacré. Les flèches tirées ne ratent jamais leur cible si l''intention est pure. Peut invoquer des flèches lumineuses infinies. Accorde une vision accrue et permet de traquer n''importe quelle proie.',2560.00,100,1.50,'170 cm','Mont Olympe, Grèce','images/Armes_Légendaires/Arcs_Mystiques/Arc_du_Chasseur_Divin.jpg',0.00,1002);
 INSERT INTO PRODUIT VALUES
@@ -244,7 +298,7 @@ INSERT INTO PRODUIT VALUES
 INSERT INTO PRODUIT VALUES
 (12,'Harnois de Mithril','Armure elfique légendaire en mithril pur, le métal le plus léger et résistant de la Terre du Milieu. Plus résistante que l''acier mais légère comme une chemise. Scintille de mille feux sous la lune. Immunise contre les poisons et la plupart des sortilèges. Parfaitement silencieuse, ne gêne aucun mouvement. Inestimable et rarissime.',8900.00,100,8.50,'Armure complète','Fondcombe, Nouvelle-Zélande','images/Armures_Enchantées/Armures_Complètes/Harnois_de_Mithril.jpg',0.00,1003);
 INSERT INTO PRODUIT VALUES
-(13,'Cuirasse de l''Archange','Armure divine forgée dans les forges célestes par les anges gardiens. En or blanc céleste incrusté de diamants sacrés. Protège non seulement le corps mais aussi l''âme. Repousse automatiquement les énergies démoniaques et nécromanciennes. Confère la capacité de lévitation courte. Les ailes gravées brillent au combat.',6750.00,100,18.00,'Armure complète','Vatican, Italie','images/Armures_Enchantées/Armures_Complètes/Cuirasse_de_l'Archange.jpg',0.00,1003);
+(13,'Cuirasse de l''Archange','Armure divine forgée dans les forges célestes par les anges gardiens. En or blanc céleste incrusté de diamants sacrés. Protège non seulement le corps mais aussi l''âme. Repousse automatiquement les énergies démoniaques et nécromanciennes. Confère la capacité de lévitation courte. Les ailes gravées brillent au combat.',6750.00,100,18.00,'Armure complète','Vatican, Italie','images/Armures_Enchantées/Armures_Complètes/Cuirasse_de_l''Archange.jpg',0.00,1003);
 INSERT INTO PRODUIT VALUES
 (14,'Armure des Ombres','Armure fabriquée avec des ombres solidifiées et de l''ébonite enchanté par des assassins légendaires. Permet au porteur de se fondre dans n''importe quelle ombre et de devenir quasi-invisible dans la pénombre. Absorbe les sons. Rend les mouvements fluides et silencieux. La matière vivante semble aspirer la lumière autour d''elle.',3420.00,100,12.00,'Armure complète','Prague, République tchèque','images/Armures_Enchantées/Armures_Complètes/Armure_des_Ombres.jpg',0.00,1003);
 INSERT INTO PRODUIT VALUES
@@ -255,7 +309,7 @@ INSERT INTO PRODUIT VALUES
 -- ============================================================
 
 INSERT INTO PRODUIT VALUES
-(16,'Bouclier de l''Aube','Bouclier circulaire en or massif gravé du symbole du soleil levant. Au centre, un rubis géant capte et amplifie la lumière solaire. Peut projeter des rayons aveuglants ou créer un dôme de lumière protectrice. Réfléchit automatiquement les sorts de ténèbres. Devient incandescent face aux morts-vivants.',1680.00,100,8.50,'90 cm diamètre','Hélioupolis, Égypte','images/Armures_Enchantées/Boucliers_Magiques/Bouclier_de_l'Aube.jpg',0.00,0);
+(16,'Bouclier de l''Aube','Bouclier circulaire en or massif gravé du symbole du soleil levant. Au centre, un rubis géant capte et amplifie la lumière solaire. Peut projeter des rayons aveuglants ou créer un dôme de lumière protectrice. Réfléchit automatiquement les sorts de ténèbres. Devient incandescent face aux morts-vivants.',1680.00,100,8.50,'90 cm diamètre','Hélioupolis, Égypte','images/Armures_Enchantées/Boucliers_Magiques/Bouclier_de_l''Aube.jpg',0.00,0);
 INSERT INTO PRODUIT VALUES
 (17,'Ecu du Gardien','Bouclier rectangulaire massif des anciens gardiens des frontières. Forgé en acier runique titanesque renforcé de magie défensive. Peut s''étendre magiquement pour protéger plusieurs alliés. Absorbe et stocke l''énergie des attaques pour la libérer en contre-attaque. Inébranlable, peut servir d''ancrage.',2340.00,100,22.00,'120x80 cm','Hadrien, Écosse','images/Armures_Enchantées/Boucliers_Magiques/Ecu_du_Gardien.jpg',0.00,0);
 INSERT INTO PRODUIT VALUES
@@ -268,7 +322,7 @@ INSERT INTO PRODUIT VALUES
 INSERT INTO PRODUIT VALUES
 (19,'Anneau de Domination','L''Anneau Unique forgé dans les feux du Mont Doom. En or rouge maudit, gravé d''inscriptions en langue noire qui n''apparaissent qu''au feu. Confère un pouvoir immense : contrôle sur les autres anneaux, invisibilité, longévité. Corrompt lentement l''âme du porteur. Cherche constamment à retourner à son maître obscur. Extrêmement dangereux.',9999.00,100,0.05,'Ajustable','Mont Doom, Nouvelle-Zélande','images/Bijoux_Mystiques/Anneaux_de_Pouvoir/Anneau_de_Domination.jpg',0.00,1005);
 INSERT INTO PRODUIT VALUES
-(20,'Anneau d''Invisibilite','Anneau en argent lunaire serti d''une opale changeante. Rend le porteur complètement invisible à l''œil nu et aux détections magiques basiques. L''invisibilité peut être maintenue 3 heures par jour. Ne masque pas les sons ni l''odeur. Permet aussi de voir les créatures invisibles. Refroidit légèrement le doigt.',1450.00,100,0.02,'Ajustable','Forêt Noire, Allemagne','images/Bijoux_Mystiques/Anneaux_de_Pouvoir/Anneau_d'Invisibilite.jpg',0.00,1005);
+(20,'Anneau d''Invisibilite','Anneau en argent lunaire serti d''une opale changeante. Rend le porteur complètement invisible à l''œil nu et aux détections magiques basiques. L''invisibilité peut être maintenue 3 heures par jour. Ne masque pas les sons ni l''odeur. Permet aussi de voir les créatures invisibles. Refroidit légèrement le doigt.',1450.00,100,0.02,'Ajustable','Forêt Noire, Allemagne','images/Bijoux_Mystiques/Anneaux_de_Pouvoir/Anneau_d''Invisibilite.jpg',0.00,1005);
 INSERT INTO PRODUIT VALUES
 (21,'Bague de Telepathie','Anneau élégant en platine avec un améthyste taillé en forme d''œil. Permet la communication télépathique dans un rayon de 10 km. Peut lire les pensées de surface avec concentration. Protège l''esprit contre les intrusions mentales. Le porteur peut partager des images mentales. Chauffe légèrement lors d''utilisation intense.',1890.00,100,0.03,'Ajustable','Delphes, Grèce','images/Bijoux_Mystiques/Anneaux_de_Pouvoir/Bague_de_Telepathie.jpg',0.00,1005);
 INSERT INTO PRODUIT VALUES
@@ -305,11 +359,11 @@ INSERT INTO PRODUIT VALUES
 INSERT INTO PRODUIT VALUES
 (30,'Codex du Feu','Grimoire élémentaire en pierre de lave polie et métal résistant à la chaleur. Les pages en amiante magique ne brûlent jamais. Contient tous les sorts de pyrokinésie, invocations d''élémentaires de feu et rituels solaires. Le livre est chaud au toucher (60°C constant). Des flammes dansent parfois sur la couverture. Donne une affinité naturelle avec le feu.',1450.00,100,5.60,'28x20 cm','Pompéi, Italie','images/Grimoires_Anciens/Codex_Élémentaires/Codex_du_Feu.jpg',0.00,1008);
 INSERT INTO PRODUIT VALUES
-(31,'Codex de l''Eau','Grimoire aquatique dont la couverture est en écailles de dragon marin irisées. Les pages sont imperméables et peuvent être lues sous l''eau. Contient hydrokinésie, communication avec créatures marines, contrôle des marées et météo. Le livre suinte légèrement d''humidité. Un petit aquarium vivant est visible entre les pages de garde.',1280.00,100,3.40,'28x20 cm','Atlantide, Açores','images/Grimoires_Anciens/Codex_Élémentaires/Codex_de_l'Eau.jpg',0.00,1008);
+(31,'Codex de l''Eau','Grimoire aquatique dont la couverture est en écailles de dragon marin irisées. Les pages sont imperméables et peuvent être lues sous l''eau. Contient hydrokinésie, communication avec créatures marines, contrôle des marées et météo. Le livre suinte légèrement d''humidité. Un petit aquarium vivant est visible entre les pages de garde.',1280.00,100,3.40,'28x20 cm','Atlantide, Açores','images/Grimoires_Anciens/Codex_Élémentaires/Codex_de_l''Eau.jpg',0.00,1008);
 INSERT INTO PRODUIT VALUES
 (32,'Codex de la Terre','Grimoire tellurique avec couverture en pierre vivante recouverte de mousse. Extrêmement lourd mais solide. Pages en feuilles d''ardoise fine gravées. Contient géomancie, communication avec les esprits de la terre, contrôle de la roche et du métal. Des cristaux poussent lentement sur sa surface. Vibre légèrement lors de tremblements de terre.',1590.00,100,8.90,'28x20 cm','Machu Picchu, Pérou','images/Grimoires_Anciens/Codex_Élémentaires/Codex_de_la_Terre.jpg',0.00,1008);
 INSERT INTO PRODUIT VALUES
-(33,'Codex de l''Air','Grimoire aérien à la couverture en plumes de phoenix blanches. Étrangement léger, flotte légèrement si lâché. Pages en soie céleste translucide. Contient aérokinésie, vol, contrôle du climat et communication à distance. Les pages tournent toutes seules avec la brise. Émet un doux sifflement mélodieux quand ouvert.',1180.00,100,0.80,'28x20 cm','Tibet, Chine','images/Grimoires_Anciens/Codex_Élémentaires/Codex_de_l'Air.jpg',0.00,1008);
+(33,'Codex de l''Air','Grimoire aérien à la couverture en plumes de phoenix blanches. Étrangement léger, flotte légèrement si lâché. Pages en soie céleste translucide. Contient aérokinésie, vol, contrôle du climat et communication à distance. Les pages tournent toutes seules avec la brise. Émet un doux sifflement mélodieux quand ouvert.',1180.00,100,0.80,'28x20 cm','Tibet, Chine','images/Grimoires_Anciens/Codex_Élémentaires/Codex_de_l''Air.jpg',0.00,1008);
 INSERT INTO PRODUIT VALUES
 (34,'Livre des Invocations de glandalf le malheureux','Grimoire comique et tragique d''un mage incompétent légendaire. Contient des sorts d''invocation... qui tournent toujours mal. Couverture brûlée, tachée et recousue maintes fois. Chaque sort a des notes de bas de page hilarantes expliquant les catastrophes résultantes. Étonnamment, certains sorts fonctionnent... de façon imprévisible. Divertissant mais dangereux.',450.00,100,2.10,'26x18 cm','Tour penchée, Italie','images/Grimoires_Anciens/Codex_Élémentaires/Livre_des_Invocations_de_glandalf_le_malheureux.jpg',0.00,1008);
 
@@ -320,7 +374,7 @@ INSERT INTO PRODUIT VALUES
 INSERT INTO PRODUIT VALUES
 (35,'Graal Sacre','Le Saint Graal, calice ayant contenu le sang du Christ. Coupe en or pur incrusté d''émeraudes. Toute eau versée dedans devient eau sainte capable de guérir toute maladie. Accorde la vie éternelle à qui boit régulièrement. Émet une aura de paix divine. Brille d''une lumière dorée en présence des purs de cœur. Inestimable.',15000.00,100,0.60,'15 cm hauteur','Rosslyn, Écosse','images/Artéfacts_Divins/Reliques_Sacrées/Graal_Sacre.jpg',0.00,1009);
 INSERT INTO PRODUIT VALUES
-(36,'Arche d''Alliance','Coffre sacré recouvert d''or pur contenant les Tables de la Loi. Surmonté de deux chérubins. Émet un pouvoir divin dévastateur : foudroie les impurs qui la touchent, nivelle les murailles, provoque des fléaux. Protégée par un champ d''énergie visible. Nécessite une pureté rituelle pour l''approcher. Le plus puissant artéfact divin connu.',25000.00,100,45.00,'131x79x79 cm','Axoum, Éthiopie','images/Artéfacts_Divins/Reliques_Sacrées/Arche_d'Alliance.jpg',0.00,1009);
+(36,'Arche d''Alliance','Coffre sacré recouvert d''or pur contenant les Tables de la Loi. Surmonté de deux chérubins. Émet un pouvoir divin dévastateur : foudroie les impurs qui la touchent, nivelle les murailles, provoque des fléaux. Protégée par un champ d''énergie visible. Nécessite une pureté rituelle pour l''approcher. Le plus puissant artéfact divin connu.',25000.00,100,45.00,'131x79x79 cm','Axoum, Éthiopie','images/Artéfacts_Divins/Reliques_Sacrées/Arche_d''Alliance.jpg',0.00,1009);
 INSERT INTO PRODUIT VALUES
 (37,'Sceptre Celeste','Sceptre papal forgé dans les Cieux. Bâton en cristal céleste surmonté d''une croix en diamant pur. Canalise directement le pouvoir divin. Peut bannir démons et créatures impures, bénir des armées entières, guérir en masse. Projette des rayons de lumière sainte. Seul un élu peut le manier sans être consumé.',8900.00,100,2.80,'150 cm','Cité du Vatican, Vatican','images/Artéfacts_Divins/Reliques_Sacrées/Sceptre_Celeste.jpg',0.00,1009);
 INSERT INTO PRODUIT VALUES
@@ -348,11 +402,11 @@ INSERT INTO PRODUIT VALUES
 INSERT INTO PRODUIT VALUES
 (44,'Gemme de Glace Eternelle','Diamant bleu glacé formé dans les profondeurs des glaciers millénaires. Froid intense constant (-100°C), ne fond jamais. Contient l''essence de l''hiver éternel. Peut déclencher des blizzards, geler des océans ou créer des forteresses de glace. Entoure d''un nuage de brume glaciale. Conserve parfaitement tout aliment ou corps.',3100.00,100,1.50,'10x10 cm','Antarctique, Pôle Sud','images/Cristaux_de_Pouvoir/Gemmes_Élémentaires/Gemme_de_Glace_Eternelle.jpg',0.00,1011);
 INSERT INTO PRODUIT VALUES
-(45,'Pierre de Foudre','Topaze électrique jaune-violet capturant l''essence d''un éclair ancestral. Crépite constamment d''électricité statique. Peut invoquer la foudre, alimenter des machines magiques ou électriques, créer des tempêtes. Éclaire violemment lors d'orages. Dangereux à toucher sans isolation. Les cheveux du porteur se dressent en permanence.',2890.00,100,0.90,'8x6 cm','Mont Olympe, Grèce','images/Cristaux_de_Pouvoir/Gemmes_Élémentaires/Pierre_de_Foudre.jpg',0.00,1011);
+(45,'Pierre de Foudre','Topaze électrique jaune-violet capturant l''essence d''un éclair ancestral. Crépite constamment d''électricité statique. Peut invoquer la foudre, alimenter des machines magiques ou électriques, créer des tempêtes. Éclaire violemment lors d''orages. Dangereux à toucher sans isolation. Les cheveux du porteur se dressent en permanence.',2890.00,100,0.90,'8x6 cm','Mont Olympe, Grèce','images/Cristaux_de_Pouvoir/Gemmes_Élémentaires/Pierre_de_Foudre.jpg',0.00,1011);
 INSERT INTO PRODUIT VALUES
 (46,'Cristal de Terre Mere','Émeraude brute géante imprégnée de l''essence de la Terre-Mère. Vibre au rythme de la planète. Peut provoquer ou arrêter des tremblements de terre, faire pousser la végétation instantanément, communiquer avec l''esprit de la Terre. Des racines et cristaux minuscules poussent lentement à sa surface. Ancre spirituellement son possesseur.',3250.00,100,4.20,'15x12 cm','Forêt Amazonienne, Brésil','images/Cristaux_de_Pouvoir/Gemmes_Élémentaires/Cristal_de_Terre_Mere.jpg',0.00,1011);
 INSERT INTO PRODUIT VALUES
-(47,'Perle d''Air Pur','Perle parfaite blanc nacré contenant l''air des sommets célestes. Légère comme une plume, lévite doucement. Permet de respirer n''importe où (sous l''eau, espace, gaz toxique). Contrôle les vents et courants aériens. Crée des bulles d''air pur. Le porteur ne ressent jamais le manque d''oxygène. Émet un doux sifflement cristallin.',2670.00,100,0.05,'5 cm diamètre','Everest, Népal','images/Cristaux_de_Pouvoir/Gemmes_Élémentaires/Perle_d'Air_Pur.jpg',0.00,1011);
+(47,'Perle d''Air Pur','Perle parfaite blanc nacré contenant l''air des sommets célestes. Légère comme une plume, lévite doucement. Permet de respirer n''importe où (sous l''eau, espace, gaz toxique). Contrôle les vents et courants aériens. Crée des bulles d''air pur. Le porteur ne ressent jamais le manque d''oxygène. Émet un doux sifflement cristallin.',2670.00,100,0.05,'5 cm diamètre','Everest, Népal','images/Cristaux_de_Pouvoir/Gemmes_Élémentaires/Perle_d''Air_Pur.jpg',0.00,1011);
 
 -- ============================================================
 -- CRISTAUX DE POUVOIR - PIERRES PRÉCIEUSES
@@ -383,7 +437,7 @@ INSERT INTO PRODUIT VALUES
 INSERT INTO PRODUIT VALUES
 (54,'Elixir de Force','Fiole robuste contenant un liquide rouge sombre épais. Fait de sang de géant, poudre d''os de dragon et racines de chêne millénaire. Multiplie la force physique par 5 pendant 2 heures. Muscles gonflent visiblement. Permet exploits surhumains (soulever voitures, briser murs). Fatigue intense après effet. Goût métallique puissant.',320.00,100,0.18,'50 ml','Forge des Titans, Norvège','images/Potions_et_Élixirs/Potions_de_Pouvoir/Elixir_de_Force.jpg',0.00,1014);
 INSERT INTO PRODUIT VALUES
-(55,'Philtre d''Invisibilite','Flacon de verre sombre avec liquide transparent argenté. Distillé de poudre de fée, essence d''ombre et larmes de fantôme. Rend complètement invisible pendant 1 heure. N''affecte pas sons ni odeur. Vêtements et objets portés deviennent invisibles aussi. Sensation de froid pendant l''effet. Goût de brume matinale.',680.00,100,0.12,'40 ml','Tour des Ombres, Écosse','images/Potions_et_Élixirs/Potions_de_Pouvoir/Philtre_d'Invisibilite.jpg',0.00,1014);
+(55,'Philtre d''Invisibilite','Flacon de verre sombre avec liquide transparent argenté. Distillé de poudre de fée, essence d''ombre et larmes de fantôme. Rend complètement invisible pendant 1 heure. N''affecte pas sons ni odeur. Vêtements et objets portés deviennent invisibles aussi. Sensation de froid pendant l''effet. Goût de brume matinale.',680.00,100,0.12,'40 ml','Tour des Ombres, Écosse','images/Potions_et_Élixirs/Potions_de_Pouvoir/Philtre_d''Invisibilite.jpg',0.00,1014);
 INSERT INTO PRODUIT VALUES
 (56,'Potion de Sagesse','Fiole élégante avec liquide bleu profond parsemé d''étincelles dorées. Composée d''encre de poulpe millénaire, essence de hibou et extrait de lotus bleu. Augmente drastiquement intelligence et mémoire pendant 3 heures. Permet de résoudre énigmes complexes, apprendre rapidement. Les yeux brillent d''une lueur bleue. Goût de menthe et eucalyptus.',540.00,100,0.14,'50 ml','Bibliothèque d''Alexandrie, Égypte','images/Potions_et_Élixirs/Potions_de_Pouvoir/Potion_de_Sagesse.jpg',0.00,1014);
 INSERT INTO PRODUIT VALUES
@@ -418,7 +472,7 @@ INSERT INTO PRODUIT VALUES
 -- ============================================================
 
 INSERT INTO PRODUIT VALUES
-(65,'Baguette d''Etoiles','Baguette élancée en bois de sureau blanc, noyau de poussière d''étoile. L''extrémité est sertie d''une minuscule étoile capturée qui scintille doucement. Spécialisée en magie lumineuse et céleste : projectiles stellaires, création de lumière, navigation astrale. Brille comme une étoile en action. Choisit son sorcier. Très rare.',1890.00,100,0.18,'35 cm','Observatoire de Tycho, Danemark','images/Baguettes_et_Sceptres/Baguettes_Magiques/Baguette_d'Etoiles.jpg',0.00,1017);
+(65,'Baguette d''Etoiles','Baguette élancée en bois de sureau blanc, noyau de poussière d''étoile. L''extrémité est sertie d''une minuscule étoile capturée qui scintille doucement. Spécialisée en magie lumineuse et céleste : projectiles stellaires, création de lumière, navigation astrale. Brille comme une étoile en action. Choisit son sorcier. Très rare.',1890.00,100,0.18,'35 cm','Observatoire de Tycho, Danemark','images/Baguettes_et_Sceptres/Baguettes_Magiques/Baguette_d''Etoiles.jpg',0.00,1017);
 INSERT INTO PRODUIT VALUES
 (66,'Baguette de Sureau','La Baguette de la Mort, l''une des Reliques de la Mort. Bois de sureau ancien, noyau de crin de Sombral. La baguette la plus puissante jamais créée. Invincible en duel, amplifie drastiquement la magie. Loyale seulement au vainqueur de son ancien maître. Maudite - attire la violence. Histoire sanglante. Pour sorciers exceptionnels uniquement.',8900.00,100,0.20,'38 cm','Godric''s Hollow, Angleterre','images/Baguettes_et_Sceptres/Baguettes_Magiques/Baguette_de_Sureau.jpg',0.00,1017);
 INSERT INTO PRODUIT VALUES
@@ -945,59 +999,7 @@ ALTER TABLE COMPOSITION_PRODUIT
 ADD CONSTRAINT chk_produit_diff
 CHECK (idProduitParent <> idProduitEnfant);
 
-/* ============================================================
-   // INSERT CATEGORIE
-   ============================================================ */
 
-INSERT INTO CATEGORIE (idCategorie, libelleCate, descriptionCate, idCategorieParent) VALUES
--- Top-level (niveau 1)
-(100, 'Armes & Armures', 'Toutes les armes, armures et équipements de combat', NULL),
-(200, 'Magie & Grimoires', 'Livres, codex et supports magiques', NULL),
-(300, 'Bijoux & Cristaux', 'Bijoux enchantés et pierres magiques', NULL),
-(400, 'Potions & Élixirs', 'Consommables et breuvages magiques', NULL),
-(500, 'Instruments & Musique', 'Instruments enchantés et accessoires', NULL),
-(600, 'Baguettes & Sceptres', 'Baguettes, sceptres et bâtons magiques', NULL),
-(700, 'Artéfacts Divins', 'Reliques et objets sacrés', NULL),
-(800, 'Talismans & Amulettes', 'Talismans, amulettes et charms', NULL),
-(900, 'Objets Maudits', 'Objets corrompus ou dangereux', NULL),
-(1000, 'Accessoires & Matériaux', 'Accessoires, composants et matériaux', NULL),
-
--- Sous-catégories (niveau 2)
-(1001, 'Épées Enchantées', 'Épées légendaires et enchantées', 100),
-(1002, 'Arcs Mystiques', 'Arcs, arbalètes et équipements de tir', 100),
-(1003, 'Armures Enchantées', 'Armures complètes, boucliers et protections', 100),
-
-(1007, 'Tomes & Grimoires', 'Livres de sorts et grimoires anciens', 200),
-(1008, 'Codex Élémentaires', 'Grimoires axés sur les éléments', 200),
-
-(1005, 'Bijoux Mystiques', 'Anneaux, colliers et bagues magiques', 300),
-(1011, 'Cristaux de Pouvoir', 'Gemmes et cristaux élémentaires', 300),
-
-(1013, 'Potions de Guérison', 'Potions et élixirs restaurateurs', 400),
-(1014, 'Potions de Pouvoir', 'Potions conférant bonus temporaires', 400),
-
-(1015, 'Instruments à Vent', 'Flûtes, cors, ocarinas', 500),
-(1016, 'Instruments à Cordes', 'Harpe, lyre, luth', 500),
-
-(1017, 'Baguettes Magiques', 'Baguettes et baguettes spécialisées', 600),
-(1018, 'Sceptres Royaux', 'Sceptres, bâtons de commandement', 600),
-
-(1009, 'Reliques Sacrées', 'Objets sacrés et reliques', 700),
-(1010, 'Objets Bénits', 'Objets consacrés et rituels', 700),
-
-(1019, 'Amulettes Protectrices', 'Amulettes et talismans protecteurs', 800),
-(1020, 'Charms Magiques', 'Petits charms et breloques enchantées', 800),
-
-(1021, 'Objets Maudits', 'Objets imprégnés de malédictions', 900),
-(1022, 'Artefacts Corrompus', 'Artefacts corrompus par magie noire', 900),
-
-(1023, 'Accessoires d''Aventure', 'Sacs, outils et fournitures', 1000),
-(1024, 'Composants & Matériaux', 'Ingrédients et matériaux de craft', 1000),
-
--- Sous-catégories de niveau inférieur (niveau 3) pour "Épées Enchantées"
-(1101, 'Épées Légères', 'Épées rapides et maniables (épées courtes, rapières)', 1001),
-(1102, 'Épées Lourdes', 'Épées à deux mains et lourdes (espadons, claymores)', 1001),
-(1103, 'Fragments & Composants d''Épée', 'Fragments, gemmes et composants pour modifications', 1001);
 
 /* ============================================================
    INSERT : AVIS (20) — chaque avis a une réponse (est-ce que chaque avis principal ne devrait pas avoir genre 20 réponses de réaction à l'avis ?) 
