@@ -17,15 +17,15 @@ DELIMITER $$
 
 -- Trigger pour mettre à jour la note moyenne après un INSERT ou UPDATE
 CREATE TRIGGER t_iu_avis_maj_noteMoyenne
-AFTER INSERT ON Avis
+AFTER INSERT ON AVIS
 FOR EACH ROW
 BEGIN
     -- CAS INSERT : NEW.idProduit correspond au produit de l'avis inséré
     -- On calcule la moyenne de tous les avis pour ce produit
-    UPDATE Produit
+    UPDATE PRODUIT
     SET noteMoyenne = ROUND((
         SELECT AVG(note)
-        FROM Avis
+        FROM AVIS
         WHERE idProduit = NEW.idProduit
     ), 1)
     WHERE idProduit = NEW.idProduit;
@@ -38,15 +38,15 @@ DELIMITER $$
 
 -- Trigger pour mettre à jour la note moyenne après la suppression d'un avis
 CREATE TRIGGER t_d_avis_maj_noteMoyenne
-AFTER DELETE ON Avis
+AFTER DELETE ON AVIS
 FOR EACH ROW
 BEGIN
     -- CAS DELETE : OLD.idProduit correspond au produit de l'avis supprimé
     -- On calcule la moyenne de tous les avis restants pour ce produit
-    UPDATE Produit
+    UPDATE PRODUIT
     SET noteMoyenne = ROUND((
         SELECT AVG(note)
-        FROM Avis
+        FROM AVIS
         WHERE idProduit = OLD.idProduit
     ), 1)
     WHERE idProduit = OLD.idProduit;
