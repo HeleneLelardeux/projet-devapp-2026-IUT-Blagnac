@@ -91,7 +91,7 @@
                         <p class="product-category">Catégorie: ' . $categorieProduit . '</p>
                         <p class="product-description">' . $descriptionProduit . '</p>
                         <div class="product-rating">
-                            ' . $stars . ' ('. ($nbAvis) .')
+                            ' . $stars . ' ('. ($nbAvis) .' avis)
                         </div>
                         <a href="#buy" class="btn-buy" data-id="' . $idProduit . '">Acheter</a>
                         <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>

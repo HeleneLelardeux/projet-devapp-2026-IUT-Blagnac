@@ -183,6 +183,88 @@ if (isset($_GET['idProduit'])) {
                 </form>
             </div>
         </div>
+
+        <!-- Produits Similaires Section -->
+        <div class="similar-products-section">
+            <h3>Produits similaires</h3><br>
+            <div class="similar-products-grid">
+                <?php
+                // Requête pour récupérer les produits similaires (symétrique)
+                $sqlSimilaires = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate,
+                                (SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis,
+                                (SELECT AVG(note) FROM AVIS WHERE idProduit = p.idProduit) AS noteMoyenne
+                                FROM PRODUIT p
+                                LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+                                LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie
+                                INNER JOIN PRODUITS_APPARENTES ps ON 
+                                    (ps.idProduit1 = :idProduit AND p.idProduit = ps.idProduit2)
+                                    OR (ps.idProduit2 = :idProduit AND p.idProduit = ps.idProduit1)
+                                LIMIT 4";
+                
+                $pdostatSimilaires = $conn->prepare($sqlSimilaires);
+                $pdostatSimilaires->bindParam(':idProduit', $idProduit, PDO::PARAM_INT);
+                $pdostatSimilaires->execute();
+
+                echo '<div class="products-grid">';
+                
+                if ($pdostatSimilaires->rowCount() > 0) {
+                    while ($produitSimilaire = $pdostatSimilaires->fetch()) {
+                        $idProduitSim = $produitSimilaire['idProduit'];
+                        $libelleProduit = htmlspecialchars($produitSimilaire['libelleProduit']);
+                        $descriptionProduit = htmlspecialchars($produitSimilaire['descriptionProduit']);
+                        $prixProduit = number_format($produitSimilaire['prixProduit'], 2, ',', ' ');
+                        $nbAvis = $produitSimilaire['nbAvis'];
+                        $sousCategorieProduit = isset($produitSimilaire['sousLibelleCate']) ? $produitSimilaire['sousLibelleCate'] : '';
+                        
+                        $categorieProduit = '';
+                        if (isset($produitSimilaire['parentLibelleCate']) && $produitSimilaire['parentLibelleCate'] !== null && $produitSimilaire['parentLibelleCate'] !== '') {
+                            $categorieProduit = $produitSimilaire['parentLibelleCate'];
+                        } else {
+                            $categorieProduit = $sousCategorieProduit;
+                        }
+                        $categorieProduit = htmlspecialchars($categorieProduit);
+                        $sousCategorieProduit = htmlspecialchars($sousCategorieProduit);
+                        $photoProduit = htmlspecialchars($produitSimilaire['photoProduit']);
+                        $noteMoyenne = $produitSimilaire['noteMoyenne'] ?? 0;
+
+                        // Calcul des étoiles de la note moyenne
+                        $stars = '';
+                        for ($i = 1; $i <= 5; $i++) {
+                            if ($i <= $noteMoyenne) {
+                                if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
+                                    $stars .= '<span class="star-half">★</span>';
+                                } else {
+                                    $stars .= '<span class="star">★</span>';
+                                }
+                            } else {
+                                $stars .= '<span class="star-empty">★</span>';
+                            }
+                        }
+                        
+                        echo '
+                            <div class="product-card">
+                            <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+                            <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+                            <p class="product-price">' . $prixProduit . ' €</p>
+                            <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
+                            <p class="product-category">Sous-catégorie : ' . $sousCategorieProduit . '</p>
+                            <p class="product-description">' . $descriptionProduit . '</p>
+                            <div class="product-rating">
+                                ' . $stars . ' (' . $nbAvis . ' avis)
+                            </div>
+                            <a href="#buy" class="btn-buy">Acheter</a>
+                            <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '" class="btn-details">Détails</a>
+                        </div>';
+                    }
+                } else {
+                    echo '<p>Aucun produit similaire disponible.</p>';
+                }
+
+                echo '</div>';
+                ?>
+            </div>
+        </div>
+
         <!-- Product Reviews Section -->
         <div class="reviews-section">
             <h3>Avis Clients</h3>

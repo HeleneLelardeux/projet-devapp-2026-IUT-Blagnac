@@ -134,8 +134,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 <p>Total du panier: <strong><?php echo number_format($totalGlobal, 2, ',', ' '); ?> €</strong></p>
                 <button class="btn-checkout">
                     Passer la commande
-                </button>
-                <p style="font-size: 0.9em; margin-top: 10px;"><a href="Catalogue.php" style="color:#6c757d;">Continuer mes achats</a></p>
+                </button><br>
+                <a href="Catalogue.php">Continuer mes achats →</a>
             </div>
         <?php endif; ?>
     </div>
