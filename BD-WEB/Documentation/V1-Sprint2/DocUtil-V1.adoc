@@ -1,0 +1,246 @@
+= Documentation utilisateur du site Arcania V0
+
+[cols="1,1", options="header"]
+|===
+| Version | Date
+| V0 | 5 Novembre 2025
+|===
+
+*Équipe :* 2B2
+
+[cols="1,1,1,1,1"]
+|===
+|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG |
+|===
+
+=== Nom du site -> Arcania
+
+= Sommaire
+
+* <<PresProj>>
+* <<PresProjCont>>
+* <<PresProjPres>>
+* <<Connex>>
+** <<ConnexJoueur>>
+** <<ConnexCoach>>
+* <<UtilAppli>>
+** <<navGenerale, 4.1 – Navigation générale>>
+** <<creaCompte, 4.2 – Créer un compte>>
+** <<connexion, 4.3 – Se connecter>>
+** <<catalogue, 4.4 – Consulter le catalogue>>
+** <<detailsProduit, 4.5 – Détails d’un produit>>
+** <<profil, 4.6 – Profil utilisateur>>
+** <<deconnexion, 4.7 – Déconnexion>>
+* <<Conclusion, Conclusion>>
+
+[[PresProj]]
+== Introduction
+
+Ce document est un guide pour les utilisateurs du site Arcania.
+
+Voici les parties fonctionnelle actuellement :
+
+[cols="1,2,3,3,1"]
+|===
+| **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État**
+
+|Must 
+|US1
+|En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
+|Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
+Chaque produit phare présente : image, nom, prix et note moyenne.
+En cliquant sur un produit, redirection vers la page détaillée.
+|Fait
+
+|Must
+|US4
+|En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
+|Inscription avec identifiant, mot de passe, nom, prénom, ville.
+Message de confirmation après la création.
+Connexion possible ensuite avec identifiant + mot de passe.
+Accès à un espace personnel lisible.
+Données sécurisées.
+|Fait en local, à lier BD
+
+|Must
+|US9
+|Accéder au catalogue complet depuis l’accueil afin de consulter toutes les références.
+|Lien ou bouton vers catalogue complet.
+Affichage de tous les produits (image, nom, prix, note).
+Produits hors stock → noir & blanc + “EN RUPTURE DE STOCK”.
+Responsive.
+|Fait
+
+|Must
+|US10
+|Consulter les détails d’un produit.
+|- Priorité Haute  
+- Complexité moyenne
+|Fait
+
+|Should
+|US11
+|Un utilisateur connecté peut voir son profil personnel.
+|Affiche : identifiant, nom, prénom, ville, mail.
+Accessible uniquement connecté.
+Bouton “Modifier mes informations”.
+|Fait, améliorable
+
+|Must
+|US17
+|Page d’accueil claire et attrayante.
+|Logo + navigation + produits phares + accès catalogue + footer.
+Responsive.
+|Fait
+
+|Should
+|US18
+|Site responsive tous écrans.
+|Menu adapté, images correctement redimensionnées, design fluide.
+|Fait
+
+|===
+
+[[PresProjCont]]
+== 1- Présentation du site
+
+Arcania est un site e-commerce destiné à proposer une large gamme d’objets magiques, artefacts, armes enchantées et accessoires destinés aux aventuriers, collectionneurs et passionnés.
+
+image::../../Partie-PHP/FromConnexion.php.png[SEP]
+
+Le site permet :
+
+* de parcourir les catégories d’articles,
+
+* d’afficher les produits avec leurs fiches détaillées,
+
+* de créer un compte,
+
+* de gérer ses informations personnelles,
+
+* et à terme : un panier et un système de commande.
+
+Ce document guide l’utilisateur dans la prise en main du site.
+
+[[PresProjPres]]
+== 2- Prérequis
+
+* Un accès Internet  
+* Un navigateur moderne (Chrome, Firefox, Edge…)  
+* Facultatif : compte utilisateur Arcania  
+
+[[Connex]]
+== 3- Connexion à un compte Client
+
+Pour vous connecter, rendez-vous sur la page de connexion,
+
+Puis entrer vos identifiants
+
+[[ConnexJoueur]]
+=== 3.1- Non-connecté : Visiteur
+
+En tant que visiteur, vous avez accès à :
+
+* Page d’accueil  
+
+* Catalogue  
+
+* Page produit  
+
+* Panier : *non réalisé pour l’instant*
+
+[[ConnexCoach]]
+=== 3.2- Connecté en tant que Client
+
+En tant que client connecté, vous disposez de :
+
+* Votre profil client
+
+* Passer commande : *non réalisé pour l’instant*  
+* Suivi des commandes : *non réalisé pour l’instant*
+
+[[UtilAppli]]
+== 4- Utilisation du site d'Arcania
+
+Ci-dessous figure la **documentation utilisateur complète du site**, intégrée à cette section.
+
+[[navGenerale]]
+=== 4.1 – Navigation générale
+
+Le site comporte plusieurs pages principales :
+
+* Accueil (index.php) – produits phares  
+* Catalogue (Catalogue.php)  
+* Détails produit (DetailsProduit.php)  
+* Connexion / Création de compte  
+* Profil utilisateur (Compte.php)  
+* Déconnexion  
+
+La navigation se fait via le menu du haut.
+
+[[creaCompte]]
+=== 4.2 – Créer un compte
+
+1. Menu → **Compte**
+2. Cliquer sur **Créer un compte**
+3. Saisir : nom, prénom, ville, identifiant, mot de passe
+4. Valider
+
+Un message de confirmation apparaît.
+
+[[connexion]]
+=== 4.3 – Se connecter
+
+1. Menu → **Compte**
+2. Entrer identifiant + mot de passe
+3. Valider pour accéder au profil
+
+En cas d’erreur, un message indique que les informations sont incorrectes.
+
+[[catalogue]]
+=== 4.4 – Consulter le catalogue
+
+Dans la page **Catalogue**, l’utilisateur peut :
+
+* voir tous les produits  
+* visualiser image, nom, prix, note  
+* produits hors-stock → grisé + "EN RUPTURE DE STOCK"  
+* accéder à la fiche d’un produit via "Détails"  
+
+[[detailsProduit]]
+=== 4.5 – Détails d’un produit
+
+La fiche détail présente :
+
+* une grande image  
+* une description complète  
+* le prix  
+* un bouton “Acheter” (placeholder)  
+* un bouton “Retour catalogue”  
+
+[[profil]]
+=== 4.6 – Profil utilisateur
+
+Pour les utilisateurs connectés :
+
+Affiche :
+
+* Identifiant  
+* Nom / Prénom  
+* Ville  
+* Adresse mail  
+
+[[deconnexion]]
+=== 4.7 – Déconnexion
+
+Menu → **Déconnexion**
+
+La session utilisateur se ferme.
+
+[[Conclusion]]
+== Conclusion
+
+Le site Arcania propose une première version fonctionnelle permettant la découverte des produits, la consultation des fiches détaillées et la gestion d’un compte utilisateur.  
+Bien que certaines fonctionnalités comme le panier ou le passage de commande ne soient pas encore disponibles, cette V0 constitue une base solide pour l’évolution future du projet.  
+L’interface est pensée pour être claire, intuitive et accessible à tous les utilisateurs, qu’ils soient visiteurs ou clients connectés.
+

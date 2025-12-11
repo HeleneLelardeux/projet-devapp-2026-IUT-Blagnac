@@ -1,0 +1,453 @@
+= Documentation technique du site Arcania V0
+
+[cols="1,1", options="header"]
+|===
+| Version | Date
+| V0 | 5 Novembre 2025
+|===
+
+*Équipe :* 2B 2
+
+[cols="1,1,1,1,1"]
+|===
+|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG |
+|===
+
+== Nom du site -> Arcania
+
+= Sommaire
+
+* <<PresProj>>
+* <<PresProjCont>>
+* <<PresProjPres>>
+** <<IndexPhp>>
+** <<CataloguePhp>>
+** <<DetailsProduitPhp>>
+** <<ConnexionPhp>>
+** <<CreationComptePhp>>
+** <<CSS>>
+* <<Conclusion>>
+
+== Introduction [[PresProj]]
+Le site Arcania est une plateforme dédiée à la vente de produits magiques. Il permet aux utilisateurs de consulter un catalogue, visualiser les détails d’objets, créer un compte, se connecter et gérer leur session.
+
+== 1. Contenu du Projet [[PresProjCont]]
+Le projet est principalement constitué de fichiers PHP, CSS, ainsi que d’un ensemble d’images et includes.
+
+Structure principale :
+
+[source]
+----
+Code-PHP/
+ ├─ index.php
+ ├─ Catalogue.php
+ ├─ Details.php
+ ├─ DetailsProduit.php
+ ├─ Connexion.php
+ ├─ FormConnexion.php
+ ├─ creationCompte.php
+ ├─ TraitConnexion.php
+ ├─ TraitCreation.php
+ ├─ Compte.php
+ ├─ Deconnexion.php
+ ├─ include/
+ ├─ CSS/
+ └─ images/
+----
+
+== 2. Présentation Technique [[PresProjPres]]
+Cette section rassemble les explications techniques du fonctionnement du site, suivies des codes sources encapsulés en blocs AsciiDoc.
+
+=== 2.1. index.php [[IndexPhp]]
+Page d’accueil du site. Gère l’affichage principal et inclut les fichiers CSS.
+
+[source,php]
+----
+/* Extrait de index.php */
+// Préparer la requête SQL pour récupérer les 6 produits les mieux notés avec le nom de la catégorie
+    $sql = "SELECT p.*, c.libelleCate 
+            FROM PRODUIT p
+            LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+            ORDER BY p.noteMoyenne DESC
+            LIMIT 6";
+
+    $pdostat = $conn->prepare($sql);
+    $pdostat->execute();
+
+    echo '
+            <div class="products-grid">';
+
+    // Boucler à travers les résultats
+    while ($ligne = $pdostat->fetch()) {
+        // Récupérer les données de la ligne
+        $idProduit = $ligne['idProduit'];
+        $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
+        $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
+        $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
+        $categorieProduit = htmlspecialchars($ligne['libelleCate']);
+        $photoProduit = htmlspecialchars($ligne['photoProduit']);
+        $noteMoyenne = $ligne['noteMoyenne'];
+        
+        // Calcul des étoiles de la note moyenne
+        $stars = '';
+        for ($i = 1; $i <= 5; $i++) {
+            if ($i <= $noteMoyenne) {
+                $stars .= '<span class="star">★</span>';
+            } else {
+                $stars .= '<span class="star-empty">★</span>';
+            }
+        }
+
+        // Affichage dynamique du produit
+        echo '
+            <div class="product-card">
+                <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+                <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+                <p class="product-price">' . $prixProduit . ' €</p>
+                <p class="product-category">Catégorie: ' . $categorieProduit . '</p>
+                <p class="product-description">' . $descriptionProduit . '</p>
+                <div class="product-rating">
+                    ' . $stars . '
+                </div>
+                <a href="#buy" class="btn-buy">Acheter</a>
+                <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
+            </div>';
+    }
+        echo '
+        </div>';
+?>
+----
+
+=== 2.2. Catalogue.php [[CataloguePhp]]
+Affiche l’ensemble des produits disponibles.
+
+[source,php]
+----
+/* Extrait de Catalogue.php */
+// Affiche de tous les produits présent dans la BD
+while ($ligne = $pdostat->fetch()) {
+  // Récupérer les données de la ligne
+  $idProduit = $ligne['idProduit'];
+  $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
+  $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
+  $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
+  $categorieProduit = htmlspecialchars($ligne['libelleCate']);
+  $photoProduit = htmlspecialchars($ligne['photoProduit']);
+  $noteMoyenne = $ligne['noteMoyenne'];
+  
+  // Calcul des étoiles de la note moyenne
+  $stars = '';
+  for ($i = 1; $i <= 5; $i++) {
+      if ($i <= $noteMoyenne) {
+          $stars .= '<span class="star">★</span>';
+      } else {
+          $stars .= '<span class="star-empty">★</span>';
+      }
+  }
+  
+  // Affichage dynamique du produit
+  echo '
+      <div class="product-card">
+          <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+          <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+          <p class="product-price">' . $prixProduit . ' €</p>
+          <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
+          <p class="product-description">' . $descriptionProduit . '</p>
+          <div class="product-rating">
+              ' . $stars . '
+          </div>
+          <a href="#buy" class="btn-buy">Acheter</a>
+          <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
+      </div>';
+  }
+  echo '
+  </div>
+  </section>';
+----
+
+=== 2.3. DetailsProduit.php [[DetailsProduitPhp]]
+Affiche les informations détaillées d’un objet magique.
+
+[source,php]
+----
+/* Extrait de DetailsProduit.php */
+<body>
+<?php include 'include/header.php'; ?>
+
+    <!-- Product Detail -->
+    <div class="product-container">
+        <a href="javascript:history.back()" class="back-link">← Retour</a>
+
+        <div class="product-grid">
+            <!-- Image Gallery -->
+            <div class="image-gallery">
+                <img src="<?php echo $photoProduit; ?>" alt="<?php echo $libelleProduit; ?>" class="main-image">
+            </div>
+
+            <!-- Product Info -->
+            <div class="product-info">
+                <div class="product-header">
+                    <h1><?php echo $libelleProduit; ?></h1>
+                    <p class="product-category"><?php echo $categorieProduit; ?></p>
+                </div>
+
+                <div class="price-section">
+                    <p class="price">Prix unitaire: <?php echo $prixProduit; ?> €</p>
+                    <p class="stock-status <?php echo ($stockProduit > 0) ? 'in-stock' : 'out-of-stock'; ?>">
+                        <?php echo ($stockProduit > 0) ? 'En stock' : 'Rupture de stock'; ?>
+                    </p>
+                </div>
+
+                <div class="product-rating">
+                    <?php
+                    for ($i = 1; $i <= 5; $i++) {
+                        if ($i <= $noteMoyenne) {
+                            echo '<span class="star">★</span>';
+                        } else {
+                            echo '<span class="star-empty">★</span>';
+                        }
+                    }
+                    ?>
+                    <span class="rating-value">(<?php echo $noteMoyenne; ?>)</span>
+                </div>
+
+                <div class="description-section">
+                    <h3>Description</h3>
+                    <p class="description-text">
+                        <?php echo $descriptionProduit; ?>
+                    </p>
+                </div>
+
+                <div class="specs-grid">
+                    <div class="spec-item">
+                        <span class="spec-label">Provenance</span>
+                        <span class="spec-value"><?php echo $provenanceProduit; ?></span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Taille/Volume</span>
+                        <span class="spec-value"><?php echo $tailleProduit; ?></span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Poids</span>
+                        <span class="spec-value"><?php echo $poidsProduit; ?></span>
+                    </div>
+                </div>
+                <div class="variants-section"> 
+                    <h3>Variantes disponibles:</h3>
+                    <div class="variant-option">
+                        <input type="radio" id="variant2" name="variant" value="standard" checked> 
+                        <label for="variant1">Type 1 - Standard</label>
+                    </div> 
+                    <div class="variant-option"> 
+                        <input type="radio" id="variant2" name="variant" value="premium"> 
+                        <label for="variant2">Type 2 - Premium</label> 
+                    </div> 
+                    <div class="variant-option"> 
+                        <input type="radio" id="variant3" name="variant" value="deluxe"> 
+                        <label for="variant3">Type 3 - Deluxe</label> 
+                    </div>
+                </div>
+                <div class="quantity-section">
+                    <div class="quantity-selector">
+                        <button class="quantity-btn">−</button>
+                        <span class="quantity-value">1</span>
+                        <button class="quantity-btn">+</button>
+                    </div>
+
+                    <div class="total-section">
+                        <p>Total:</p>
+                        <p class="total-price"><?php echo $prixProduit; ?> €</p>
+                    </div>
+                </div>
+
+                <button class="btn-add-cart">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    Ajouter au panier
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+----
+
+=== 2.4. FormConnexion.php [[ConnexionPhp]]
+Gèrent respectivement la page de connexion et le formulaire.
+
+[source,php]
+----
+/* Extrait de FormConnexion.php */
+<!-- Login Form -->
+<form class="signin-form" method="POST" action="TraitConnexion.php">
+    <div class="form-group">
+        <label for="login">Identifiant</label>
+        <input type="text" id="login" name="login" placeholder="Identifiant" required>
+    </div>
+
+    <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <div class="password-wrapper">
+            <input type="password" id="password" name="password" placeholder="Mot de passe" required>
+            <button type="button" class="toggle-password">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="form-options">
+        <div class="remember-me">
+            <input type="checkbox" id="remember" name="SeSouvenir">
+            <label for="remember">Se souvenir de moi</label>
+        </div>
+    </div>
+
+    <button type="submit" name="Envoi" class="btn-submit">Se connecter</button>
+</form>
+----
+
+=== 2.5. creationCompte.php & TraitCreation.php [[CreationComptePhp]]
+Permettent la création d’un compte utilisateur.
+
+[source,php]
+----
+/* Extrait de creationCompte.php */
+<?php
+// Inclusion de la connexion PDO
+require_once './include/connect.inc.php';
+
+// Verifier si le formulaire est soumis
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Recuperation des donnees du formulaire
+    $nomComplet = trim($_POST['name']);
+    $emailUser = trim($_POST['email']);
+    $mdpUser = trim($_POST['password']);
+    $confirm = trim($_POST['confirm']);
+
+
+    if ($mdpUser !== $confirm) {
+        $message = "? Les mots de passe ne correspondent pas.";
+    } else {
+        try {
+            
+            $mdpHash = password_hash($mdpUser, PASSWORD_DEFAULT);
+
+           
+            $sql = "INSERT INTO Utilisateur (mdpUser, emailUser, roleUser, dateCreationUser) 
+                    VALUES (:mdpUser, :emailUser, :roleUser, CURDATE())";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                ':mdpUser' => $mdpHash,
+                ':emailUser' => $emailUser,
+                ':roleUser' => 'user' // r�le par d�faut
+            ]);
+
+            $message = "? Compte cr�� avec succ�s !";
+        } catch (PDOException $e) {
+            $message = "Erreur lors de la cr�ation du compte : " . htmlspecialchars($e->getMessage());
+        }
+    }
+}
+?>
+
+/* Contenu de TraitCreation.php */
+<?php
+session_start();
+require_once(__DIR__ . "/include/connect.inc.php");
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $nomComplet   = trim($_POST['reg-name']);
+    $identifiant  = trim($_POST['reg-email']);
+    $motDePasse   = $_POST['reg-password'];
+    $confirmMdp   = $_POST['reg-confirm'];
+
+    // V�rification des mots de passe
+    if ($motDePasse !== $confirmMdp) {
+        header("Location: FormConnexion.php?msgErreur=Les mots de passe ne correspondent pas");
+        
+        exit();
+    }
+
+    // Hashage du mot de passe
+    $hashMdp = password_hash($motDePasse, PASSWORD_DEFAULT);
+
+    try {
+        // Verifier si l'email existe deje
+        $sqlCheck = "SELECT COUNT(*) FROM UTILISATEUR WHERE emailUser = :email";
+        $stmtCheck = $conn->prepare($sqlCheck);
+        $stmtCheck->execute([':email' => $identifiant]);
+
+        if ($stmtCheck->fetchColumn() > 0) {
+            header("Location: FormConnexion.php?msgErreur=Identifiant deje utilise");
+            exit();
+        }
+
+        // Calculer le prochain idUser meme si la table est vide
+        $sqlMax = "SELECT MAX(idUser) AS maxId FROM UTILISATEUR";
+        $stmtMax = $conn->query($sqlMax);
+        $row = $stmtMax->fetch();
+        $nextId = (!empty($row['maxId'])) ? (int)$row['maxId'] + 1 : 1;
+
+        // Preparer la requete d'insertion
+        $sql = "INSERT INTO UTILISATEUR (idUser, mdpUser, emailUser, roleUser, dateCreationUser) 
+                VALUES (:idUser, :mdpUser, :emailUser, :roleUser, CURDATE())";
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([
+            ':idUser'    => $nextId,
+            ':mdpUser'   => $hashMdp,
+            ':emailUser' => $identifiant,
+            ':roleUser'  => 'acheteur'
+        ]);
+
+        // Redirection apres succes
+        header("Location: index.php?msg=Compte cree avec succes");
+        exit();
+
+    } catch (PDOException $e) {
+        header("Location: FormConnexion.php?msgErreur=Erreur SQL : " . htmlspecialchars($e->getMessage()));
+        exit();
+    }
+} else {
+    header("Location: FormConnexion.php?msgErreur=Formulaire non soumis");
+    exit();
+}
+?>
+----
+
+=== 2.6. CSS/ [[CSS]]
+Contient les styles du site, il existe pratiquement un fichier css par page php, mais nous allons voir ici le fichier general.css.
+
+[source,css]
+----
+/* Exemple : general.css */
+* {
+	margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #eff2fa;
+    color: #1f2937;
+}
+
+/* Header */
+header {
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+----
+== Conclusion [[Conclusion]]
+Cette documentation technique présente l’architecture et le fonctionnement des principaux fichiers du site Arcania.  
+Elle constitue la base de travail pour les futures évolutions : connexion à une base de données, ajout du panier, gestion des commandes et amélioration de la sécurité.
+La structure du projet est volontairement simple afin de permettre une extension progressive tout en conservant une compréhension claire du fonctionnement global.
+
