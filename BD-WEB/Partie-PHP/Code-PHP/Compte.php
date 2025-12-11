@@ -63,7 +63,7 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
 
                 <!-- A retirer plus tard, c'est pour supprimer le cookie ET DEPLACER LE STYLE CSS -->
                 <form method="POST" action="">
-                    <button type="submit" name="logout" class="btn-edit-profile" style="color: #dc2626; font-weight: bold;">Déconnexion</button>
+                    <button type="submit" name="logout" class="btn-edit-profile btn-logout">Déconnexion</button>
                 </form>
                 <?php
                 if (isset($_POST['logout'])) {
@@ -84,14 +84,17 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
                             <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                             </svg>
-                            <h2 class="section-title">Mes commandes</h2>
+                            <h2 class="section-title">Mes dernières commandes</h2>
                         </div>
 
                         <?php
                         $idClient = null;
+                        
                         if (isset($_SESSION['nom'])) {
                             $emailUtilisateur = $_SESSION['nom'];
-                            $requeteIdClient = "SELECT c.idClient FROM CLIENT c INNER JOIN UTILISATEUR u ON c.idUser = u.idUser WHERE u.emailUser = :emailUser";
+                            
+                            // en gros c'était chiant de passer par idUser, autant prendre direct l'email (sinon faut faire une jointure)
+                            $requeteIdClient = "SELECT c.idClient FROM CLIENT c, UTILISATEUR u WHERE c.idUser = u.idUser AND u.emailUser = :emailUser";
                             $statementClient = $conn->prepare($requeteIdClient);
                             $statementClient->execute([':emailUser' => $emailUtilisateur]);
                             $donneesClient = $statementClient->fetch(PDO::FETCH_ASSOC);
@@ -100,44 +103,47 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
 
                         $commandes = [];
                         if ($idClient) {
-                            // Récupérer les produits dans les commandes du client
-                            $requete = "SELECT co.idCommande, co.dateCommande, p.libelleProduit, lc.quantite
-                                FROM COMMANDE co, LIGNE_COMMANDE lc, PRODUIT p
-                                WHERE lc.idCommande = co.idCommande
-                                AND p.idProduit = lc.idProduit
-                                AND co.idClient = :idClient
-                                ORDER BY co.dateCommande DESC, co.idCommande DESC";
-                            $statementCommandes = $conn->prepare($requete);
-                            $statementCommandes->execute([':idClient' => $idClient]);
-                            $lignes = $statementCommandes->fetchAll(PDO::FETCH_ASSOC);
+                            // A voir plus tard mais je met une limite de 2 commandes sinon la page s'étire et c'est meh
+                            $requeteCommandes = "SELECT idCommande, dateCommande, montantTotal FROM COMMANDE WHERE idClient = :idClient ORDER BY dateCommande DESC LIMIT 2";
+                            $stmtCommandes = $conn->prepare($requeteCommandes);
+                            $stmtCommandes->execute([':idClient' => $idClient]);
+                            $toutesCommandes = $stmtCommandes->fetchAll(PDO::FETCH_ASSOC);
 
-                            // Grouper les lignes par commande
-                            foreach ($lignes as $ligne) {
-                                $idCommande = $ligne['idCommande'];
-                                if (!isset($commandes[$idCommande])) {
-                                    $commandes[$idCommande] = [
-                                        'date' => $ligne['dateCommande'],
-                                        'articles' => []
-                                    ];
-                                }
-                                $commandes[$idCommande]['articles'][] = ['libelle' => $ligne['libelleProduit'], 'quantite' => $ligne['quantite']];
+                            // Recup les articles des commandes
+                            foreach ($toutesCommandes as $commande) {
+                                $idCommande = $commande['idCommande'];
+                                $commandes[$idCommande] = [
+                                    'date' => $commande['dateCommande'],
+                                    'montantTotal' => $commande['montantTotal'],
+                                    'articles' => []
+                                ];
+                                
+                                // Pour faire la liste des articles
+                                $requeteArticles = "SELECT p.libelleProduit, lc.quantite FROM LIGNE_COMMANDE lc, PRODUIT p WHERE lc.idCommande = :idCommande AND p.idProduit = lc.idProduit";
+                                $stmtArticles = $conn->prepare($requeteArticles);
+                                $stmtArticles->execute([':idCommande' => $idCommande]);
+                                $articles = $stmtArticles->fetchAll(PDO::FETCH_ASSOC);
+                                
+                                $commandes[$idCommande]['articles'] = $articles;
                             }
-                        }
-
-                        function securiser($valeur) { return $valeur !== null ? htmlspecialchars($valeur) : 'Donnée non disponible'; } ?>
+                        }?>
 
                         <?php if (!empty($commandes)): 
                              foreach ($commandes as $idCommande => $commande): ?>
                                 <div class="order-card">
-                                    <strong>Commande #<?= securiser($idCommande) ?></strong>
-                                    <div class="order-date">Date : <?= securiser($commande['date']) ?></div>
+                                    <strong>Commande #<?= htmlspecialchars($idCommande) ?></strong>
+                                    <div class="order-date">Date : <?= htmlspecialchars($commande['date']) ?></div>
+                                    <div class="montant-total">Montant total : <?= htmlspecialchars($commande['montantTotal']) ?> €</div>
                                     <ul class="order-items">
                                         <?php foreach ($commande['articles'] as $article): ?>
-                                            <li><?= securiser($article['libelle']) ?> (x<?= securiser($article['quantite']) ?>)</li>
+                                            <li>- <?= htmlspecialchars($article['libelleProduit']) ?> (x<?= htmlspecialchars($article['quantite']) ?>)</li>
                                         <?php endforeach; ?>
                                     </ul>
                                 </div>
                             <?php endforeach; ?>
+                            <a href="SuiviCommande.php" class="section-link">Suivre toutes mes commandes</a>
+                            
+                            <!-- Si le client n'a pas d'historique -->
                             <?php else: ?>
                             <p class="section-content">Vous n'avez pas encore passé de commande avec ce compte.</p>
                             <a href="Catalogue.php" class="section-link">Découvrir nos produits</a>
@@ -157,7 +163,7 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
                     <div class="settings-list">
                         <div class="settings-item">
                             <h3>Informations personnelles</h3>
-                            <a href="#edit-info" class="section-link">Modifier mes informations</a>
+                            <a href="Profil.php" class="section-link">Modifier mes informations</a>
                         </div>
 
                         <div class="settings-item">

@@ -1,3 +1,6 @@
+<!-- icone de page -->
+<link rel="icon" type="image/png" href="../images/ArcLogo.png">
+
 <!-- Header -->
 <header>
     <div class="header-container">

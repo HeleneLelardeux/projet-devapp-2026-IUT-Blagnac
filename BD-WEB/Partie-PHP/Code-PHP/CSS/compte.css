@@ -57,6 +57,7 @@
 
 .btn-edit-profile:hover {
     color: #1d4ed8;
+    /* ça change aussi la couleur du btn de deco (je gère ça plus tard c'est pas urgent) */
 }
 
 /* Account Sections */
@@ -71,6 +72,24 @@
     border-radius: 0.5rem;
     padding: 1.5rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+
+/* bloc historique commandes  */
+.order-card {
+    background-color: #e3f2fd;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.montant-total {
+    margin-top: 5px;
+    color: #333;
+}
+
+.order-items {
+    margin-top: 10px;
 }
 
 .section-header {
@@ -144,6 +163,29 @@
     .page-title {
         font-size: 1.5rem;
     }
+}
+
+/* bloc historique commandes */
+.account-section .order-card {
+    background-color: #eff2fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.montant-total {
+    margin-top: 5px;
+    color: #333;
+}
+
+.order-items {
+    margin-top: 10px;
+    list-style: none;
+}
+
+.btn-logout {
+    color: #dc2626;
+    font-weight: bold;
 }
 
 /* SVG Icons (inline) */
