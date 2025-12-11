@@ -7,8 +7,8 @@ require_once(__DIR__ . "/include/connect.inc.php");
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // Récupération les données fu formulaire
-    $nom       = isset($_POST['reg-fullname']) ? trim($_POST['reg-fullname']) : '';
-    $prenom    = isset($_POST['reg-username']) ? trim($_POST['reg-username']) : '';
+    $nom = isset($_POST['reg-fullname']) ? trim($_POST['reg-fullname']) : '';
+    $prenom  = isset($_POST['reg-username']) ? trim($_POST['reg-username']) : '';
     $identifiant  = trim($_POST['reg-email']);
     $motDePasse   = $_POST['reg-password'];
     $confirmMdp   = $_POST['reg-confirm'];

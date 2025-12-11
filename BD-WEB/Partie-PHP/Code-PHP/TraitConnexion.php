@@ -16,7 +16,6 @@ if (isset($_POST['Envoi'])) {
 
         if ($user && password_verify($password, $user['mdpUser'])) {
             
-            // A faire lundi : pourquoi emailUser c'est l'identifiant ???? au secours ??
             $_SESSION["acces"] = 'oui';
             $_SESSION["nom"] = htmlspecialchars($user['emailUser']);
             $_SESSION["role"] = $user['roleUser'];
@@ -25,7 +24,11 @@ if (isset($_POST['Envoi'])) {
                 setcookie("CookieArcania", $user['emailUser'], time() + 5 * 60);
             }
 
-            header("Location: Compte.php");
+            if ($user['roleUser'] === 'administrateur') {
+                header("Location: ConsoleAdmin.php");
+            } else {
+                header("Location: Compte.php");
+            }
             exit();
         } else {
             $message = "Erreur sur vos identifiants, veuillez réessayer.";

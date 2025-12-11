@@ -56,7 +56,6 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
                     </svg>
                 </div>
                 <h2 class="profile-name"><?php echo isset($_SESSION["nom"]) ? htmlspecialchars($_SESSION["nom"]) : "Utilisateur"; ?></h2>
-                <p class="profile-email"><?php echo isset($_SESSION["nom"]) ? htmlspecialchars($_SESSION["nom"]) . "@arcania.fr" : "user@arcania.fr"; ?></p>
                 <a href="Profil.php" class="btn-edit-profile">Modifier le profil</a>
 
                 <br><br>
