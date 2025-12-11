@@ -7,7 +7,7 @@
     <p>© 2025 Arcania - Produits magiques</p>
     <p>
       <a href="Contact.php">Contact</a> |
-      <a href="Catalogue.php">Catalogue</a>
+      <a href="index.php">Accueil</a>
     </p>
   </div>
 </footer>

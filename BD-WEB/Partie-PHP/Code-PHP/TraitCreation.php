@@ -6,15 +6,17 @@ require_once(__DIR__ . "/include/connect.inc.php");
 
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nom = trim($_POST['reg-fullname']);
-    $prenom = trim($_POST['reg-username']);
-    $email = trim($_POST['reg-email']);
-    $motDePasse = $_POST['reg-password'];
-    $confirmMdp = $_POST['reg-confirm'];
+    // Récupération les données fu formulaire
+    $nom       = isset($_POST['reg-fullname']) ? trim($_POST['reg-fullname']) : '';
+    $prenom    = isset($_POST['reg-username']) ? trim($_POST['reg-username']) : '';
+    $identifiant  = trim($_POST['reg-email']);
+    $motDePasse   = $_POST['reg-password'];
+    $confirmMdp   = $_POST['reg-confirm'];
 
-    // Vérification des mots de passe
+    // Vérif du mdp
     if ($motDePasse !== $confirmMdp) {
         header("Location: FormConnexion.php?msgErreur=Les mots de passe ne correspondent pas");
+        
         exit();
     }
 
@@ -25,12 +27,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Vérifier si l'email existe déjà
         $sqlCheck = "SELECT COUNT(*) FROM UTILISATEUR WHERE emailUser = :email";
         $stmtCheck = $conn->prepare($sqlCheck);
-        $stmtCheck->execute([':email' => $email]);
+        $stmtCheck->execute([':email' => $identifiant]);
 
         if ($stmtCheck->fetchColumn() > 0) {
-            header("Location: FormConnexion.php?msgErreur=Adresse email déjà utilisée");
+            header("Location: FormConnexion.php?msgErreur=Identifiant déjà utilisé");
             exit();
         }
+
 
         // Calculer le prochain idUser même si la table est vide
         $sqlMax = "SELECT MAX(idUser) AS maxId FROM UTILISATEUR";
@@ -38,33 +41,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $row = $stmtMax->fetch();
         $nextId = (!empty($row['maxId'])) ? (int)$row['maxId'] + 1 : 1;
 
-        // Insérer dans UTILISATEUR
-        $sqlUser = "INSERT INTO UTILISATEUR (idUser, mdpUser, emailUser, roleUser, dateCreationUser) 
-                    VALUES (:idUser, :mdpUser, :emailUser, :roleUser, CURDATE())";
-        $stmtUser = $conn->prepare($sqlUser);
-        $stmtUser->execute([
-            ':idUser'    => $nextId,
-            ':mdpUser'   => $hashMdp,
-            ':emailUser' => $email,
-            ':roleUser'  => 'acheteur'
-        ]);
 
-        // Calculer le prochain idClient
-        $sqlMaxClient = "SELECT MAX(idClient) AS maxId FROM CLIENT";
-        $stmtMaxClient = $conn->query($sqlMaxClient);
-        $rowClient = $stmtMaxClient->fetch();
-        $nextIdClient = (!empty($rowClient['maxId'])) ? (int)$rowClient['maxId'] + 1 : 1;
+        $conn->beginTransaction();
 
-        // Insérer dans CLIENT
-        $sqlClient = "INSERT INTO CLIENT (idClient, NomClient, PrenomClient, idUser) 
-                      VALUES (:idClient, :nomClient, :prenomClient, :idUser)";
+        $sql = "INSERT INTO UTILISATEUR (idUser, mdpUser, emailUser, roleUser, dateCreationUser) VALUES (:idUser, :mdpUser, :emailUser, :roleUser, CURDATE())";
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([':idUser' => $nextId, ':mdpUser' => $hashMdp, ':emailUser' => $identifiant, ':roleUser' => 'acheteur']);
+
+        $sqlClient = "INSERT INTO CLIENT (idClient, NomClient, PrenomClient, idUser) VALUES (:idClient, :nom, :prenom, :idUser)";
         $stmtClient = $conn->prepare($sqlClient);
-        $stmtClient->execute([
-            ':idClient'     => $nextIdClient,
-            ':nomClient'    => $nom,
-            ':prenomClient' => $prenom,
-            ':idUser'       => $nextId
-        ]);
+        $stmtClient->execute([':idClient' => $nextId, ':nom' => $nom, ':prenom' => $prenom, ':idUser' => $nextId]);
+
+        // Commit transaction
+        $conn->commit();
 
         // Redirection après succès
         header("Location: index.php?msg=Compte créé avec succès");

@@ -1,5 +1,6 @@
 <?php 
 session_start();
+include 'include/connect.inc.php';
 
 // A retirer plus tard, c'est pour supprimer le cookie
 if (isset($_POST['logout'])) {
@@ -7,6 +8,15 @@ if (isset($_POST['logout'])) {
     header("Location: index.php");
     exit();
 }
+
+/*
+// Vérification de la connexion et du rôle
+if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["role"] !== "acheteur") {
+    // Redirection si non connecté ou mauvais rôle
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Veuillez vous connecter."));
+    exit(); 
+}*/
+
 ?>
 
 <!DOCTYPE html>
@@ -68,28 +78,71 @@ if (isset($_POST['logout'])) {
 
             <!-- Account Sections -->
             <div class="account-sections">
-                <!-- Orders Section -->
-                <div class="account-section">
-                    <div class="section-header">
-                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                        </svg>
-                        <h2 class="section-title">Mes commandes</h2>
-                    </div>
-                    <p class="section-content">Vous n'avez pas encore passé de commande.</p>
-                    <a href="Catalogue.php" class="section-link">Découvrir nos produits</a>
-                </div>
+                    <!-- Orders Section -->
+                    <div class="account-section">
+                        <div class="section-header">
+                            <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                            </svg>
+                            <h2 class="section-title">Mes commandes</h2>
+                        </div>
 
-                <!-- Wishlist Section -->
-                <div class="account-section">
-                    <div class="section-header">
-                        <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                        </svg>
-                        <h2 class="section-title">Ma liste de souhaits</h2>
+                        <?php
+                        $idClient = null;
+                        if (isset($_SESSION['nom'])) {
+                            $emailUtilisateur = $_SESSION['nom'];
+                            $requeteIdClient = "SELECT c.idClient FROM CLIENT c INNER JOIN UTILISATEUR u ON c.idUser = u.idUser WHERE u.emailUser = :emailUser";
+                            $statementClient = $conn->prepare($requeteIdClient);
+                            $statementClient->execute([':emailUser' => $emailUtilisateur]);
+                            $donneesClient = $statementClient->fetch(PDO::FETCH_ASSOC);
+                            $idClient = $donneesClient ? $donneesClient['idClient'] : null;
+                        }
+
+                        $commandes = [];
+                        if ($idClient) {
+                            // Récupérer les produits dans les commandes du client
+                            $requete = "SELECT co.idCommande, co.dateCommande, p.libelleProduit, lc.quantite
+                                FROM COMMANDE co, LIGNE_COMMANDE lc, PRODUIT p
+                                WHERE lc.idCommande = co.idCommande
+                                AND p.idProduit = lc.idProduit
+                                AND co.idClient = :idClient
+                                ORDER BY co.dateCommande DESC, co.idCommande DESC";
+                            $statementCommandes = $conn->prepare($requete);
+                            $statementCommandes->execute([':idClient' => $idClient]);
+                            $lignes = $statementCommandes->fetchAll(PDO::FETCH_ASSOC);
+
+                            // Grouper les lignes par commande
+                            foreach ($lignes as $ligne) {
+                                $idCommande = $ligne['idCommande'];
+                                if (!isset($commandes[$idCommande])) {
+                                    $commandes[$idCommande] = [
+                                        'date' => $ligne['dateCommande'],
+                                        'articles' => []
+                                    ];
+                                }
+                                $commandes[$idCommande]['articles'][] = ['libelle' => $ligne['libelleProduit'], 'quantite' => $ligne['quantite']];
+                            }
+                        }
+
+                        function securiser($valeur) { return $valeur !== null ? htmlspecialchars($valeur) : 'Donnée non disponible'; } ?>
+
+                        <?php if (!empty($commandes)): 
+                             foreach ($commandes as $idCommande => $commande): ?>
+                                <div class="order-card">
+                                    <strong>Commande #<?= securiser($idCommande) ?></strong>
+                                    <div class="order-date">Date : <?= securiser($commande['date']) ?></div>
+                                    <ul class="order-items">
+                                        <?php foreach ($commande['articles'] as $article): ?>
+                                            <li><?= securiser($article['libelle']) ?> (x<?= securiser($article['quantite']) ?>)</li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php endforeach; ?>
+                            <?php else: ?>
+                            <p class="section-content">Vous n'avez pas encore passé de commande avec ce compte.</p>
+                            <a href="Catalogue.php" class="section-link">Découvrir nos produits</a>
+                        <?php endif; ?>
                     </div>
-                    <p class="section-content">Votre liste de souhaits est vide.</p>
-                </div>
 
                 <!-- Settings Section -->
                 <div class="account-section">
@@ -109,19 +162,7 @@ if (isset($_POST['logout'])) {
 
                         <div class="settings-item">
                             <h3>Adresses de livraison</h3>
-                            <a href="#addresses" class="section-link">Gérer mes adresses</a>
-                        </div>
-
-                        <div class="settings-item">
-                            <h3>Préférences de communication</h3>
-                            <label class="checkbox-label">
-                                <input type="checkbox" checked>
-                                <span>Recevoir les newsletters</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" checked>
-                                <span>Recevoir les offres promotionnelles</span>
-                            </label>
+                            <a href="adressesLivraison.php" class="section-link">Gérer mes adresses</a>
                         </div>
 
                         <div class="settings-item">

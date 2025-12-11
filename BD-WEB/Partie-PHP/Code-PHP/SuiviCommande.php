@@ -5,8 +5,8 @@ include 'include/connect.inc.php'; // Connexion à la base de données
 // Vérification de la connexion et du rôle
 if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["role"] !== "acheteur") {
     // Redirection si non connecté ou mauvais rôle
-    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'acheteur."));
-    exit();
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Veuillez vous connecter."));
+    exit(); 
 }
 
 // Récupérer l'identifiant du client connecté
@@ -51,17 +51,19 @@ function safe($value) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arcania - Suivi des commandes</title>
-    <link rel="stylesheet" href="CSS/style.css">
-      <link rel="stylesheet" href="CSS/general.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/general.css">
+    <link rel="stylesheet" href="CSS/header.css">
+    <link rel="stylesheet" href="CSS/suivicommande.css">
 </head>
 <body>
 <?php include 'include/header.php'; ?>
-<link rel="stylesheet" href="CSS/header.css">
 
 <h2>Suivi de mes commandes</h2>
 
 <?php if (!empty($commandes)): ?>
-    <table border="1" cellpadding="8" cellspacing="0">
+   <div class="table-container">
+    <table>
         <thead>
             <tr>
                 <th>ID Commande</th>
@@ -103,6 +105,7 @@ function safe($value) {
             <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
 <?php else: ?>
     <p>Données pas disponibles.</p>
 <?php endif; ?>

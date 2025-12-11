@@ -21,7 +21,7 @@ session_start();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arcania - Connexion</title>
+    <title>Connexion - Arcania</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <!-- CSS de cette page -->
@@ -49,13 +49,13 @@ session_start();
                 <form class="signin-form" method="POST" action="TraitConnexion.php">
                     <div class="form-group">
                         <label for="login">Identifiant</label>
-                        <input type="text" id="login" name="login" placeholder="Identifiant" required>
+                        <input type="text" id="login" name="login" placeholder="Identifiant" value="sae@gmail.com" required>
                     </div>
 
                     <div class="form-group">
                         <label for="password">Mot de passe</label>
                         <div class="password-wrapper">
-                            <input type="password" id="password" name="password" placeholder="Mot de passe" required>
+                            <input type="password" id="password" name="password" placeholder="Mot de passe" value="SAE123sae" required>
                             <button type="button" class="toggle-password">
                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>

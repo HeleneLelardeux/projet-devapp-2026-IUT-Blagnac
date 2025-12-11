@@ -1,0 +1,47 @@
+/* Conteneur du tableau */
+.table-container {
+    width: 100%;
+    overflow-x: auto;   /* active le scroll horizontal si le tableau est trop large */
+    margin: 20px auto;
+}
+
+/* Style du tableau commandes */
+.table-container table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    min-width: 900px;   /* largeur minimale pour que les colonnes restent lisibles */
+}
+
+/* En-tête du tableau */
+.table-container thead {
+    background-color: #1E3A8A;
+    color: #ffffff;
+}
+
+.table-container th, .table-container td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+/* Alternance des lignes */
+.table-container tbody tr:nth-child(even) {
+    background-color: #f0f8ff;
+}
+
+.table-container tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+/* Survol des lignes */
+.table-container tbody tr:hover {
+    background-color: #cce7ff;
+    cursor: pointer;
+}
+
+/* Mettre en valeur le total */
+.table-container td strong {
+    color: #1E3A8A;
+    font-weight: bold;
+}

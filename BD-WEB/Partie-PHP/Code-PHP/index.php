@@ -44,7 +44,7 @@
         </div>
     <?php
             // Préparer la requête SQL pour récupérer les 6 produits les mieux notés avec le nom de la catégorie
-            $sql = "SELECT p.*, c.libelleCate 
+            $sql = "SELECT p.*, c.libelleCate,(SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis
                     FROM PRODUIT p
                     LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
                     ORDER BY p.noteMoyenne DESC
@@ -63,6 +63,7 @@
                 $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
                 $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
                 $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
+                $nbAvis = $ligne['nbAvis'];
                 $categorieProduit = htmlspecialchars($ligne['libelleCate']);
                 $photoProduit = htmlspecialchars($ligne['photoProduit']);
                 $noteMoyenne = $ligne['noteMoyenne'];
@@ -70,8 +71,8 @@
                 // Calcul des étoiles de la note moyenne
                 $stars = '';
                 for ($i = 1; $i <= 5; $i++) {
-                    if ($i <= $noteMoyenne * 5) {
-                        if ($i - 0.5 <= $noteMoyenne * 5 && $noteMoyenne * 5 < $i) {
+                    if ($i <= $noteMoyenne) {
+                        if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
                             $stars .= '<span class="star-half">★</span>';
                         } else {
                             $stars .= '<span class="star">★</span>';
@@ -90,9 +91,9 @@
                         <p class="product-category">Catégorie: ' . $categorieProduit . '</p>
                         <p class="product-description">' . $descriptionProduit . '</p>
                         <div class="product-rating">
-                            ' . $stars . ' ('. ($noteMoyenne*5) .')
+                            ' . $stars . ' ('. ($nbAvis) .')
                         </div>
-                        <a href="#buy" class="btn-buy">Acheter</a>
+                        <a href="#buy" class="btn-buy" data-id="' . $idProduit . '">Acheter</a>
                         <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
                     </div>';
             }
@@ -106,3 +107,26 @@
 <?php include 'include/footer.php'; ?>
 
 </html>
+
+<script>
+document.addEventListener('click', function(e){
+    var btn = e.target.closest && e.target.closest('.products-gridI .btn-buy');
+    if (!btn) return;
+    e.preventDefault();
+    var id = btn.getAttribute('data-id');
+    if (!id) return;
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'Panier.php';
+    var fields = { action: 'ajouter', idProduit: id, quantite: '1' };
+    for (var k in fields) {
+        var inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = k;
+        inp.value = fields[k];
+        form.appendChild(inp);
+    }
+    document.body.appendChild(form);
+    form.submit();
+});
+</script>

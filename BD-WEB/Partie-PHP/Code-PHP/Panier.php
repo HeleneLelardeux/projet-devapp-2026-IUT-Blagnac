@@ -3,13 +3,6 @@ session_start();
 // Assurez-vous que ce chemin est correct
 include 'include/connect.inc.php'; 
 
-// Vérification de la connexion et du rôle
-if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["role"] !== "acheteur") {
-    // Redirection si non connecté ou mauvais rôle
-    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'acheteur."));
-    exit();
-}
-
 if (!isset($_SESSION['panier'])) {
     $_SESSION['panier'] = array(); 
 }
@@ -86,59 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <link rel="stylesheet" href="CSS/general.css">
 	<link rel="stylesheet" href="CSS/header.css">
     <link rel="stylesheet" href="CSS/footer.css">
-    
-    <style>
-        .cart-container { padding: 40px 20px; max-width: 1000px; margin: 0 auto; }
-        .cart-list { margin-top: 20px; }
-        .cart-item { 
-            display: flex; 
-            align-items: center; 
-            border-bottom: 1px solid #dee2e6;
-            padding: 15px 0; 
-            gap: 20px;
-        }
-        .cart-item:last-child { border-bottom: none; }
-        .cart-item img { 
-            width: 80px; 
-            height: 80px; 
-            object-fit: cover; 
-            border-radius: 4px;
-        }
-        .item-details { flex-grow: 1; }
-        .item-details h3 { margin: 0; font-size: 1.1em; }
-        .item-price, .item-total { font-weight: 600; width: 100px; text-align: right; }
-        .item-quantity { width: 100px; }
-        .cart-summary { 
-            margin-top: 30px; 
-            border-top: 2px solid #dee2e6;
-            padding-top: 15px; 
-            text-align: right;
-        }
-        .cart-summary p { font-size: 1.3em; margin: 5px 0; }
-        .btn-remove { 
-            background: none; 
-            border: none; 
-            color: #6c757d; 
-            cursor: pointer;  
-            padding: 0;
-            transition: color 0.2s ease-in-out; 
-        }
-        .btn-remove:hover {
-            color: #dc3545; 
-        }
-        .btn-remove:hover svg {
-            stroke: #dc3545; 
-        }
-        .btn-checkout {
-            padding: 12px 25px;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 1em;
-            cursor: pointer;
-            margin-top: 15px;
-        }
-    </style>
+    <link rel="stylesheet" href="CSS/panier.css">
 </head>
 <body>
     <?php include 'include/header.php'; ?>
@@ -164,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             <h3><a href="DetailsProduit.php?idProduit=<?php echo $idProduit; ?>" style="text-decoration: none; color: inherit;"><?php echo $item['libelleProduit']; ?></a></h3>
                         </div>
                         
-                        <p class="item-price"><?php echo number_format($item['prixProduit'], 2, ',', ' '); ?> €</p>
+                        <div class="item-price"><span class="price-label">Prix unitaire </span><span class="price-value"><?php echo number_format($item['prixProduit'], 2, ',', ' '); ?> €</span></div>
                         
                         <form method="post" action="Panier.php" class="item-quantity">
                             <input type="hidden" name="action" value="modifier_quantite">
@@ -172,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             <input type="number" name="quantite" value="<?php echo $item['quantite']; ?>" min="0" style="width: 50px; text-align: center;" onchange="this.form.submit()">
                         </form>
 
-                        <p class="item-total"><?php echo number_format($sousTotal, 2, ',', ' '); ?> €</p>
+                        <div class="item-total"><span class="price-label">Prix total</span><span class="price-value"><?php echo number_format($sousTotal, 2, ',', ' '); ?> €</span></div>
                         
                         <form method="post" action="Panier.php">
                             <input type="hidden" name="action" value="supprimer">
@@ -198,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             </div>
         <?php endif; ?>
     </div>
-    
-    <?php include 'include/footer.php'; ?>
+
 </body>
+<?php include 'include/footer.php'; ?>
 </html>

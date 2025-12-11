@@ -104,6 +104,13 @@
     border: none;
     border-radius: 0.5rem;
     font-weight: 500;
+    font-family: inherit; 
+    font-size: 1rem; 
+    line-height: 1.2;
+    text-transform: none;
+    -webkit-appearance: none; 
+    -moz-appearance: none;
+    appearance: none;
     cursor: pointer;
     transition: background 0.3s;
     text-decoration: none;

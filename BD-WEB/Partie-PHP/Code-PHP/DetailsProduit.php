@@ -6,8 +6,11 @@ include 'include/connect.inc.php'; // Inclure le fichier de connexion à la base
 if (isset($_GET['idProduit'])) {
     $idProduit = $_GET['idProduit'];
 
-    // Requête pour récupérer les détails du produit
-    $sql = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate
+    // Requête pour récupérer les détails du produit et le nombre d'avis
+    $sql = "SELECT p.*, 
+                   c.libelleCate AS sousLibelleCate, 
+                   pc.libelleCate AS parentLibelleCate,
+                   (SELECT COUNT(*) FROM AVIS a WHERE a.idProduit = p.idProduit) AS nombreAvis
             FROM PRODUIT p
             LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
             LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie
@@ -28,6 +31,7 @@ if (isset($_GET['idProduit'])) {
         $stockProduit = $ligne['stockProduit'];
         $photoProduit = htmlspecialchars($ligne['photoProduit']);
         $noteMoyenne = $ligne['noteMoyenne'];
+        $nombreAvis = $ligne['nombreAvis']; // Récupérer le nombre d'avis
         $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
         $categorieProduit = '';
         if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] !== null && $ligne['parentLibelleCate'] !== '') {
@@ -100,8 +104,8 @@ if (isset($_GET['idProduit'])) {
                 <div class="product-rating">
                     <?php
                     for ($i = 1; $i <= 5; $i++) {
-                        if ($i <= $noteMoyenne * 5) {
-                            if ($i - 0.5 <= $noteMoyenne * 5 && $noteMoyenne * 5 < $i) {
+                        if ($i <= $noteMoyenne) {
+                            if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
                                echo '<span class="star-half">★</span>';
                             } else {
                                 echo '<span class="star">★</span>';
@@ -111,7 +115,8 @@ if (isset($_GET['idProduit'])) {
                         }
                     }
                     ?>
-                    <span class="rating-value">(<?php echo $noteMoyenne*5; ?>)</span>
+                    <!-- Affiche le nombre d'avis au lieu de la note moyenne -->
+                    <span class="rating-value">(<?php echo $nombreAvis; ?> avis)</span>
                 </div>
 
                 <div class="description-section">
@@ -132,7 +137,7 @@ if (isset($_GET['idProduit'])) {
                     </div>
                     <div class="spec-item">
                         <span class="spec-label">Poids</span>
-                        <span class="spec-value"><?php echo $poidsProduit; ?></span>
+                        <span class="spec-value"><?php echo $poidsProduit . ' kg'; ?></span>
                     </div>
                 </div>
 
@@ -178,6 +183,57 @@ if (isset($_GET['idProduit'])) {
                 </form>
             </div>
         </div>
+        <!-- Product Reviews Section -->
+        <div class="reviews-section">
+            <h3>Avis Clients</h3>
+            <div class="reviews-list">
+                <?php
+                // Requête pour récupérer les avis clients pour ce produit
+                $sqlAvis = "SELECT a.*, c.NomClient FROM AVIS a
+                            LEFT JOIN CLIENT c ON a.idClient = c.idClient
+                            WHERE a.idProduit = :idProduit ORDER BY a.dateAvis DESC";
+
+                $pdostatAvis = $conn->prepare($sqlAvis);
+                $pdostatAvis->bindParam(':idProduit', $idProduit, PDO::PARAM_INT);
+                $pdostatAvis->execute();
+
+                // Vérifier s'il y a des avis
+                if ($pdostatAvis->rowCount() > 0) {
+                    // Affichage des avis
+                    while ($avis = $pdostatAvis->fetch()) {
+                        $noteAvis = $avis['note'];
+                        $commentaireAvis = htmlspecialchars($avis['commentaire']);
+                        $dateAvis = date("d/m/Y", strtotime($avis['dateAvis']));
+                        $NomClient = htmlspecialchars($avis['NomClient']);
+
+                        echo '<div class="review-item">';
+                        echo '<div class="review-header">';
+                        echo '<span class="review-client-name">' . $NomClient . '</span>';
+                        echo '<span class="review-date">' . $dateAvis . '</span>';
+                        echo '</div>';
+                        echo '<div class="review-rating">';
+                        // Affichage des étoiles en fonction de la note
+                        for ($i = 1; $i <= 5; $i++) {
+                            if ($i <= $noteAvis) {
+                                if ($i - 0.5 <= $noteAvis && $noteAvis < $i) {
+                                echo '<span class="star-half">★</span>';
+                                } else {
+                                    echo '<span class="star">★</span>';
+                                }
+                            } else {
+                                echo '<span class="star-empty">★</span>';
+                            }
+                        }
+                        echo '</div><br>';
+                        echo '<p class="review-comment">' . $commentaireAvis . '</p>';
+                        echo '</div>';
+                    }
+                } else {
+                    echo '<p>Aucun avis pour ce produit.</p>';
+                }
+                ?>
+            </div>
+        </div>
     </div>
     <script>
         const quantiteInput = document.querySelector('.quantity-input');
@@ -196,6 +252,7 @@ if (isset($_GET['idProduit'])) {
             totalSpan.textContent = total + " €";
         });
     </script>
+
 </body>
 
 <link rel="stylesheet" href="CSS/footer.css">

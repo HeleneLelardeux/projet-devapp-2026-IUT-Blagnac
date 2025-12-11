@@ -44,7 +44,8 @@
         $selRegion = isset($_GET['region']) ? $_GET['region'] : '';
         $priceMin = isset($_GET['price_min']) ? $_GET['price_min'] : '';
         $priceMax = isset($_GET['price_max']) ? $_GET['price_max'] : '';
-        $noteOrder = isset($_GET['note_order']) ? $_GET['note_order'] : '';
+    $noteOrder = isset($_GET['note_order']) ? $_GET['note_order'] : '';
+    $priceOrder = isset($_GET['price_order']) ? $_GET['price_order'] : '';
 
         // Terme de recherche par nom de produit
         $q = isset($_GET['q']) ? trim($_GET['q']) : '';
@@ -53,9 +54,9 @@
         $catStmt = $conn->query("SELECT idCategorie, libelleCate FROM CATEGORIE WHERE idCategorieParent IS NULL ORDER BY libelleCate");
         $categories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Récupérer toutes les sous-catégories (utilisé côté client pour filtrage dynamique)
-    $allSubStmt = $conn->query("SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorieParent IS NOT NULL ORDER BY libelleCate");
-    $allSubcategories = $allSubStmt->fetchAll(PDO::FETCH_ASSOC);
+        // Récupérer toutes les sous-catégories (utilisé côté client pour filtrage dynamique)
+        $allSubStmt = $conn->query("SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorieParent IS NOT NULL ORDER BY libelleCate");
+        $allSubcategories = $allSubStmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Si une sous-catégorie est fournie mais pas la catégorie, récupérer son parent pour pré-sélection
         if ($selSubcategory !== '' && $selCategory === '') {
@@ -138,6 +139,15 @@
                 </select>
             </div>
 
+            <div class="filter-row">
+                <label for="price_order">Trier par prix</label>
+                <select name="price_order" id="price_order" class="filter-select">
+                    <option value="">Aucun</option>
+                    <option value="asc" <?php echo ($priceOrder === 'asc') ? 'selected' : ''; ?>>Prix croissant</option>
+                    <option value="desc" <?php echo ($priceOrder === 'desc') ? 'selected' : ''; ?>>Prix décroissant</option>
+                </select>
+            </div>
+
             <div class="filter-row buttons">
                 <button type="submit" class="btn-apply">Appliquer</button>
                 <a href="Catalogue.php" class="btn-clear">Réinitialiser</a>
@@ -212,7 +222,8 @@
 
     <?php
         // Construction dynamique de la requête produits selon les filtres
-        $sql = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate
+        $sql = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate,
+            (SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis
             FROM PRODUIT p
             LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
             LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie";
@@ -254,8 +265,12 @@
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
-        // Tri par note si demandé (sécurité : n'utilise pas de param pour l'ordre)
-        if ($noteOrder === 'desc') {
+        // Tri : si un tri par prix est demandé, l'appliquer en priorité, sinon utiliser le tri par note s'il est présent
+        if ($priceOrder === 'desc') {
+            $sql .= ' ORDER BY p.prixProduit DESC';
+        } elseif ($priceOrder === 'asc') {
+            $sql .= ' ORDER BY p.prixProduit ASC';
+        } elseif ($noteOrder === 'desc') {
             $sql .= ' ORDER BY p.noteMoyenne DESC';
         } elseif ($noteOrder === 'asc') {
             $sql .= ' ORDER BY p.noteMoyenne ASC';
@@ -288,6 +303,7 @@
                 $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
                 $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
                 // Si la catégorie a un parent, on veut afficher le libellé du parent
+                $nbAvis = $ligne['nbAvis'];
                 $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
                 $categorieProduit = '';
                 if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] !== null && $ligne['parentLibelleCate'] !== '') {
@@ -304,8 +320,8 @@
                 // Calcul des étoiles de la note moyenne
                 $stars = '';
                 for ($i = 1; $i <= 5; $i++) {
-                    if ($i <= $noteMoyenne * 5) {
-                        if ($i - 0.5 <= $noteMoyenne * 5 && $noteMoyenne * 5 < $i) {
+                    if ($i <= $noteMoyenne) {
+                        if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
                             $stars .= '<span class="star-half">★</span>';
                         } else {
                             $stars .= '<span class="star">★</span>';
@@ -326,7 +342,7 @@
                         <p class="product-category">Sous-catégorie : ' . $sousCategorieProduit . '</p>
                         <p class="product-description">' . $descriptionProduit . '</p>
                         <div class="product-rating">
-                            ' . $stars . ' ('. ($noteMoyenne*5) .')
+                            ' . $stars . ' ('. ($nbAvis) .' avis)
                         </div>
                         <a href="#buy" class="btn-buy">Acheter</a>
                         <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
