@@ -1,9 +1,9 @@
-= Documentation utilisateur du site Arcania V0
+= Documentation utilisateur du site Arcania V1
 
 [cols="1,1", options="header"]
 |===
 | Version | Date
-| V0 | 5 Novembre 2025
+| V1 | 11 Décembre 2025
 |===
 
 *Équipe :* 2B2
@@ -42,7 +42,7 @@ Voici les parties fonctionnelle actuellement :
 
 [cols="1,2,3,3,1"]
 |===
-| **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État**
+| **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État** 
 
 |Must 
 |US1
@@ -53,6 +53,20 @@ En cliquant sur un produit, redirection vers la page détaillée.
 |Fait
 
 |Must
+|US2
+|En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche.
+|Les filtres doivent être disponibles et faciles à utiliser.Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. Le nombre de résultats filtrés doit être visible à tout moment. L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). La suppression de tous les filtres réaffiche l’ensemble du catalogue.
+|Fait
+
+|Won't
+|US3
+|En tant qu’utilisateur du site, je veux pouvoir suivre mes commandes sur mon compte client, évaluer les produits que j’ai achetés.
+|L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes.
+Chaque commande affiche : la date, le montant total, le statut (livrée, en cours, annulée).
+En cliquant sur une commande, l’utilisateur peut voir le détail des produits achetés.
+|Fait
+
+|Must
 |US4
 |En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
 |Inscription avec identifiant, mot de passe, nom, prénom, ville.
@@ -60,7 +74,13 @@ Message de confirmation après la création.
 Connexion possible ensuite avec identifiant + mot de passe.
 Accès à un espace personnel lisible.
 Données sécurisées.
-|Fait en local, à lier BD
+|Fait
+
+|Should
+|US7
+|En tant qu'utilisateur, je veux pouvoir ajuster la quantité d’un produit dans mon panier afin de pouvoir commander le nombre exact d’articles que je souhaite. 
+|L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. Le prix total se met à jour automatiquement lorsque la quantité est modifiée. Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
+|Fait
 
 |Must
 |US9
@@ -84,7 +104,34 @@ Responsive.
 |Affiche : identifiant, nom, prénom, ville, mail.
 Accessible uniquement connecté.
 Bouton “Modifier mes informations”.
-|Fait, améliorable
+|Fait
+
+|Must
+|US12
+|En tant qu'acheteur en ligne, je veux pouvoir visualiser l'ensemble des produits dans mon panier, ainsi que leur prix unitaire et le montant total de la commande, afin d'avoir accès à l'ensemble de mes produits
+|Le panier doit afficher :
+La liste des produits ajoutés au panier, avec pour chaque produit :
+- Le nom du produit
+- Le prix unitaire
+- La quantité de chaque produit
+- Le montant total pour chaque produit (prix unitaire * quantité)
+- Le montant total de la commande doit être visible et calculé dynamiquement en fonction des produits et de leurs quantités.
+- L'utilisateur doit pouvoir modifier la quantité d'un produit dans le panier.
+- L'utilisateur doit pouvoir supprimer un produit du panier.
+- Le total de la commande doit se mettre à jour automatiquement après toute modification (quantité ou suppression de produit).
+Confirmation avant la suppression d’un produit pour éviter les erreurs.
+Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers le processus de paiement après la validation du panier.
+|Fait
+
+|Should
+|US16
+|En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour
+|- Accessible depuis la page “Mon profil”.
+- Le formulaire pré-remplit les champs avec les infos actuelles.
+- L’utilisateur peut modifier ses informations et valider.
+- Une confirmation s’affiche après mise à jour réussie.
+- Les données sont enregistrées en base de données.
+|Fait
 
 |Must
 |US17
@@ -139,15 +186,14 @@ Puis entrer vos identifiants
 [[ConnexJoueur]]
 === 3.1- Non-connecté : Visiteur
 
-En tant que visiteur, vous avez accès à :
+En tant que visiteur, vous avez accès :
 
-* Page d’accueil  
-
-* Catalogue  
-
-* Page produit  
-
-* Panier : *non réalisé pour l’instant*
+* à la page d’accueil  
+* au catalogue  
+* à la page de contact  
+* aux détails des produits  
+* à votre panier
+* à la page de connexion/ de création de compte
 
 [[ConnexCoach]]
 === 3.2- Connecté en tant que Client
@@ -155,9 +201,11 @@ En tant que visiteur, vous avez accès à :
 En tant que client connecté, vous disposez de :
 
 * Votre profil client
-
+* La possibilité de modifier vos données personnelles
+* Changer votre mot de passe
+* Votre vos deux dernières commandes
 * Passer commande : *non réalisé pour l’instant*  
-* Suivi des commandes : *non réalisé pour l’instant*
+* Suivre toutes vos commandes
 
 [[UtilAppli]]
 == 4- Utilisation du site d'Arcania
@@ -182,11 +230,11 @@ La navigation se fait via le menu du haut.
 === 4.2 – Créer un compte
 
 1. Menu → **Compte**
-2. Cliquer sur **Créer un compte**
-3. Saisir : nom, prénom, ville, identifiant, mot de passe
+2. Cliquer sur **Inscription**
+3. Saisir : nom, prénom, adresse email, mot de passe, confirmation du mot de passe
 4. Valider
 
-Un message de confirmation apparaît.
+Un message de confirmation apparaît et redirige vers Compte.php.
 
 [[connexion]]
 === 4.3 – Se connecter
@@ -203,7 +251,7 @@ En cas d’erreur, un message indique que les informations sont incorrectes.
 Dans la page **Catalogue**, l’utilisateur peut :
 
 * voir tous les produits  
-* visualiser image, nom, prix, note  
+* visualiser image, nom, catégorie, sous-catégorie, description, prix et la note moyenne   
 * produits hors-stock → grisé + "EN RUPTURE DE STOCK"  
 * accéder à la fiche d’un produit via "Détails"  
 
