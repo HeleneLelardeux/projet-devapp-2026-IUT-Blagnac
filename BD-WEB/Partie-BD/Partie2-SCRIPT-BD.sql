@@ -55,3 +55,34 @@ END$$
 DELIMITER ;
 
 
+/* TRIGGER REGROUPEMENT NOUVEAUTE */
+DELIMITER $$
+
+CREATE TRIGGER trg_update_nouveaute_6derniers
+AFTER INSERT ON PRODUIT
+FOR EACH ROW
+BEGIN
+    DECLARE limit_id BIGINT;
+
+    -- 1️ Déterminer le 6e dernier idProduit
+    SELECT idProduit INTO limit_id
+    FROM PRODUIT
+    ORDER BY idProduit DESC
+    LIMIT 1 OFFSET 5;
+
+    -- 2️ Ajouter le nouveau produit s’il fait partie des 6 derniers
+    IF NEW.idProduit >= limit_id THEN
+        INSERT IGNORE INTO REGROUPEMENT (idProduit, idRegroupement)
+        VALUES (NEW.idProduit, 1); -- 1 = regroupement Nouveauté
+    END IF;
+
+    -- 3️ Supprimer tous les anciens produits qui ne font PLUS partie des 6 derniers
+    DELETE FROM REGROUPEMENT
+    WHERE idRegroupement = 1
+      AND idProduit < limit_id;
+
+END $$
+
+DELIMITER ;
+
+
