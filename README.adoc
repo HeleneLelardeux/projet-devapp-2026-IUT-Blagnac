@@ -212,18 +212,18 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |
 
 | 14/12 
-| Doc Util V1 
-| 
+| Doc. Tech. V1 + code 
+| link:BD-WEB/Documentation/V1-Sprint2/DocTechniqueV1.adoc[Doc Tech V1]
 |
 
 | 14/12 
-| Doc. Tech. V1 + code 
-| 
+| Doc Util V1 
+| link:BD-WEB/Documentation/V1-Sprint2/DocUtil-V1.adoc[Doc Util V1]
 |
 
 | 14/12 
 | Cahier Recette V1 
-| 
+| link:BD-WEB/Documentation/V1-Sprint2/CahierRecetteV1.adoc[Cahier Recette V1]
 |
 
 | 14/12 
@@ -266,11 +266,13 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 
 === 5.3 Informations complémentaires
 
-- Version courante : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/Release[Release v0]
-- Lien vers la doc technique (sprint 1)
-- Lien vers la doc utilisateur (sprint 1) 
+- Version courante : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/ReleaseV0[Release v0]
+- Lien vers la doc technique (sprint 1) : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/V0-Sprint1/DocTechniqueV0.adoc[Doc Tech V0]
+- Lien vers la doc utilisateur (sprint 1) : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/V0-Sprint1/DocUtil-V0.adoc[Doc Util V0]
 - Liste des (ou lien vers les) User Stories (ToDo/Ongoing/Done) et % restant (link:https://github.com/orgs/IUT-Blagnac/projects/351/views/4[Roadmap des sprints])
 - Tests unitaires et plans de test (sprint 1)
+- Lien vers la doc technique (sprint 2) : link:BD-WEB/Documentation/V1-Sprint2/DocTechniqueV1.adoc[Doc Tech V1]
+- Lien vers la doc utilisateur (sprint 2) : link:BD-WEB/Documentation/V1-Sprint2/DocUtil-V1.adoc[Doc Util V1]
 - Indicateurs de qualité du code (dette technique)
 - ... tout autre élément que vous jugerez utiles pour démontrer la qualité de votre application
 
