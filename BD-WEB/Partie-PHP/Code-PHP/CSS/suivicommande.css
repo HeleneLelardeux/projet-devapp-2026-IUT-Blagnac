@@ -1,16 +1,18 @@
 /* Conteneur du tableau */
 .table-container {
-    width: 100%;
-    overflow-x: auto;   /* active le scroll horizontal si le tableau est trop large */
-    margin: 20px auto;
+    width: 60%;
+    margin: 15px auto;
+    display: flex;              /* active flexbox */
+    justify-content: center;    /* centre horizontalement */
 }
+
 
 /* Style du tableau commandes */
 .table-container table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 15px;
-    min-width: 900px;   /* largeur minimale pour que les colonnes restent lisibles */
+    font-size: 12px;         /* police plus petite */
+    min-width: 500px;        /* largeur minimale réduite */
 }
 
 /* En-tête du tableau */
@@ -20,7 +22,7 @@
 }
 
 .table-container th, .table-container td {
-    padding: 10px;
+    padding: 6px;            /* réduit l’espace interne */
     text-align: center;
     border: 1px solid #ddd;
 }

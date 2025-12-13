@@ -48,69 +48,72 @@ function safe($value) {
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arcania - Suivi des commandes</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="CSS/general.css">
-    <link rel="stylesheet" href="CSS/header.css">
-    <link rel="stylesheet" href="CSS/suivicommande.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcania - Suivi des commandes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/general.css">
+  <link rel="stylesheet" href="CSS/header.css">
+  <link rel="stylesheet" href="CSS/suivicommande.css">
+  <link rel="stylesheet" href="CSS/footer.css">
 </head>
-<body>
-<?php include 'include/header.php'; ?>
+<body style="margin:0; display:flex; flex-direction:column; min-height:100vh;">
 
-<h2>Suivi de mes commandes</h2>
+  <div style="flex:1;">
+    <?php include 'include/header.php'; ?>
+    <h2>Suivi de mes commandes</h2>
 
-<?php if (!empty($commandes)): ?>
-   <div class="table-container">
-    <table>
-        <thead>
+    <?php if (!empty($commandes)): ?>
+      <div class="table-container">
+        <table>
+          <thead>
             <tr>
-                <th>ID Commande</th>
-                <th>Date</th>
-                <th>Statut</th>
-                <th>Mode Livraison</th>
-                <th>Montant HT</th>
-                <th>TVA</th>
-                <th>Total</th>
-                <th>Remise</th>
-                <th>Paiement</th>
-                <th>Date Paiement</th>
-                <th>Livraison</th>
-                <th>Transporteur</th>
-                <th>Date Expédition</th>
-                <th>Date Livraison Prévue</th>
-                <th>Date Livraison Réelle</th>
+              <th>ID Commande</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Mode Livraison</th>
+              <th>Montant HT</th>
+              <th>TVA</th>
+              <th>Total</th>
+              <th>Remise</th>
+              <th>Paiement</th>
+              <th>Date Paiement</th>
+              <th>Livraison</th>
+              <th>Transporteur</th>
+              <th>Date Expédition</th>
+              <th>Date Livraison Prévue</th>
+              <th>Date Livraison Réelle</th>
             </tr>
-        </thead>
-        <tbody>
+          </thead>
+          <tbody>
             <?php foreach ($commandes as $commande): ?>
-                <tr>
-                    <td><?= safe($commande['idCommande']) ?></td>
-                    <td><?= safe($commande['dateCommande']) ?></td>
-                    <td><?= safe($commande['statutCommande']) ?></td>
-                    <td><?= safe($commande['modeLivraison']) ?></td>
-                    <td><?= safe($commande['montantHT']) ?> €</td>
-                    <td><?= safe($commande['montantTVA']) ?> € (<?= safe($commande['tauxTVA']) ?>)</td>
-                    <td><strong><?= safe($commande['montantTotal']) ?> €</strong></td>
-                    <td><?= safe($commande['remise']) ?> €</td>
-                    <td><?= safe($commande['typePaiement']) ?> (<?= safe($commande['montantPaiement']) ?> €)</td>
-                    <td><?= safe($commande['datePaiement']) ?></td>
-                    <td><?= safe($commande['typeLivraison']) ?> - <?= safe($commande['statutLivraison']) ?></td>
-                    <td><?= safe($commande['transporteur']) ?></td>
-                    <td><?= safe($commande['dateExpedition']) ?></td>
-                    <td><?= safe($commande['dateLivraisonPrevue']) ?></td>
-                    <td><?= safe($commande['dateLivraisonReelle']) ?></td>
-                </tr>
+              <tr>
+                <td><?= safe($commande['idCommande']) ?></td>
+                <td><?= safe($commande['dateCommande']) ?></td>
+                <td><?= safe($commande['statutCommande']) ?></td>
+                <td><?= safe($commande['modeLivraison']) ?></td>
+                <td><?= safe($commande['montantHT']) ?> €</td>
+                <td><?= safe($commande['montantTVA']) ?> € (<?= safe($commande['tauxTVA']) ?>)</td>
+                <td><strong><?= safe($commande['montantTotal']) ?> €</strong></td>
+                <td><?= safe($commande['remise']) ?> €</td>
+                <td><?= safe($commande['typePaiement']) ?> (<?= safe($commande['montantPaiement']) ?> €)</td>
+                <td><?= safe($commande['datePaiement']) ?></td>
+                <td><?= safe($commande['typeLivraison']) ?> - <?= safe($commande['statutLivraison']) ?></td>
+                <td><?= safe($commande['transporteur']) ?></td>
+                <td><?= safe($commande['dateExpedition']) ?></td>
+                <td><?= safe($commande['dateLivraisonPrevue']) ?></td>
+                <td><?= safe($commande['dateLivraisonReelle']) ?></td>
+              </tr>
             <?php endforeach; ?>
-        </tbody>
-    </table>
-    </div>
-<?php else: ?>
-    <p>Données pas disponibles.</p>
-<?php endif; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php else: ?>
+      <p>Données pas disponibles.</p>
+    <?php endif; ?>
+  </div>
 
-<link rel="stylesheet" href="CSS/footer.css">
-<?php include 'include/footer.php'; ?>
+  <?php include 'include/footer.php'; ?>
+
 </body>
 </html>

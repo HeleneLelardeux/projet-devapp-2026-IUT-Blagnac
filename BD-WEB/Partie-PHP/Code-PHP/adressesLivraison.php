@@ -102,53 +102,71 @@ $adresses = $stmtAdr->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <title>Mes adresses de livraison</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/general.css">
     <link rel="stylesheet" href="CSS/header.css">
     <link rel="stylesheet" href="CSS/footer.css">
     <link rel="stylesheet" href="CSS/adresse.css?v=20251210">
+    <style>
+        /* Ajout minimal ici, sans toucher aux autres fichiers */
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            flex: 1;
+            padding: 20px;
+        }
+    </style>
 </head>
 <body>
-<?php include 'include/header.php'; ?>
-    <h1>Mes adresses de livraison</h1>
+    <?php include 'include/header.php'; ?>
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Voie</th><th>Ville</th><th>Code Postal</th><th>Complément</th>
-            <th>Nom Destinataire</th><th>Téléphone</th><th>Email</th><th>Point Relais</th><th>Actions</th>
-        </tr>
-        <?php foreach ($adresses as $adr): ?>
-        <tr>
-            <form method="POST">
-                <td><input type="text" name="voie" value="<?= htmlspecialchars($adr['voie']) ?>"></td>
-                <td><input type="text" name="ville" value="<?= htmlspecialchars($adr['ville']) ?>"></td>
-                <td><input type="text" name="codePostal" value="<?= htmlspecialchars($adr['codePostal']) ?>"></td>
-                <td><input type="text" name="complement" value="<?= htmlspecialchars($adr['complement']) ?>"></td>
-                <td><input type="text" name="nomDestinataire" value="<?= htmlspecialchars($adr['nomDestinataire']) ?>"></td>
-                <td><input type="text" name="telephoneContact" value="<?= htmlspecialchars($adr['telephoneContact']) ?>"></td>
-                <td><input type="text" name="emailContact" value="<?= htmlspecialchars($adr['emailContact']) ?>"></td>
-                <td><input type="text" name="pointRelais" value="<?= htmlspecialchars($adr['pointRelais']) ?>"></td>
-                <td>
-                    <input type="hidden" name="idAdresse" value="<?= $adr['idAdresse'] ?>">
-                    <button type="submit" name="action" value="modifier">Modifier</button>
-                    <button type="submit" name="action" value="supprimer" onclick="return confirm('Supprimer cette adresse ?');">Supprimer</button>
-                </td>
-            </form>
-        </tr>
-        <?php endforeach; ?>
-    </table>
+    <main>
+        <h1>Mes adresses de livraison</h1>
 
-    <h2>Ajouter une nouvelle adresse</h2>
-    <form method="POST">
-        <input type="text" name="voie" placeholder="Voie" required>
-        <input type="text" name="ville" placeholder="Ville" required>
-        <input type="text" name="codePostal" placeholder="Code Postal" required>
-        <input type="text" name="complement" placeholder="Complément">
-        <input type="text" name="nomDestinataire" placeholder="Nom Destinataire" required>
-        <input type="text" name="telephoneContact" placeholder="Téléphone">
-        <input type="text" name="emailContact" placeholder="Email">
-        <input type="text" name="pointRelais" placeholder="Point Relais">
-        <button type="submit" name="action" value="ajouter">Ajouter</button>
-    </form>
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>Voie</th><th>Ville</th><th>Code Postal</th><th>Complément</th>
+                <th>Nom Destinataire</th><th>Téléphone</th><th>Email</th><th>Point Relais</th><th>Actions</th>
+            </tr>
+            <?php foreach ($adresses as $adr): ?>
+            <tr>
+                <form method="POST">
+                    <td><input type="text" name="voie" value="<?= htmlspecialchars($adr['voie']) ?>"></td>
+                    <td><input type="text" name="ville" value="<?= htmlspecialchars($adr['ville']) ?>"></td>
+                    <td><input type="text" name="codePostal" value="<?= htmlspecialchars($adr['codePostal']) ?>"></td>
+                    <td><input type="text" name="complement" value="<?= htmlspecialchars($adr['complement']) ?>"></td>
+                    <td><input type="text" name="nomDestinataire" value="<?= htmlspecialchars($adr['nomDestinataire']) ?>"></td>
+                    <td><input type="text" name="telephoneContact" value="<?= htmlspecialchars($adr['telephoneContact']) ?>"></td>
+                    <td><input type="text" name="emailContact" value="<?= htmlspecialchars($adr['emailContact']) ?>"></td>
+                    <td><input type="text" name="pointRelais" value="<?= htmlspecialchars($adr['pointRelais']) ?>"></td>
+                    <td>
+                        <input type="hidden" name="idAdresse" value="<?= $adr['idAdresse'] ?>">
+                        <button type="submit" name="action" value="modifier">Modifier</button>
+                        <button type="submit" name="action" value="supprimer" onclick="return confirm('Supprimer cette adresse ?');">Supprimer</button>
+                    </td>
+                </form>
+            </tr>
+            <?php endforeach; ?>
+        </table>
+
+        <h2>Ajouter une nouvelle adresse</h2>
+        <form method="POST">
+            <input type="text" name="voie" placeholder="Voie" required>
+            <input type="text" name="ville" placeholder="Ville" required>
+            <input type="text" name="codePostal" placeholder="Code Postal" required>
+            <input type="text" name="complement" placeholder="Complément">
+            <input type="text" name="nomDestinataire" placeholder="Nom Destinataire" required>
+            <input type="text" name="telephoneContact" placeholder="Téléphone">
+            <input type="text" name="emailContact" placeholder="Email">
+            <input type="text" name="pointRelais" placeholder="Point Relais">
+            <button type="submit" name="action" value="ajouter">Ajouter</button>
+        </form>
+    </main>
+
+    <?php include 'include/footer.php'; ?>
 </body>
-<?php include 'include/footer.php'; ?>
 </html>

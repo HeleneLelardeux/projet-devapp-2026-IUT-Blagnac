@@ -27,6 +27,25 @@
 
 	</br>
 
+    <!-- Section Regroupement -->
+    <section class="groupement-section">
+        <div class="groupement-list">
+            <?php
+            // Préparer la requête SQL pour récupérer les regroupements
+            $sql_groupement = "SELECT * FROM REGROUPEMENT";
+            $pdostat_groupement = $conn->prepare($sql_groupement);
+            $pdostat_groupement->execute();
+
+            // Afficher les regroupements dans un menu
+            while ($regroupement = $pdostat_groupement->fetch()) {
+                $idRegroupement = $regroupement['idRegroupement'];
+                $libelleRegroupement = htmlspecialchars($regroupement['libelleRegroup']);
+                echo '<a href="Catalogue.php?idRegroupement=' . $idRegroupement . '" class="groupement-link">' . $libelleRegroupement . '</a>';
+            }
+            ?>
+        </div>
+    </section>
+
 	<!-- Section Catalogue -->
     <section class="cta-section">
         <div class="cta-banner">

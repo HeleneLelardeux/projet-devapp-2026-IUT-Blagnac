@@ -1,0 +1,83 @@
+.modifmdp-section {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f9ff, #ffffff);
+  padding: 2rem;
+}
+
+.modifmdp-wrapper {
+  width: 100%;
+  max-width: 600px;
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(17, 24, 39, 0.08);
+  padding: 2rem;
+}
+
+.modifmdp-wrapper h2 {
+  text-align: center;
+  color: #1557cc;
+  margin-bottom: 1.5rem;
+}
+
+.msg {
+  text-align: center;
+  color: red;
+  margin-bottom: 1rem;
+}
+
+.modifmdp-form .form-group {
+  margin-bottom: 1rem;
+}
+
+.modifmdp-form label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+  color: #0f428f;
+}
+
+.modifmdp-form input {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  background: #f5f9ff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modifmdp-form input:focus {
+  border-color: #4c8dff;
+  box-shadow: 0 0 0 4px rgba(31, 111, 255, 0.15);
+  outline: none;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 0.9rem;
+  background: #1557cc;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-submit:hover {
+  background: #1f6fff;
+}
+
+.back-link {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.back-link a {
+  color: #1557cc;
+  text-decoration: none;
+  font-weight: 600;
+}

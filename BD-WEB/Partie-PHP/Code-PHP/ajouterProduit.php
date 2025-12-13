@@ -19,6 +19,17 @@ try {
 } catch (PDOException $e) {
     $erreur = "Erreur lors de la récupération des catégories : " . htmlspecialchars($e->getMessage());
 }
+// Récupérer les regroupements (pour le champ Regroupement du formulaire)
+$regroupements = [];
+try {
+    $sqlRegroup = "SELECT idRegroupement, libelleRegroup FROM REGROUPEMENT ORDER BY libelleRegroup";
+    $stmtRegroup = $conn->query($sqlRegroup);
+    $regroupements = $stmtRegroup->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    // Ne pas écraser les autres erreurs, ajouter un message mais continuer
+    $erreur = $erreur ? $erreur . ' ' : '';
+    $erreur .= "Erreur lors de la récupération des regroupements : " . htmlspecialchars($e->getMessage());
+}
 
 // Traitement du formulaire
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
@@ -33,6 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
     $regionOrigine = trim($_POST['regionOrigine']);
     $photoProduit = trim($_POST['photoProduit']);
     $idCategorie = intval($_POST['idCategorie']);
+    // Protéger l'accès au champ idRegroupement (évite le warning si non envoyé)
+    $idRegroupement = isset($_POST['idRegroupement']) ? intval($_POST['idRegroupement']) : 0;
 
     // Validation minimale
     if (empty($libelleProduit) || empty($descriptionProduit) || $prixProduit <= 0 || $idCategorie <= 0) {
@@ -44,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
             $nextId = $conn->query($sqlMaxId)->fetch(PDO::FETCH_ASSOC)['nextId'];
 
             // Requête d'insertion
-            $sql = "INSERT INTO PRODUIT (idProduit, libelleProduit, descriptionProduit, prixProduit, stockProduit, poidsProduit, tailleProduit, regionOrigine, photoProduit, noteMoyenne, idCategorie) 
-                    VALUES (:idProduit, :libelleProduit, :descriptionProduit, :prixProduit, :stockProduit, :poidsProduit, :tailleProduit, :regionOrigine, :photoProduit, :noteMoyenne, :idCategorie)";
+            $sql = "INSERT INTO PRODUIT (idProduit, libelleProduit, descriptionProduit, prixProduit, stockProduit, poidsProduit, tailleProduit, regionOrigine, photoProduit, noteMoyenne, idCategorie, idRegroupement) 
+                VALUES (:idProduit, :libelleProduit, :descriptionProduit, :prixProduit, :stockProduit, :poidsProduit, :tailleProduit, :regionOrigine, :photoProduit, :noteMoyenne, :idCategorie, :idRegroupement)";
 
             $stmt = $conn->prepare($sql);
             $stmt->execute([
@@ -59,7 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
                 ':regionOrigine' => $regionOrigine,
                 ':photoProduit' => $photoProduit,
                 ':noteMoyenne' => 0, // Valeur par défaut
-                ':idCategorie' => $idCategorie
+                ':idCategorie' => $idCategorie,
+                ':idRegroupement' => $idRegroupement
             ]);
 
             $message = "Produit ajouté avec succès !";
@@ -188,6 +202,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
                             <option value="<?= $cat['idCategorie'] ?>" 
                                 <?= (isset($_POST['idCategorie']) && $_POST['idCategorie'] == $cat['idCategorie']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($cat['libelleCate']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="idRegroupement">Regroupement <span class="required">*</span></label>
+                    <select id="idRegroupement" name="idRegroupement" required>
+                        <option value="">-- Sélectionner --</option>
+                        <?php foreach ($regroupements as $rg): ?>
+                            <option value="<?= $rg['idRegroupement'] ?>" 
+                                <?= (isset($_POST['idRegroupement']) && $_POST['idRegroupement'] == $rg['idRegroupement']) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($rg['libelleRegroup']) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

@@ -4,7 +4,7 @@
 	
 <footer class="footer-bloc">
   <div class="container">
-    <p>© 2025 Arcania - Produits magiques</p>
+    <p>© 2025-2026 Arcania - Produits magiques</p>
     <?php 
       if (isset($_SESSION["role"]) && $_SESSION["role"] === "acheteur") {
         echo '<p>

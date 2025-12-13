@@ -172,7 +172,7 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
 
                         <div class="settings-item">
                             <h3>Sécurité</h3>
-                            <a href="#password" class="section-link">Modifier mon mot de passe</a>
+                            <a href="modifmdp.php" class="section-link">Modifier mon mot de passe</a>
                         </div>
                     </div>
                 </div>
