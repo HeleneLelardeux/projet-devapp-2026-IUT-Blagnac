@@ -153,7 +153,7 @@ Responsive.
 
 Arcania est un site e-commerce destiné à proposer une large gamme d’objets magiques, artefacts, armes enchantées et accessoires destinés aux aventuriers, collectionneurs et passionnés.
 
-image::../../Partie-PHP/FromConnexion.php.png[SEP]
+image::https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/3410f75c030c87b3d5a9e81500bf57a3324e0233/BD-WEB/Partie-PHP/Documentation/Sch%C3%A9maNavigationS%C3%A9curis%C3%A9e.png[SEP]
 
 Le site permet :
 
