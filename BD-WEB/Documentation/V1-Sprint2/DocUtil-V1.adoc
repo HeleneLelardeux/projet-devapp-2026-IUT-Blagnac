@@ -29,7 +29,7 @@
 ** <<connexion, 4.3 – Se connecter>>
 ** <<profil, 4.4 – Profil utilisateur>>
 ** <<dps, 4.5 – Gérer ses données personnelles>>
-** <<deconnexion, 4.7 – Déconnexion>>
+** <<deconnexion, 4.6 – Déconnexion>>
 ** <<catalogue, 4.7 – Consulter le catalogue>>
 ** <<detailsProduit, 4.8 – Détails d’un produit>>
 ** <<commandeGestion, 4.9 - Gestion des commandes>>
