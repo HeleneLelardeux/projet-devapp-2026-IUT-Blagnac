@@ -432,7 +432,7 @@ Prend en charge la connexion ou l'inscription.
                 </form>
 ----
 
-=== 2.5. Connexion et création [[CreationComptePhp]]
+=== 2.5. TraitConnexion.php & TraitCreation.php [[CreationComptePhp]]
 Permettent la création d’un compte utilisateur.
 
 [source,php]
@@ -560,7 +560,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 ----
 
-=== 2.6. Panier [[PANIER]]
+=== 2.6. Panier.php [[PANIER]]
 Tous les produits mis dans le panier pendant la visite sur le site (en attente de commande)
 
 [source,php]
@@ -699,7 +699,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 [...]
 ----
 
-=== 2.7. Suivi des commandes [[SVDC]]
+=== 2.7. SuiviCommande.php [[SVDC]]
 L'historique des commandes "en cours de préparation", "en cours de livraison" et "livré" 
 
 [source,php]
@@ -811,7 +811,7 @@ function safe($value) {
 [...]
 ----
 
-=== 2.8. CSS/ [[CSS]]
+=== 2.8. CSS/header.css [[CSS]]
 Contient les styles du site, il existe pratiquement un fichier css par page php, mais nous allons voir ici le fichier header.css.
 
 [source,css]
