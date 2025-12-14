@@ -27,10 +27,12 @@
 ** <<navGenerale, 4.1 – Navigation générale>>
 ** <<creaCompte, 4.2 – Créer un compte>>
 ** <<connexion, 4.3 – Se connecter>>
-** <<catalogue, 4.4 – Consulter le catalogue>>
-** <<detailsProduit, 4.5 – Détails d’un produit>>
-** <<profil, 4.6 – Profil utilisateur>>
+** <<profil, 4.4 – Profil utilisateur>>
+** <<dps, 4.5 – Gérer ses données personnelles>>
 ** <<deconnexion, 4.7 – Déconnexion>>
+** <<catalogue, 4.7 – Consulter le catalogue>>
+** <<detailsProduit, 4.8 – Détails d’un produit>>
+** <<commandeGestion, 4.9 - Gestion des commandes>>
 * <<Conclusion, Conclusion>>
 
 [[PresProj]]
@@ -123,6 +125,37 @@ Confirmation avant la suppression d’un produit pour éviter les erreurs.
 Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers le processus de paiement après la validation du panier.
 |Fait
 
+|Must
+|US13
+|En tant qu’administrateur, je veux pouvoir me connecter à l’espace d’administration du site afin d’accéder aux fonctionnalités de gestion (produits, stocks).
+|- Un formulaire de connexion spécifique à l’administrateur est disponible (email + mot de passe).
+- Si les identifiants sont corrects, l’administrateur est redirigé vers le dashboard d’administration.
+- En cas d’erreur, un message explicite s’affiche.
+- Les sessions admin sont sécurisées et distinctes de celles des utilisateurs classiques.
+|Fait
+
+|Must
+|US14
+|En tant qu’administrateur, je veux pouvoir gérer les produits du catalogue (ajouter, modifier, supprimer) afin de maintenir le site à jour et garantir la qualité des informations affichées aux utilisateurs.
+|- L’administrateur doit pouvoir :
+- Ajouter un nouveau produit avec son nom, description, prix, image, stock et catégorie.
+- Modifier les informations d’un produit existant.
+- Supprimer un produit du catalogue.
+- Chaque action doit afficher un message de confirmation.
+- Les données sont enregistrées dans la base de données.
+- Le tableau de bord admin affiche la liste complète des produits avec options d’action (éditer / supprimer).
+- Le système vérifie les droits d’accès (seuls les administrateurs peuvent accéder à ces fonctions)
+|Fait
+
+|Must
+|US15
+|En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site.
+|- Le tableau de bord affiche la liste des produits avec leur stock actuel.
+- L’administrateur peut modifier la quantité disponible.
+- Un produit dont le stock est à 0 passe automatiquement en “Rupture de stock” sur le site client.
+- Les modifications sont enregistrées en base de données.
+|Fait
+
 |Should
 |US16
 |En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour
@@ -157,7 +190,7 @@ image::https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/3410f
 
 Le site permet :
 
-* de parcourir les catégories d’articles,
+* de parcourir les catégories d’articles dans un catalogue dynamique,
 
 * d’afficher les produits avec leurs fiches détaillées,
 
@@ -165,7 +198,15 @@ Le site permet :
 
 * de gérer ses informations personnelles,
 
-* et à terme : un panier et un système de commande.
+* de gérer le stock en tant qu'administrateur,
+
+* de contacter le support en tant qu'utilisateur ou client,
+
+* de gérer mon panier,
+
+* de voir mon historique de commandes,
+
+* et à terme : de définir son lieu de livraison et de confirmer ses achats.
 
 Ce document guide l’utilisateur dans la prise en main du site.
 
@@ -181,7 +222,7 @@ Ce document guide l’utilisateur dans la prise en main du site.
 
 Pour vous connecter, rendez-vous sur la page de connexion,
 
-Puis entrer vos identifiants
+Puis entrer vos identifiants (plus de détails en 4.3)
 
 [[ConnexJoueur]]
 === 3.1- Non-connecté : Visiteur
@@ -189,9 +230,11 @@ Puis entrer vos identifiants
 En tant que visiteur, vous avez accès :
 
 * à la page d’accueil  
-* au catalogue  
+* au catalogue
+* aux informations détaillées des produits 
+* voir les avis sur les produits
+* chercher des produits par catégories
 * à la page de contact  
-* aux détails des produits  
 * à votre panier
 * à la page de connexion/ de création de compte
 
@@ -204,6 +247,7 @@ En tant que client connecté, vous disposez de :
 * La possibilité de modifier vos données personnelles
 * Changer votre mot de passe
 * Votre vos deux dernières commandes
+* définir votre adresse de livraison
 * Passer commande : *non réalisé pour l’instant*  
 * Suivre toutes vos commandes
 
@@ -217,78 +261,108 @@ Ci-dessous figure la **documentation utilisateur complète du site**, intégrée
 
 Le site comporte plusieurs pages principales :
 
-* Accueil (index.php) – produits phares  
-* Catalogue (Catalogue.php)  
-* Détails produit (DetailsProduit.php)  
-* Connexion / Création de compte  
-* Profil utilisateur (Compte.php)  
-* Déconnexion  
+* Accueil (index.php) – Page d'accueil et mise en avant de produits phares  
+* Connexion / Création de compte (FormConnexion.php) - Inscription ou création du compte client
+* Profil utilisateur (Compte.php) - Gestion des données personnelles & changement de mot de passe
+* Catalogue (Catalogue.php) - Tous les produits ainsi qu'un filtre de recherche  
+* Détails produit (DetailsProduit.php) - Toutes les informations d'un produit
+* Suivi des commandes (SuiviCommande.php) - Historique de toutes vos commandes
+* Panier (Panier.php) - Votre panier actuel avec le prix total des articles
 
 La navigation se fait via le menu du haut.
 
 [[creaCompte]]
 === 4.2 – Créer un compte
 
-1. Menu → **Compte**
+1. Menu → **Connexion**
 2. Cliquer sur **Inscription**
 3. Saisir : nom, prénom, adresse email, mot de passe, confirmation du mot de passe
 4. Valider
 
-Un message de confirmation apparaît et redirige vers Compte.php.
+Un message de confirmation apparaît et redirige vers le profil utilisateur (Compte.php).
 
 [[connexion]]
 === 4.3 – Se connecter
 
-1. Menu → **Compte**
+1. Menu → **Connexion**
 2. Entrer identifiant + mot de passe
 3. Valider pour accéder au profil
 
 En cas d’erreur, un message indique que les informations sont incorrectes.
 
-[[catalogue]]
-=== 4.4 – Consulter le catalogue
-
-Dans la page **Catalogue**, l’utilisateur peut :
-
-* voir tous les produits  
-* visualiser image, nom, catégorie, sous-catégorie, description, prix et la note moyenne   
-* produits hors-stock → grisé + "EN RUPTURE DE STOCK"  
-* accéder à la fiche d’un produit via "Détails"  
-
-[[detailsProduit]]
-=== 4.5 – Détails d’un produit
-
-La fiche détail présente :
-
-* une grande image  
-* une description complète  
-* le prix  
-* un bouton “Acheter” (placeholder)  
-* un bouton “Retour catalogue”  
-
 [[profil]]
-=== 4.6 – Profil utilisateur
+=== 4.4 – Profil utilisateur
 
 Pour les utilisateurs connectés :
 
 Affiche :
 
-* Identifiant  
-* Nom / Prénom  
-* Ville  
-* Adresse mail  
+* Adresse email
+* Les deux dernières commandes
+* Gérer ses données personnelles
+* Modifier son adresse de livraison
+* Modifier son mot de passe
+* Se déconnecter
+
+[[dps]]
+=== 4.5 – Gérer ses données personnelles
+
+1. Si utilisateur : Menu → Créer un compte / Se connecter
+1.B Si Client : Menu → **Icone de compte**
+2. Cliquer sur "Modifier mes informations" ou "Modifier le profil"
+3. "Enregistrer" pour sauvegarder les modifications du profil
+
+En cas d’erreur, un message indique que les informations sont incorrectes.
 
 [[deconnexion]]
-=== 4.7 – Déconnexion
+=== 4.6 – Déconnexion
 
 Menu → **Déconnexion**
 
 La session utilisateur se ferme.
 
+[[catalogue]]
+=== 4.7 – Consulter le catalogue
+
+Dans la page **Catalogue**, l’utilisateur peut :
+
+* voir tous les produits  
+* visualiser image, nom, catégorie, sous-catégorie, prix, description, provenance, taille, poids et la note moyenne   
+* produits hors-stock → grisé + "EN RUPTURE DE STOCK"  
+* accéder à la fiche d’un produit via "Détails"  
+
+[[detailsProduit]]
+=== 4.8 – Détails d’un produit
+
+La fiche détail présente :
+
+* un bouton "retour catalogue"
+* une grande image 
+* le nom du produit
+* la catégorie
+* la sous-catégorie
+* le prix
+* l'état du stock
+* une note moyenne des avis
+* une description complète  
+* la provenance
+* le poids 
+* la taille 
+* un bouton pour en choisir plusieurs (limité par le nombre en stock)
+* entre 1 et 4 produits similaires
+* les différents avis clients
+
+[[commandeGestion]]
+=== 4.9 – Gestion des commandes
+
+Pour la partie panier :
+
+* Ajouter un article à partir de **Accueil**, **Catalogue** ou **DetailsProduit**
+* Menu → "Suivis des commandes" ou "Accéder au panier"
+
 [[Conclusion]]
 == Conclusion
 
-Le site Arcania propose une première version fonctionnelle permettant la découverte des produits, la consultation des fiches détaillées et la gestion d’un compte utilisateur.  
-Bien que certaines fonctionnalités comme le panier ou le passage de commande ne soient pas encore disponibles, cette V0 constitue une base solide pour l’évolution future du projet.  
-L’interface est pensée pour être claire, intuitive et accessible à tous les utilisateurs, qu’ils soient visiteurs ou clients connectés.
-
+Le site Arcania propose une seconde version fonctionnelle permettant en plus du contenu disponible depuis la v0 du site, la gestion de compte utilisateur entièrement liée avec le back-end, la modification des données personnelles pour les clients et la gestion de l'historique des commandes.
+Mais aussi tout le panneau administrateur avec la gestion ajout, modification et suppression des produits.
+Bien que certaines fonctionnalités comme le mode sombre et le passage de commande ne soient pas encore disponibles, cette V1 constitue une avancée réelle du projet vis-à-vis de la v0.  
