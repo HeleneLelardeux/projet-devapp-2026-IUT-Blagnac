@@ -32,13 +32,13 @@ Il garantit que le site **Arcania e-commerce** offre une **expérience utilisate
 | Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
 Chaque produit phare présente au minimum : une image, un nom, un prix et une note moyenne.
 En cliquant sur un produit phare, l’utilisateur est redirigé vers la page détaillée du produit.
-|Fait 
+|Fait
 
 |Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/5[US2]
 | En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche.
 |Des filtres doivent être disponibles et faciles à utiliser.Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. Le nombre de résultats filtrés doit être visible à tout moment. L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). La suppression de tous les filtres réaffiche l’ensemble du catalogue.
-|ToDo
+|Fait
 
 | Won't
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/3[US3]
@@ -46,7 +46,7 @@ En cliquant sur un produit phare, l’utilisateur est redirigé vers la page dé
 |L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes.
 Chaque commande affiche : la date, le montant total, le statut (livrée, en cours, annulée).
 En cliquant sur une commande, l’utilisateur peut voir le détail des produits achetés.
-|ToDo
+|Fait
 
 | Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[US4]
@@ -54,7 +54,7 @@ En cliquant sur une commande, l’utilisateur peut voir le détail des produits 
 |L'utilisateur doit pouvoir s'inscrire ou créer un compte avec un identifiant, un mot de passe, son nom, prénom, et sa ville. Un email ou message de confirmation s’affiche après la création du compte. L’utilisateur connecté voit son prénom ou un message de bienvenue sur le site. L’utilisateur peut se connecter avec son identifiant et mot de passe. Depuis son espace personnel, il peut modifier ou supprimer ses informations. Les informations de l'utilisateur doivent être sécurisées et accessibles uniquement via son compte. Les données sont stockées de manière sécurisée (mots de passe chiffrés).
 |Fait
 
-| Should 
+| Could 
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/6[US5]
 | En tant qu'utilisateur, je veux pouvoir activer le mode sombre depuis mon espace personnel pour adapter l'affichage à mes préférences visuelles.
 | L'utilisateur doit pouvoir activer ou désactiver le mode sombre dans les paramètres de son compte.
@@ -62,8 +62,8 @@ Le mode sombre doit modifier l’apparence de l’interface (fond sombre, texte 
 Le paramètre est conservé pour les prochaines connexions (préférence sauvegardée).
 |ToDo
 
-| Should 
-|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/6[US6]
+| Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/7[US6]
 | En tant qu'utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 10 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix.
 | L’utilisateur connecté ayant acheté un produit peut lui attribuer une note de 0 à 10. Une seule évaluation par produit et par utilisateur est possible (modifiable). La note moyenne est mise à jour automatiquement sur la fiche produit. La note moyenne doit être visible sur la page produit. L'évaluation doit être facile à laisser après l'achat. Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
 |ToDo
@@ -72,7 +72,7 @@ Le paramètre est conservé pour les prochaines connexions (préférence sauvega
 | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/8[US7]
 | En tant qu'utilisateur, je veux pouvoir ajuster la quantité d’un produit dans mon panier afin de pouvoir commander le nombre exact d’articles que je souhaite. 
 | L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. Le prix total se met à jour automatiquement lorsque la quantité est modifiée. Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
-|ToDo
+|Fait
 
 | Must
 | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/11[US8]
@@ -123,7 +123,7 @@ La liste des produits ajoutés au panier, avec pour chaque produit :
 - Le total de la commande doit se mettre à jour automatiquement après toute modification (quantité ou suppression de produit).
 Confirmation avant la suppression d’un produit pour éviter les erreurs.
 Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers le processus de paiement après la validation du panier.
-|ToDo
+|Fait
 
 
 |Must
@@ -133,7 +133,7 @@ Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers 
 - Si les identifiants sont corrects, l’administrateur est redirigé vers le dashboard d’administration.
 - En cas d’erreur, un message explicite s’affiche.
 - Les sessions admin sont sécurisées et distinctes de celles des utilisateurs classiques.
-|ToDo
+|Fait
 
 |Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/82[US14]
@@ -146,7 +146,7 @@ Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers 
 - Les données sont enregistrées dans la base de données.
 - Le tableau de bord admin affiche la liste complète des produits avec options d’action (éditer / supprimer).
 - Le système vérifie les droits d’accès (seuls les administrateurs peuvent accéder à ces fonctions)
-|ToDo
+|Fait
 
 |Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/83[US15]
@@ -155,7 +155,7 @@ Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers 
 - L’administrateur peut modifier la quantité disponible.
 - Un produit dont le stock est à 0 passe automatiquement en “Rupture de stock” sur le site client.
 - Les modifications sont enregistrées en base de données.
-|ToDo
+|Fait
 
 |Should
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/84[US16]
@@ -165,7 +165,7 @@ Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers 
 - L’utilisateur peut modifier ses informations et valider.
 - Une confirmation s’affiche après mise à jour réussie.
 - Les données sont enregistrées en base de données.
-|ToDo
+|Fait
 
 |Must
 |link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[US17]
