@@ -8,9 +8,9 @@
 
 Le Site Arcania est réalisé par::
 
-- https://github.com/HeleneLelardeux[Hélène Lelardeux] : Scrum Master et développeuse
-- https://github.com/Antokkk7[Alexis Piquepé] : Product Owner et développeur
-- https://github.com/TigerSoft12[Martin Guibert] : Développeur (MOA)
+- https://github.com/HeleneLelardeux[Hélène Lelardeux] : Product Owner et développeuse
+- https://github.com/Antokkk7[Alexis Piquepé] : Développeur
+- https://github.com/TigerSoft12[Martin Guibert] : Scrum Master & Développeur 
 - https://github.com/MathisAmamou[Mathis Amamou] : Développeur
 - https://github.com/hanhai9[Jinhai-andrei Feng] : Développeur
 
