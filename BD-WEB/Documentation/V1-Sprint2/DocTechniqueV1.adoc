@@ -35,7 +35,7 @@ Le site Arcania est une plateforme dédiée à la vente de produits magiques. Il
 De plus, il est désormais possible pour un administrateur de gérer tous les produits du site (ajout, modification et suppression).
 
 == 1. Contenu du Projet [[PresProjCont]]
-Le projet est principalement constitué de fichiers PHP, CSS, ainsi que d’un ensemble d’images et includes.
+Le projet est principalement constitué de fichiers PHP, CSS, ainsi que d’un ensemble d’images (logo, icônes du site et images des produits).
 
 Structure principale :
 
