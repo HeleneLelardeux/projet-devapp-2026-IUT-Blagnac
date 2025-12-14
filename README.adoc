@@ -227,11 +227,6 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 |
 
 | 14/12 
-| Cahier Tests V1 
-| 
-|
-
-| 14/12 
 | Release V1 (noté) 
 | 
 |
@@ -248,11 +243,6 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 | 11/01 
 | Cahier Recette V2 
-| 
-|
-
-| 11/01 
-| Cahier Tests V2 
 | 
 |
 
