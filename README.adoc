@@ -276,6 +276,10 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 - Indicateurs de qualité du code (dette technique)
 - ... tout autre élément que vous jugerez utiles pour démontrer la qualité de votre application
 
+=== 5.4 Diagramme
+
+
+
 == 6 Télétravail
 
 [cols="1,1,1,1,1,1", options="header"]
