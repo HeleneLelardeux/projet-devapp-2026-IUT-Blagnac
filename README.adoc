@@ -278,7 +278,7 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 
 === 5.4 Diagramme
 
-
+image::https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/3410f75c030c87b3d5a9e81500bf57a3324e0233/diagramme sprint 1.png[SEP]
 
 == 6 Télétravail
 
