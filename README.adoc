@@ -214,12 +214,12 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 | 12/12
 | ODJ 3
 | link:Reunions/ODJ3.pdf[Lien vers ODJ 3] 
-| 
+| 0,5/0,5
 
 | 12/12
 | CR 3 
 | link:Reunions/CR3.pdf[Lien vers CR 3]
-|
+| Normalement le sprint review se fait avant et permet de programmer le sprint suivant. Il me manque ces 2 aspects dans votre CR. 3/3,5
 
 | 14/12 
 | Doc. Tech. V1 + code 
