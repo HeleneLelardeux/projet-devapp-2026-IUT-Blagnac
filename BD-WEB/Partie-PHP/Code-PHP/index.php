@@ -83,9 +83,28 @@
                 $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
                 $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
                 $nbAvis = $ligne['nbAvis'];
-                $categorieProduit = htmlspecialchars($ligne['libelleCate']);
+                $sousCategorieProduit = isset($ligne['libelleCate']) ? $ligne['libelleCate'] : '';
+                $categorieProduit = '';
+                // Remonter jusqu'à la catégorie racine pour chaque produit
+                $idCategorieCourante = $ligne['idCategorie'];
+                $libelleCategorieRacine = $sousCategorieProduit;
+                while (true) {
+                    $sqlParent = "SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorie = (SELECT idCategorieParent FROM CATEGORIE WHERE idCategorie = :idCategorie)";
+                    $stmtParent = $conn->prepare($sqlParent);
+                    $stmtParent->bindParam(':idCategorie', $idCategorieCourante, PDO::PARAM_INT);
+                    $stmtParent->execute();
+                    $parent = $stmtParent->fetch(PDO::FETCH_ASSOC);
+                    if ($parent && $parent['idCategorie'] !== null) {
+                        $idCategorieCourante = $parent['idCategorie'];
+                        $libelleCategorieRacine = $parent['libelleCate'];
+                    } else {
+                        break;
+                    }
+                }
+                $categorieProduit = htmlspecialchars($libelleCategorieRacine);
                 $photoProduit = htmlspecialchars($ligne['photoProduit']);
                 $noteMoyenne = $ligne['noteMoyenne'];
+                $stockProduit = $ligne['stockProduit'];
                 
                 // Calcul des étoiles de la note moyenne
                 $stars = '';
@@ -103,49 +122,33 @@
 
                 // Affichage dynamique du produit
                 echo '
-                    <div class="product-card">
-                        <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
-                        <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
-                        <p class="product-price">' . $prixProduit . ' €</p>
-                        <p class="product-category">Catégorie: ' . $categorieProduit . '</p>
-                        <p class="product-description">' . $descriptionProduit . '</p>
-                        <div class="product-rating">
-                            ' . $stars . ' ('. ($nbAvis) .' avis)
+                <div class="product-card">
+                    <a href="DetailsProduit.php?idProduit=' . $idProduit . '">
+                        <div class="product-image-wrapper ' . ($stockProduit <= 0 ? 'out-of-stock' : '') . '">
+                            <img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image">
                         </div>
-                        <a href="#buy" class="btn-buy" data-id="' . $idProduit . '">Acheter</a>
-                        <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
-                    </div>';
-            }
-                echo '
+                    </a>
+                    <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+                    <p class="product-price">' . $prixProduit . ' €</p>
+                    <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
+                    <p class="product-description">' . $descriptionProduit . '</p>
+                    <div class="product-rating">
+                        ' . $stars . ' (' . ($nbAvis) . ' avis)
+                    </div>
+                    ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
+                        ? ''
+                        : ($stockProduit > 0 
+                            ? '<a href="GestionPanier.php?idProduit=' . $idProduit . '" class="btn-buy">Acheter</a>' 
+                            : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
+                    <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
                 </div>';
+            }
+            echo '
+            </div>';
         ?>
     </section>
 </body>
 
-<link rel="stylesheet" href="CSS/footer.css">
 <?php include 'include/footer.php'; ?>
 
 </html>
-
-<script>
-document.addEventListener('click', function(e){
-    var btn = e.target.closest && e.target.closest('.products-gridI .btn-buy');
-    if (!btn) return;
-    e.preventDefault();
-    var id = btn.getAttribute('data-id');
-    if (!id) return;
-    var form = document.createElement('form');
-    form.method = 'POST';
-    form.action = 'Panier.php';
-    var fields = { action: 'ajouter', idProduit: id, quantite: '1' };
-    for (var k in fields) {
-        var inp = document.createElement('input');
-        inp.type = 'hidden';
-        inp.name = k;
-        inp.value = fields[k];
-        form.appendChild(inp);
-    }
-    document.body.appendChild(form);
-    form.submit();
-});
-</script>

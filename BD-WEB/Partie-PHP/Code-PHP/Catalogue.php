@@ -176,7 +176,8 @@
         <?php
             // Construction dynamique de la requête produits selon les filtres
             $sql = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate,
-                    (SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis
+                    (SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis,
+                    p.stockProduit
                     FROM PRODUIT p
                     LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
                     LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie";
@@ -250,9 +251,28 @@
                     $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
                     $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); 
                     $nbAvis = $ligne['nbAvis'];
-                    $categorieProduit = htmlspecialchars($ligne['parentLibelleCate'] ?? $ligne['sousLibelleCate']);
+                    $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
+                    $categorieProduit = '';
+                    // Remonter jusqu'à la catégorie racine pour chaque produit
+                    $idCategorieCourante = $ligne['idCategorie'];
+                    $libelleCategorieRacine = $sousCategorieProduit;
+                    while (true) {
+                        $sqlParent = "SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorie = (SELECT idCategorieParent FROM CATEGORIE WHERE idCategorie = :idCategorie)";
+                        $stmtParent = $conn->prepare($sqlParent);
+                        $stmtParent->bindParam(':idCategorie', $idCategorieCourante, PDO::PARAM_INT);
+                        $stmtParent->execute();
+                        $parent = $stmtParent->fetch(PDO::FETCH_ASSOC);
+                        if ($parent && $parent['idCategorie'] !== null) {
+                            $idCategorieCourante = $parent['idCategorie'];
+                            $libelleCategorieRacine = $parent['libelleCate'];
+                        } else {
+                            break;
+                        }
+                    }
+                    $categorieProduit = htmlspecialchars($libelleCategorieRacine);
                     $photoProduit = htmlspecialchars($ligne['photoProduit']);
                     $noteMoyenne = $ligne['noteMoyenne'];
+                    $stockProduit = $ligne['stockProduit'];
 
                     $stars = '';
                     for ($i = 1; $i <= 5; $i++) {
@@ -265,7 +285,11 @@
 
                     echo '
                         <div class="product-card">
-                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '">
+                                <div class="product-image-wrapper ' . ($stockProduit <= 0 ? 'out-of-stock' : '') . '">
+                                    <img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image">
+                                </div>
+                            </a>
                             <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
                             <p class="product-price">' . $prixProduit . ' €</p>
                             <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
@@ -273,7 +297,11 @@
                             <div class="product-rating">
                                 ' . $stars . ' (' . ($nbAvis) . ' avis)
                             </div>
-                            <a href="#buy" class="btn-buy">Acheter</a>
+                            ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
+                                ? ''
+                                : ($stockProduit > 0 
+                                    ? '<a href="GestionPanier.php?idProduit=' . $idProduit . '" class="btn-buy">Acheter</a>' 
+                                    : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
                             <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
                         </div>';
                 }

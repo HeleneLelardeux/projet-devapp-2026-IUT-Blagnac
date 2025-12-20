@@ -1,0 +1,103 @@
+<?php
+session_start();
+require_once './include/connect.inc.php';
+
+if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['role'] !== 'administrateur') {
+    header("Location: FormConnexion.php");
+    exit();
+}
+
+$message = '';
+$erreur = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $emailUser = trim($_POST['emailUser'] ?? '');
+    $mdpUser = $_POST['mdpUser'] ?? '';
+    $roleUser = 'administrateur';
+    $dateCreationUser = date('Y-m-d');
+
+    if ($emailUser === '' || $mdpUser === '') {
+        $erreur = "Tous les champs sont obligatoires.";
+    } else {
+        try {
+            $sqlCheck = "SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser";
+            $stmtCheck = $conn->prepare($sqlCheck);
+            $stmtCheck->execute([':emailUser' => $emailUser]);
+            if ($stmtCheck->fetch()) {
+                $erreur = "Cet email est déjà utilisé.";
+            } else {
+                // Trouver le prochain idUser disponible
+                $sqlMax = "SELECT COALESCE(MAX(idUser), 0) + 1 AS nextId FROM UTILISATEUR";
+                $nextId = $conn->query($sqlMax)->fetch(PDO::FETCH_ASSOC)['nextId'];
+                $hash = password_hash($mdpUser, PASSWORD_BCRYPT);
+                $sql = "INSERT INTO UTILISATEUR (idUser, mdpUser, emailUser, roleUser, dateCreationUser) VALUES (:idUser, :mdpUser, :emailUser, :roleUser, :dateCreationUser)";
+                $stmt = $conn->prepare($sql);
+                $stmt->execute([
+                    ':idUser' => $nextId,
+                    ':mdpUser' => $hash,
+                    ':emailUser' => $emailUser,
+                    ':roleUser' => $roleUser,
+                    ':dateCreationUser' => $dateCreationUser
+                ]);
+                $message = "Administrateur ajouté avec succès !";
+            }
+        } catch (PDOException $e) {
+            $erreur = "Erreur lors de l'ajout : " . htmlspecialchars($e->getMessage());
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter un administrateur</title>
+    <link rel="stylesheet" href="CSS/general.css">
+    <link rel="stylesheet" href="CSS/header.css">
+    <link rel="stylesheet" href="CSS/formulaire.css">
+    <style>
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 10px; }
+        .nav-links { margin-bottom: 20px; }
+        .nav-links a { color: #007bff; text-decoration: none; margin-right: 15px; }
+        .nav-links a:hover { text-decoration: underline; }
+        .message { padding: 10px; margin-bottom: 20px; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        input[type="text"], input[type="email"], input[type="password"], select {
+            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;
+        }
+        button { background-color: #28a745; color: white; padding: 12px 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #218838; }
+        .required { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ajouter un administrateur</h1>
+        <div class="nav-links">
+            <a href="gestionUtilisateur.php">← Retour à la gestion des administrateurs</a>
+        </div>
+        <?php if ($message): ?>
+            <div class="message success"><?= htmlspecialchars($message) ?></div>
+        <?php endif; ?>
+        <?php if ($erreur): ?>
+            <div class="message error"><?= htmlspecialchars($erreur) ?></div>
+        <?php endif; ?>
+        <form method="POST">
+            <div class="form-group">
+                <label for="emailUser">Email <span class="required">*</span></label>
+                <input type="email" name="emailUser" id="emailUser" required value="<?= isset($_POST['emailUser']) ? htmlspecialchars($_POST['emailUser']) : '' ?>">
+            </div>
+            <div class="form-group">
+                <label for="mdpUser">Mot de passe <span class="required">*</span></label>
+                <input type="password" name="mdpUser" id="mdpUser" required>
+            </div>
+            <input type="hidden" name="roleUser" value="administrateur">
+            <button type="submit">Ajouter l'administrateur</button>
+        </form>
+    </div>
+</body>
+</html>

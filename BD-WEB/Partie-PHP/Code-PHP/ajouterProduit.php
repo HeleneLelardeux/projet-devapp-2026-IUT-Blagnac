@@ -19,6 +19,7 @@ try {
 } catch (PDOException $e) {
     $erreur = "Erreur lors de la récupération des catégories : " . htmlspecialchars($e->getMessage());
 }
+
 // Récupérer les regroupements (pour le champ Regroupement du formulaire)
 $regroupements = [];
 try {
@@ -48,14 +49,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
     $idRegroupement = isset($_POST['idRegroupement']) ? intval($_POST['idRegroupement']) : 0;
 
     // Validation minimale
-    if (empty($libelleProduit) || empty($descriptionProduit) || $prixProduit <= 0 || $idCategorie <= 0) {
+    if (empty($libelleProduit) || empty($descriptionProduit) || $prixProduit <= 0 || $idCategorie <= 0 || $idRegroupement <= 0) {
         $erreur = "Veuillez remplir tous les champs obligatoires correctement.";
     } else {
         try {
             // Récupérer le prochain ID PRODUIT
             $sqlMaxId = "SELECT COALESCE(MAX(idProduit), 0) + 1 AS nextId FROM PRODUIT";
             $nextId = $conn->query($sqlMaxId)->fetch(PDO::FETCH_ASSOC)['nextId'];
-
+            
             // Requête d'insertion
             $sql = "INSERT INTO PRODUIT (idProduit, libelleProduit, descriptionProduit, prixProduit, stockProduit, poidsProduit, tailleProduit, regionOrigine, photoProduit, noteMoyenne, idCategorie, idRegroupement) 
                 VALUES (:idProduit, :libelleProduit, :descriptionProduit, :prixProduit, :stockProduit, :poidsProduit, :tailleProduit, :regionOrigine, :photoProduit, :noteMoyenne, :idCategorie, :idRegroupement)";

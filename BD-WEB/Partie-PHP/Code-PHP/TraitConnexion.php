@@ -27,7 +27,7 @@ if (isset($_POST['Envoi'])) {
             if ($user['roleUser'] === 'administrateur') {
                 header("Location: ConsoleAdmin.php");
             } else {
-                header("Location: Compte.php");
+                header("Location: index.php");
             }
             exit();
         } else {

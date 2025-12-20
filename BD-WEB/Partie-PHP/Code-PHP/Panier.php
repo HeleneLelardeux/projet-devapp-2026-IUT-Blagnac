@@ -27,12 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         $pdostat->execute();
                         
                         if ($produit = $pdostat->fetch(PDO::FETCH_ASSOC)) {
-                            $_SESSION['panier'][$idProduit] = [
-                                'quantite' => $quantite,
-                                'libelleProduit' => htmlspecialchars($produit['libelleProduit']),
-                                'prixProduit' => $produit['prixProduit'], 
-                                'photoProduit' => htmlspecialchars($produit['photoProduit'])
-                            ];
+                            $_SESSION['panier'][$idProduit] = ['quantite' => $quantite, 'libelleProduit' => $produit['libelleProduit'], 'prixProduit' => $produit['prixProduit'], 'photoProduit' => $produit['photoProduit']];
                         }
                     } catch (PDOException $e) {
                     }
@@ -118,7 +113,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         <form method="post" action="Panier.php">
                             <input type="hidden" name="action" value="supprimer">
                             <input type="hidden" name="idProduit" value="<?php echo $idProduit; ?>">
-                            <button type="submit" class="btn-remove" title="Supprimer l'article">
+                            <!-- Confirmation inline (progressive enhancement) -->
+                            <button type="submit" class="btn-remove" title="Supprimer l'article" onclick="return confirm('Voulez-vous vraiment supprimer cet article du panier ?');">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 24px; height: 24px;">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
                             </path>
@@ -131,15 +127,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
             <div class="cart-summary">
                 <h2>Total</h2>
-                <p>Total du panier: <strong><?php echo number_format($totalGlobal, 2, ',', ' '); ?> €</strong></p>
-                <button class="btn-checkout">
-                    Passer la commande
-                </button><br>
+                <p>Sous-total : <strong><?php echo number_format($totalGlobal, 2, ',', ' '); ?> €</strong></p>
+                </br>
+                <a class="btn-checkout" href="GestionPanier.php">Passer la commande</a>
+                </br></br></br></br>
                 <a href="Catalogue.php">Continuer mes achats →</a>
             </div>
         <?php endif; ?>
     </div>
 
 </body>
+
+<script>
+// Intercepter les formulaires de suppression et afficher une confirmation détaillée
+document.addEventListener('DOMContentLoaded', function () {
+    // Sélectionner tous les forms qui contiennent action=supprimer
+    var forms = document.querySelectorAll('form');
+    forms.forEach(function(form) {
+        var actionInput = form.querySelector('input[name="action"][value="supprimer"]');
+        if (!actionInput) return;
+
+        form.addEventListener('submit', function (e) {
+            // Tenter de récupérer le nom du produit depuis l'élément parent .cart-item
+            var cartItem = form.closest('.cart-item');
+            var produitNom = '';
+            if (cartItem) {
+                var titre = cartItem.querySelector('.item-details h3');
+                if (titre) produitNom = titre.textContent.trim();
+            }
+
+            var message = 'Voulez-vous vraiment supprimer cet article du panier ?';
+            if (produitNom) message = 'Voulez-vous vraiment supprimer "' + produitNom + '" du panier ?';
+
+            if (!confirm(message)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
 <?php include 'include/footer.php'; ?>
 </html>

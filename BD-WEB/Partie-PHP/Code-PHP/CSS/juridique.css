@@ -1,0 +1,204 @@
+/* Style professionnel pour la page Mentions Légales */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Montserrat", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #111;
+    background-color: #f4f5f7;
+}
+
+.container {
+    max-width: 900px;
+    margin: 32px auto;
+    background: #ffffff;
+    padding: 36px; 
+    border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(23, 26, 30, 0.06);
+    border: 1px solid rgba(16, 24, 40, 0.04);
+}
+
+h1 {
+    color: #0b0b0b;
+    margin-bottom: 22px;
+    font-size: 2rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+h2 {
+    color: #222;
+    margin-top: 28px;
+    margin-bottom: 12px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e6e7e9;
+}
+
+h3 {
+    color: #222;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+p {
+    margin-bottom: 14px;
+    text-align: left;
+    color: #111;
+    font-size: 0.98rem;
+}
+
+strong {
+    color: #111;
+    font-weight: 600;
+}
+
+.info-box {
+    background: #fafafa;
+    padding: 18px;
+    border-left: 4px solid #d1d5db; /* accent neutre */
+    margin: 18px 0;
+    border-radius: 4px;
+    color: #111;
+}
+
+.warning-box {
+    background: #fff8e6;
+    padding: 16px;
+    border-left: 4px solid #f0b429;
+    margin: 18px 0;
+    border-radius: 4px;
+    color: #3b3b3b;
+}
+
+ul {
+    margin-left: 22px;
+    margin-bottom: 14px;
+    color: #111;
+}
+
+ul li {
+    margin-bottom: 8px;
+}
+
+a {
+    color: #0b0b0b; /* liens discrets, pas de bleu vif */
+    text-decoration: underline;
+}
+
+a:hover {
+    color: #000;
+    text-decoration: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 0.95rem;
+    color: #111;
+}
+
+table th, table td {
+    border: 1px solid #e6e7e9;
+    padding: 12px;
+    text-align: left;
+}
+
+table th {
+    background-color: #f3f4f6;
+    color: #111;
+    font-weight: 600;
+}
+
+table tr:nth-child(even) {
+    background-color: #fbfbfb;
+}
+
+.footer-text {
+    text-align: right;
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid #e6e7e9;
+    color: #6b6b6b;
+    font-size: 0.9rem;
+}
+
+/* petites adaptations responsive */
+@media (max-width: 640px) {
+    .container {
+        padding: 20px;
+        margin: 18px;
+    }
+    h1 {
+        font-size: 1.6rem;
+    }
+    h2 {
+        font-size: 1rem;
+    }
+    table th, table td {
+        padding: 10px;
+    }
+}
+
+/* ===== Bouton popup ===== */
+.btn-popup {
+    padding: 12px 20px;
+    background-color: #0055a6;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.btn-popup:hover {
+    background-color: #003f7d;
+}
+
+/* ===== Modal popup ===== */
+.modal {
+    display: none; /* caché par défaut */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background-color: rgba(0,0,0,0.5); /* fond semi-transparent */
+}
+
+/* Contenu du modal */
+.modal-content {
+    background-color: #fff;
+    margin: 80px auto;
+    padding: 30px;
+    border-radius: 8px;
+    max-width: 700px;
+    position: relative;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+/* Bouton fermer */
+.close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.img-responsive {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}

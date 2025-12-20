@@ -162,6 +162,20 @@ session_start();
             formConnexion.style.display = 'none';
         });
     </script>
+    
+    <!-- Script pour afficher/masquer le mot de passe -->
+    <script>
+        document.querySelectorAll('.toggle-password').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const input = btn.parentElement.querySelector('input');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                } else {
+                    input.type = 'password';
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

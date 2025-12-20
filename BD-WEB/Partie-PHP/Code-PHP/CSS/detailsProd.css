@@ -229,6 +229,16 @@
     background: #6FEF00;
 }
 
+.btn-unavailable {
+    background: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+.btn-unavailable:hover {
+    background: #d1d5db;
+}
+
 /*Avis*/
 .reviews-section {
     margin-top: 2.5rem;
@@ -433,21 +443,31 @@
 }
 
 .out-of-stock {
-    filter: grayscale(100%);
-    position: relative;
+    color: #dc2626;
 }
 
-.out-of-stock::after {
+.product-image-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.product-image-wrapper.out-of-stock img {
+    filter: grayscale(100%);
+    opacity: 0.6;
+}
+
+.product-image-wrapper.out-of-stock::after {
     content: 'EN RUPTURE DE STOCK';
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -70%);
     background: rgba(220, 38, 38, 0.9);
     color: white;
     padding: 0.5rem 1rem;
     border-radius: 0.25rem;
     font-weight: 600;
+    text-align: center;
 }
 
 .btn-unavailable {

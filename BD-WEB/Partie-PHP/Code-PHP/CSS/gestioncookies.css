@@ -1,0 +1,150 @@
+/* ===== CSS pour Gestion des Cookies - Arcania ===== */
+
+/* ===== Reset et base ===== */
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #333;
+    height: 100%;
+    background-color: #f9f9f9;
+    line-height: 1.6;
+}
+
+/* ===== Fond pleine largeur pour la page ===== */
+.page-background {
+    width: 100%;
+    min-height: 100vh; /* occupe tout l'écran */
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== Container central ===== */
+.container {
+    max-width: 900px;      /* largeur du contenu */
+    margin: 0 auto;        /* centre horizontalement */
+    padding: 40px 20px;    /* espace interne */
+    background-color: #fff; 
+    border-radius: 8px;
+    box-sizing: border-box;
+    flex: 1;               /* pousse le footer vers le bas si nécessaire */
+}
+
+/* ===== Titres ===== */
+h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #2a2a2a;
+}
+
+h2 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 0.8rem;
+    color: #444;
+}
+
+/* ===== Info-box pour sections ===== */
+.info-box {
+    background-color: #fefefe;
+    border-left: 5px solid #0055a6;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    padding: 16px 20px;
+    margin-bottom: 1.8rem;
+    border-radius: 4px;
+}
+
+/* Paragraphes dans info-box */
+.info-box p {
+    margin-bottom: 0.8rem;
+    font-size: 1rem;
+}
+
+/* ===== Tableau ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+}
+
+th, td {
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+}
+
+th {
+    background-color: #f7f7f7;
+    font-weight: 600;
+    text-align: left;
+}
+
+td {
+    background-color: #fff;
+}
+
+/* ===== Liens ===== */
+a {
+    color: #0055a6;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ===== Listes ===== */
+ul {
+    padding-left: 1.4rem;
+    margin-top: 0.6rem;
+}
+
+/* ===== Footer full-width ===== */
+footer {
+    width: 100%;
+    background-color: #1a73e8;
+    color: #fff;
+    padding: 20px 10px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* ===== Responsive ===== */
+@media screen and (max-width: 768px) {
+    .container {
+        padding: 30px 15px;
+    }
+
+    h1 {
+        font-size: 1.9rem;
+    }
+
+    h2 {
+        font-size: 1.4rem;
+    }
+
+    table, th, td {
+        font-size: 0.9rem;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .container {
+        padding: 20px 10px;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+
+    h2 {
+        font-size: 1.2rem;
+    }
+
+    table, th, td {
+        font-size: 0.85rem;
+    }
+}

@@ -62,55 +62,38 @@ function safe($value) {
   <div style="flex:1;">
     <?php include 'include/header.php'; ?>
     <h2>Suivi de mes commandes</h2>
-
-    <?php if (!empty($commandes)): ?>
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>ID Commande</th>
-              <th>Date</th>
-              <th>Statut</th>
-              <th>Mode Livraison</th>
-              <th>Montant HT</th>
-              <th>TVA</th>
-              <th>Total</th>
-              <th>Remise</th>
-              <th>Paiement</th>
-              <th>Date Paiement</th>
-              <th>Livraison</th>
-              <th>Transporteur</th>
-              <th>Date Expédition</th>
-              <th>Date Livraison Prévue</th>
-              <th>Date Livraison Réelle</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($commandes as $commande): ?>
-              <tr>
-                <td><?= safe($commande['idCommande']) ?></td>
-                <td><?= safe($commande['dateCommande']) ?></td>
-                <td><?= safe($commande['statutCommande']) ?></td>
-                <td><?= safe($commande['modeLivraison']) ?></td>
-                <td><?= safe($commande['montantHT']) ?> €</td>
-                <td><?= safe($commande['montantTVA']) ?> € (<?= safe($commande['tauxTVA']) ?>)</td>
-                <td><strong><?= safe($commande['montantTotal']) ?> €</strong></td>
-                <td><?= safe($commande['remise']) ?> €</td>
-                <td><?= safe($commande['typePaiement']) ?> (<?= safe($commande['montantPaiement']) ?> €)</td>
-                <td><?= safe($commande['datePaiement']) ?></td>
-                <td><?= safe($commande['typeLivraison']) ?> - <?= safe($commande['statutLivraison']) ?></td>
-                <td><?= safe($commande['transporteur']) ?></td>
-                <td><?= safe($commande['dateExpedition']) ?></td>
-                <td><?= safe($commande['dateLivraisonPrevue']) ?></td>
-                <td><?= safe($commande['dateLivraisonReelle']) ?></td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
+<?php if (!empty($commandes)): ?>
+  <div class="commandes-container">
+    <?php foreach ($commandes as $commande): ?>
+      <div class="commande-card">
+        <div class="commande-header">
+          <h3>Commande </h3>
+          <span class="statut"><?= safe($commande['statutCommande']) ?></span>
+        </div>
+        <div class="commande-body">
+          <p><strong>Date :</strong> <?= safe($commande['dateCommande']) ?></p>
+          <p><strong>Mode de livraison :</strong> <?= safe($commande['modeLivraison']) ?></p>
+          <p><strong>Transporteur :</strong> <?= safe($commande['transporteur']) ?></p>
+          <p><strong>Livraison :</strong> <?= safe($commande['typeLivraison']) ?> - <?= safe($commande['statutLivraison']) ?></p>
+          <p><strong>Date expédition :</strong> <?= safe($commande['dateExpedition']) ?></p>
+          <p><strong>Livraison prévue :</strong> <?= safe($commande['dateLivraisonPrevue']) ?></p>
+          <p><strong>Livraison réelle :</strong> <?= safe($commande['dateLivraisonReelle']) ?></p>
+        </div>
+        <div class="commande-footer">
+          <p><strong>Montant HT :</strong> <?= safe($commande['montantHT']) ?> €</p>
+          <p><strong>TVA :</strong> <?= safe($commande['montantTVA']) ?> € (<?= safe($commande['tauxTVA']) ?>)</p>
+          <p><strong>Total :</strong> <span class="total"><?= safe($commande['montantTotal']) ?> €</span></p>
+          <p><strong>Remise :</strong> <?= safe($commande['remise']) ?> €</p>
+          <p><strong>Paiement :</strong> <?= safe($commande['typePaiement']) ?> (<?= safe($commande['montantPaiement']) ?> €)</p>
+          <p><strong>Date paiement :</strong> <?= safe($commande['datePaiement']) ?></p>
+        </div>
       </div>
-    <?php else: ?>
-      <p>Données pas disponibles.</p>
-    <?php endif; ?>
+    <?php endforeach; ?>
+  </div>
+<?php else: ?>
+  <p>Aucune commande disponible.</p>
+<?php endif; ?>
+
   </div>
 
   <?php include 'include/footer.php'; ?>

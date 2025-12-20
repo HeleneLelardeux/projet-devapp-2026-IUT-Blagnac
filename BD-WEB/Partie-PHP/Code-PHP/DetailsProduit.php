@@ -33,14 +33,15 @@ if (isset($_GET['idProduit'])) {
         $noteMoyenne = $ligne['noteMoyenne'];
         $nombreAvis = $ligne['nombreAvis']; // Récupérer le nombre d'avis
         $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
-        $categorieProduit = '';
+        // Conserver une version brute (non échappée) pour la logique/les comparaisons
         if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] !== null && $ligne['parentLibelleCate'] !== '') {
-            $categorieProduit = $ligne['parentLibelleCate'];
+            $categorieProduitRaw = $ligne['parentLibelleCate'];
         } else {
             // Si pas de parent, utiliser la catégorie courante
-            $categorieProduit = $sousCategorieProduit;
+            $categorieProduitRaw = $sousCategorieProduit;
         }
-        $categorieProduit = htmlspecialchars($categorieProduit);
+        // Version échappée pour l'affichage dans le HTML
+        $categorieProduit = htmlspecialchars($categorieProduitRaw);
         $sousCategorieProduit = htmlspecialchars($sousCategorieProduit);
         $tailleProduit = htmlspecialchars($ligne['tailleProduit']);
         $poidsProduit = htmlspecialchars($ligne['poidsProduit']);
@@ -73,6 +74,7 @@ if (isset($_GET['idProduit'])) {
     
     <!-- CSS pour les détails -->
     <link rel="stylesheet" href="CSS/detailsProd.css">
+
 </head>
 <body>
 <?php include 'include/header.php'; ?>
@@ -95,7 +97,7 @@ if (isset($_GET['idProduit'])) {
                 </div>
 
                 <div class="price-section">
-                    <p class="price">Prix unitaire : <?php echo $prixUnitaire; ?> €</p>
+                    <p class="price">Prix unitaire : <span id="unit-price"><?php echo number_format($prixUnitaire, 2, ',', ' '); ?></span> €</p>
                     <p class="stock-status <?php echo ($stockProduit > 0) ? 'in-stock' : 'out-of-stock'; ?>">
                         <?php echo ($stockProduit > 0) ? 'En stock' : 'Rupture de stock'; ?>
                     </p>
@@ -142,7 +144,7 @@ if (isset($_GET['idProduit'])) {
                 </div>
 
                 <!-- Visible que pour "Potions et Élixirs" -->
-                <?php if ($categorieProduit === 'Potions et Élixirs') { ?>
+                <?php if (isset($categorieProduitRaw) && $categorieProduitRaw === 'Potions & Élixirs') { ?>
                     <div class="variants-section"> 
                         <h3>Variantes disponibles:</h3>
                         <div class="variant-option">
@@ -163,6 +165,8 @@ if (isset($_GET['idProduit'])) {
                 <form method="post" action="Panier.php">
                     <input type="hidden" name="action" value="ajouter">
                     <input type="hidden" name="idProduit" value="<?php echo $idProduit; ?>"> 
+                    <!-- Variant selection will be sent via this hidden input (radios may be outside the form) -->
+                    <input type="hidden" name="variant" id="selected-variant" value="standard">
 
                     <div class="quantity-section">
                         <div class="quantity-selector">
@@ -173,13 +177,20 @@ if (isset($_GET['idProduit'])) {
                             <p>Sous-total: <span class="total-price"><?php echo $sousTotal; ?> €</span></p>
                         </div>
                     </div>
+                    
+                    <?php if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "administrateur"): ?>
+                        <button type="submit" class="btn-add-cart <?php echo $stockProduit <= 0 ? 'btn-unavailable' : ''; ?>"
+                            <?php echo $stockProduit <= 0 ? 'disabled' : ''; ?>>
+                                
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 000-4z">
+                                </path>
+                            </svg>
 
-                    <button type="submit" class="btn-add-cart">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 000-4z"></path>
-                        </svg>
-                        Ajouter au panier
-                    </button>
+                            <?php echo $stockProduit <= 0 ? 'Produit indisponible' : 'Ajouter au panier'; ?>
+                        </button>
+                    <?php endif; ?>
                 </form>
             </div>
         </div>
@@ -215,17 +226,27 @@ if (isset($_GET['idProduit'])) {
                         $prixProduit = number_format($produitSimilaire['prixProduit'], 2, ',', ' ');
                         $nbAvis = $produitSimilaire['nbAvis'];
                         $sousCategorieProduit = isset($produitSimilaire['sousLibelleCate']) ? $produitSimilaire['sousLibelleCate'] : '';
-                        
                         $categorieProduit = '';
-                        if (isset($produitSimilaire['parentLibelleCate']) && $produitSimilaire['parentLibelleCate'] !== null && $produitSimilaire['parentLibelleCate'] !== '') {
-                            $categorieProduit = $produitSimilaire['parentLibelleCate'];
-                        } else {
-                            $categorieProduit = $sousCategorieProduit;
+                        // Remonter jusqu'à la catégorie racine pour chaque produit similaire
+                        $idCategorieCourante = $produitSimilaire['idCategorie'];
+                        $libelleCategorieRacine = $sousCategorieProduit;
+                        while (true) {
+                            $sqlParent = "SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorie = (SELECT idCategorieParent FROM CATEGORIE WHERE idCategorie = :idCategorie)";
+                            $stmtParent = $conn->prepare($sqlParent);
+                            $stmtParent->bindParam(':idCategorie', $idCategorieCourante, PDO::PARAM_INT);
+                            $stmtParent->execute();
+                            $parent = $stmtParent->fetch(PDO::FETCH_ASSOC);
+                            if ($parent && $parent['idCategorie'] !== null) {
+                                $idCategorieCourante = $parent['idCategorie'];
+                                $libelleCategorieRacine = $parent['libelleCate'];
+                            } else {
+                                break;
+                            }
                         }
-                        $categorieProduit = htmlspecialchars($categorieProduit);
-                        $sousCategorieProduit = htmlspecialchars($sousCategorieProduit);
+                        $categorieProduit = htmlspecialchars($libelleCategorieRacine);
                         $photoProduit = htmlspecialchars($produitSimilaire['photoProduit']);
                         $noteMoyenne = $produitSimilaire['noteMoyenne'] ?? 0;
+                        $stockProduit = $produitSimilaire['stockProduit'];
 
                         // Calcul des étoiles de la note moyenne
                         $stars = '';
@@ -240,19 +261,26 @@ if (isset($_GET['idProduit'])) {
                                 $stars .= '<span class="star-empty">★</span>';
                             }
                         }
-                        
+
                         echo '
-                            <div class="product-card">
-                            <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+                        <div class="product-card">
+                            <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '">
+                                <div class="product-image-wrapper ' . ($stockProduit <= 0 ? 'out-of-stock' : '') . '">
+                                    <img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image">
+                                </div>
+                            </a>
                             <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
                             <p class="product-price">' . $prixProduit . ' €</p>
                             <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
-                            <p class="product-category">Sous-catégorie : ' . $sousCategorieProduit . '</p>
                             <p class="product-description">' . $descriptionProduit . '</p>
                             <div class="product-rating">
-                                ' . $stars . ' (' . $nbAvis . ' avis)
+                                ' . $stars . ' (' . ($nbAvis) . ' avis)
                             </div>
-                            <a href="#buy" class="btn-buy">Acheter</a>
+                            ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
+                                ? ''
+                                : ($stockProduit > 0 
+                                    ? '<a href="#buy" class="btn-buy" data-id="' . $idProduitSim . '">Acheter</a>' 
+                                    : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
                             <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '" class="btn-details">Détails</a>
                         </div>';
                     }
@@ -318,21 +346,55 @@ if (isset($_GET['idProduit'])) {
         </div>
     </div>
     <script>
+        // Éléments DOM
         const quantiteInput = document.querySelector('.quantity-input');
         const totalSpan = document.querySelector('.total-price');
+        const unitPriceSpan = document.getElementById('unit-price');
+        const variantHiddenInput = document.getElementById('selected-variant');
+        const variantRadios = document.querySelectorAll('input[name="variant"]');
 
         // prix brut NON formaté (nombre réel)
-        const prixUnitaire = <?php echo $ligne['prixProduit']; ?>;
+        const basePrice = <?php echo $ligne['prixProduit']; ?>;
 
-        quantiteInput.addEventListener('input', () => {
+        // Retourne le multiplicateur selon la variante
+        function getMultiplier(variant) {
+            if (variant === 'premium') return 1.10; // +10%
+            if (variant === 'deluxe') return 1.20;  // +20%
+            return 1.0; // standard
+        }
+
+        // Format FR pour l'affichage (2 décimales, virgule)
+        function formatPriceFR(value) {
+            return Number(value).toFixed(2).replace('.', ',');
+        }
+
+        function updatePrices() {
+            const selectedVariant = (document.querySelector('input[name="variant"]:checked') || {}).value || 'standard';
+            // Mettre à jour champ caché pour l'envoi au panier
+            if (variantHiddenInput) variantHiddenInput.value = selectedVariant;
+
+            const multiplier = getMultiplier(selectedVariant);
+            const unit = basePrice * multiplier;
+
+            // Mettre à jour prix unitaire affiché
+            if (unitPriceSpan) unitPriceSpan.textContent = formatPriceFR(unit);
+
+            // Quantité
             let qte = parseInt(quantiteInput.value);
             if (!qte || qte < 1) qte = 1;
 
-            let total = (prixUnitaire * qte).toFixed(2);
-            total = total.replace('.', ','); // format français
+            const total = unit * qte;
+            if (totalSpan) totalSpan.textContent = formatPriceFR(total) + ' €';
+        }
 
-            totalSpan.textContent = total + " €";
-        });
+        // Écouteurs
+        if (quantiteInput) quantiteInput.addEventListener('input', updatePrices);
+        variantRadios.forEach(r => r.addEventListener('change', updatePrices));
+
+        // Initialisation au chargement
+        document.addEventListener('DOMContentLoaded', updatePrices);
+        // Exécuter une fois directement au cas où DOMContentLoaded a déjà eu lieu
+        updatePrices();
     </script>
 
 </body>

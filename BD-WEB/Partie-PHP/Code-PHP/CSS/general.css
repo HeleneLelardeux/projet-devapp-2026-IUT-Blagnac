@@ -19,6 +19,15 @@ header {
     z-index: 50;
 }
 
+footer {
+    width: 100%;           
+    background-color: #f8f9fa;
+    color: #212529;
+    padding: 20px 10px;        /* padding horizontal flexible */
+    text-align: center;
+    box-sizing: border-box;
+}
+
 .btn-remove {
     cursor: pointer;
     color: #6c757d; 

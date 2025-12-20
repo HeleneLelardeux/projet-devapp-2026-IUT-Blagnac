@@ -1,0 +1,363 @@
+/* Conteneur principal */
+.checkout-container {
+	max-width: 1100px;
+	margin: 40px auto;
+	padding: 0 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+/* Wrapper pour les deux checkout avec grille */
+.checkout-wrapper {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 24px;
+	position: relative;
+}
+
+/* Séparateur bleu au milieu entre les deux checkout */
+.separator-black {
+	position: absolute;
+	left: 50%;
+	top: 0;
+	bottom: 0;
+	width: 4px;
+	background: #7cbfda;
+	transform: translateX(-50%);
+}
+
+/* Styles des colonnes checkout avec contours style livre */
+.checkout-column {
+	background: #ffffff;
+	border: 1px solid #000000;
+	outline: 2px solid #7cbfda;
+	box-shadow: inset 0 0 0 1px #ffffff;
+	border-radius: 12px;
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Titres centrés */
+.checkout-title {
+	margin: 0 0 16px;
+	font-size: 26px;
+	font-weight: 600;
+	text-align: center;
+}
+
+/* Sections de checkout */
+.checkout-section {
+	margin-bottom: 20px;
+}
+
+.section-title {
+	margin: 12px 0 8px;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+/* Options groupées */
+.option-group {
+	display: grid;
+	gap: 10px;
+}
+
+.option-line {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 12px 14px;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: border-color 0.3s;
+}
+
+.option-line:hover {
+	border-color: #b9c1ff;
+}
+
+/* Ligne pour points d'entrée et bouton */
+.points-line {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	margin: 10px 0;
+}
+
+.points-input {
+	flex: 1;
+	padding: 8px 10px;
+	border: 1px solid #d1d5db;
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+.btn-update {
+	padding: 8px 12px;
+	background: #1f2937;
+	color: #fff;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+	font-weight: 600;
+	font-size: 13px;
+	white-space: nowrap;
+	transition: background 0.3s;
+}
+
+.btn-update:hover {
+	background: #111827;
+}
+
+/* Lignes de résumé */
+.summary-line {
+	display: flex;
+	justify-content: space-between;
+	margin: 8px 0;
+	font-size: 15px;
+}
+
+/* Séparateur d'espacement */
+.spacing-separator {
+	height: 20px;
+}
+
+/* Total à payer */
+.summary-total {
+	font-size: 20px;
+	font-weight: 700;
+	margin-top: 8px;
+	margin-bottom: 16px;
+}
+
+/* Bouton confirmer en bas de la colonne */
+.btn-confirm {
+	display: block;
+	width: 100%;
+	background: #1f2937;
+	color: #fff;
+	border: none;
+	padding: 12px 18px;
+	border-radius: 10px;
+	cursor: pointer;
+	font-weight: 600;
+	text-decoration: none;
+	text-align: center;
+	transition: background 0.3s;
+	box-sizing: border-box;
+	margin-top: auto;
+}
+
+.btn-confirm:hover {
+	background: #111827;
+}
+
+/* Bouton retour au panier dans la forme */
+.btn-back {
+	background: #6b7280;
+	color: #fff;
+	border: none;
+	padding: 10px 16px;
+	border-radius: 8px;
+	cursor: pointer;
+	font-weight: 600;
+	text-decoration: none;
+	text-align: center;
+	transition: background 0.3s;
+	margin-top: 12px;
+	display: block;
+}
+
+.btn-back:hover {
+	background: #4b5563;
+}
+
+/* Texte grisé */
+.muted {
+	color: #6b7280;
+	font-size: 14px;
+	margin: 6px 0;
+}
+
+/* Mini liste des articles */
+.items-mini {
+	margin-top: 14px;
+	border-top: 1px solid #e5e7eb;
+	padding-top: 10px;
+	max-height: 220px;
+	overflow-y: auto;
+	margin-bottom: 16px;
+}
+
+.items-mini-row {
+	display: flex;
+	justify-content: space-between;
+	margin: 6px 0;
+	font-size: 14px;
+}
+
+/* Adaptation mobile */
+@media (max-width: 900px) {
+	.checkout-wrapper {
+		grid-template-columns: 1fr;
+		position: static;
+	}
+
+	.separator-black {
+		position: static;
+		width: 100%;
+		height: 4px;
+		left: auto;
+		top: auto;
+		bottom: auto;
+		transform: none;
+		border: none;
+		background: #7cbfda;
+	}
+
+	.btn-back {
+		margin-top: 12px;
+	}
+}
+
+/* Styles pour la section carte bancaire */
+.carte-section {
+	margin: 0;
+	padding: 12px;
+	background: #f8f9fa;
+	border-radius: 8px;
+}
+
+/* Affichage de la carte existante */
+.carte-info {
+	background: #1f2937;
+	color: #ffffff;
+	padding: 16px;
+	border-radius: 8px;
+	margin-top: 8px;
+}
+
+.carte-brand {
+	font-size: 14px;
+	font-weight: 600;
+	margin: 0 0 12px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+}
+
+.carte-number {
+	font-size: 16px;
+	margin: 0 0 16px;
+	font-weight: 500;
+}
+
+.carte-details {
+	display: flex;
+	justify-content: space-between;
+	font-size: 13px;
+	margin: 0;
+}
+
+/* Formulaire d'ajout de carte */
+.form-carte {
+	background: #ffffff;
+	padding: 12px;
+	border-radius: 6px;
+	margin-top: 8px;
+}
+
+.form-groupe {
+	margin-bottom: 12px;
+}
+
+.form-groupe label {
+	display: block;
+	font-size: 13px;
+	font-weight: 500;
+	margin-bottom: 4px;
+	color: #1f2937;
+}
+
+.form-carte .form-group {
+	margin-bottom: 12px;
+}
+
+.form-carte .form-group label {
+	display: block;
+	font-size: 13px;
+	font-weight: 500;
+	margin-bottom: 4px;
+	color: #1f2937;
+}
+
+.form-carte .form-group input {
+	width: 100%;
+	padding: 8px;
+	border: 1px solid #d1d5db;
+	border-radius: 4px;
+	font-size: 13px;
+	box-sizing: border-box;
+}
+
+.form-carte .form-group input:focus {
+	outline: none;
+	border-color: #7cbfda;
+	box-shadow: 0 0 0 3px rgba(124, 191, 218, 0.1);
+}
+
+.form-groupe-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+
+.form-carte .form-group-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.form-carte .form-group-row .form-group {
+	margin-bottom: 0;
+}
+
+.btn-ajouter-carte {
+	width: 100%;
+	padding: 10px;
+	background: #7cbfda;
+	color: #ffffff;
+	border: none;
+	border-radius: 4px;
+	font-weight: 600;
+	cursor: pointer;
+	font-size: 13px;
+	transition: background 0.3s ease;
+}
+
+.btn-ajouter-carte:hover {
+	background: #6ba9c7;
+}
+
+/* Section PayPal */
+.paypal-section {
+	margin: 0;
+	padding: 12px;
+	background: #f8f9fa;
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+.paypal-email {
+	margin: 0;
+	color: #1f2937;
+}
+
+.paypal-message {
+	margin: 0;
+	color: #6b7280;
+	font-style: italic;
+}

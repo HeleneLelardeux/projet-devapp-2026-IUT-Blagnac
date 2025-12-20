@@ -256,8 +256,6 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
 <body>
     <?php include 'include/header.php'; ?>
 
-    <br>
-
     <div class="container">
         <h1>Gestion des produits</h1>
         <div class="nav-links">

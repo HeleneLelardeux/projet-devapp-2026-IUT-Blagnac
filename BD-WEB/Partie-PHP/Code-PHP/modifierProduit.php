@@ -20,6 +20,18 @@ try {
     $erreur = "Erreur lors de la récupération des catégories : " . htmlspecialchars($e->getMessage());
 }
 
+// Récupérer les regroupements (pour le champ Regroupement du formulaire)
+$regroupements = [];
+try {
+    $sqlRegroup = "SELECT idRegroupement, libelleRegroup FROM REGROUPEMENT ORDER BY libelleRegroup";
+    $stmtRegroup = $conn->query($sqlRegroup);
+    $regroupements = $stmtRegroup->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    // Ne pas écraser les autres erreurs, ajouter un message mais continuer
+    $erreur = $erreur ? $erreur . ' ' : '';
+    $erreur .= "Erreur lors de la récupération des regroupements : " . htmlspecialchars($e->getMessage());
+}
+
 // Traitement du formulaire de modification
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])) {
     $idProduit = intval($_POST['idProduit']);
@@ -32,8 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])) {
     $regionOrigine = trim($_POST['regionOrigine']);
     $photoProduit = trim($_POST['photoProduit']);
     $idCategorie = intval($_POST['idCategorie']);
+    $idRegroupement = isset($_POST['idRegroupement']) ? intval($_POST['idRegroupement']) : 0;
 
-    if (empty($libelleProduit) || empty($descriptionProduit) || $prixProduit <= 0 || $idCategorie <= 0) {
+    if (empty($libelleProduit) || empty($descriptionProduit) || $prixProduit <= 0 || $idCategorie <= 0 || $idRegroupement <= 0) {
         $erreur = "Veuillez remplir tous les champs obligatoires correctement.";
     } else {
         try {
@@ -46,7 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])) {
                     tailleProduit = :tailleProduit,
                     regionOrigine = :regionOrigine,
                     photoProduit = :photoProduit,
-                    idCategorie = :idCategorie
+                    idCategorie = :idCategorie,
+                    idRegroupement = :idRegroupement
                     WHERE idProduit = :idProduit";
             
             $stmt = $conn->prepare($sql);
@@ -60,7 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])) {
                 ':regionOrigine' => $regionOrigine,
                 ':photoProduit' => $photoProduit,
                 ':idCategorie' => $idCategorie,
-                ':idProduit' => $idProduit
+                ':idProduit' => $idProduit,
+                ':idRegroupement' => $idRegroupement
             ]);
             
             $message = "Produit modifié avec succès !";
@@ -100,6 +115,8 @@ if (isset($_GET['idProduit'])) {
         $poidsProduit = $ligne['poidsProduit'];
         $regionOrigine = htmlspecialchars($ligne['regionOrigine']);
         $categorie = htmlspecialchars($ligne['sousLibelleCate']);
+        $idRegroupement = $ligne['idRegroupement'];
+        
     } else {
         // Si le produit n'existe pas
         echo "<p>Produit non trouvé.</p>";
@@ -229,6 +246,21 @@ if (isset($_GET['idProduit'])) {
                         </option>
                     <?php endforeach; ?>
                 </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="idRegroupement">Regroupement <span class="required">*</span></label>
+                    <select id="idRegroupement" name="idRegroupement" required>
+                        <option value="">-- Sélectionner --</option>
+                        <?php foreach ($regroupements as $rg): ?>
+                            <option value="<?= $rg['idRegroupement'] ?>" 
+                                <?= ($idRegroupement == $rg['idRegroupement']) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($rg['libelleRegroup']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
 
             <button type="submit" name="modifier">Modifier le produit</button>

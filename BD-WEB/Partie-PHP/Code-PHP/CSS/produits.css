@@ -141,22 +141,28 @@
     background: #5c94aa;
 }
 
-.out-of-stock {
-    filter: grayscale(100%);
+.product-image-wrapper {
     position: relative;
+    display: inline-block;
 }
 
-.out-of-stock::after {
+.product-image-wrapper.out-of-stock img {
+    filter: grayscale(100%);
+    opacity: 0.6;
+}
+
+.product-image-wrapper.out-of-stock::after {
     content: 'EN RUPTURE DE STOCK';
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -70%);
     background: rgba(220, 38, 38, 0.9);
     color: white;
     padding: 0.5rem 1rem;
     border-radius: 0.25rem;
     font-weight: 600;
+    text-align: center;
 }
 
 .btn-unavailable {

@@ -1,7 +1,49 @@
 .footer-bloc {
-  margin-top: auto;
-  background-color: #f8f9fa;
-  color: #212529;
-  text-align: center;
-  padding: 1rem;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    width: 100vw;
+    box-sizing: border-box;
+    background: #111 !important;       /* adapte la couleur si besoin */
+    color: #fff !important;
+    padding: 24px 0 !important;
+    clear: both !important;
+}
+
+/* conteneur interne pour centrer le contenu sans restreindre le footer */
+.footer-bloc .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+/* liens et texte */
+.footer-bloc p { margin: 0; color: #f1f1f1 !important; }
+.footer-bloc a { color: #f1f1f1 !important; text-decoration: none; }
+.footer-bloc a:hover { text-decoration: underline !important; }
+
+/* ===== Footer responsive ===== */
+@media screen and (max-width: 768px) {
+    .footer-text {
+        text-align: center;      
+        padding-top: 12px;
+        margin-top: 20px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .footer-text {
+        font-size: 0.85rem;
+        padding-top: 10px;
+        margin-top: 15px;
+    }
+}
+
+@media (max-width: 600px) {
+    .footer-bloc { padding: 18px 0 !important; }
+    .footer-bloc .footer-inner { padding: 0 12px; }
 }
