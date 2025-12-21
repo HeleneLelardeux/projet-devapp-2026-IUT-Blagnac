@@ -1,0 +1,361 @@
+= Cahier de Recettes - ARCANIA
+:toc:
+:toc-title: Sommaire
+
+== 1.Introduction
+
+Le présent Cahier de Recette s’inscrit dans le cadre du projet Arcania, visant à concevoir et développer un site e-commerce dédié à la vente d’artefacts et d’objets issus de l’univers médiéval-fantastique.
+
+Ce document a pour objectif de valider la conformité fonctionnelle et technique** du site avant sa livraison finale.  
+Il décrit l’ensemble des tests d’acceptation permettant de vérifier que les fonctionnalités développées répondent fidèlement aux User Stories du backlog produit et aux exigences formulées dans le Cahier des Charges Fonctionnel et Technique (CDCFT).
+
+Le Cahier de Recette sera utilisé :
+- En fin de développement, pour effectuer la phase de validation du site avant sa mise en production.  
+- Pendant les revues de sprint, afin de s’assurer que les fonctionnalités livrées respectent les critères d’acceptation définis.  
+- **Par la maîtrise d’ouvrage (MOA)** — Arcania — pour évaluer si les objectifs du projet sont atteints.  
+- **Par la maîtrise d’œuvre (MOE)** — l’équipe de développement — pour suivre l’avancement, identifier les anomalies et préparer les correctifs éventuels.
+
+En résumé, ce document constitue une **référence commune** entre les équipes fonctionnelles et techniques.  
+Il garantit que le site **Arcania e-commerce** offre une **expérience utilisateur fluide, sécurisée et conforme** aux attentes, tout en assurant la **traçabilité** et la **qualité** du processus de validation.
+
+---
+
+== 2.Rappel du Backlog Produit : Arcania
+
+[cols="1,2,3,3,1"]
+|===
+| **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État**
+
+|Must 
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/2#issue-3590909592[US1]
+| En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
+| Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
+Chaque produit phare présente au minimum : une image, un nom, un prix et une note moyenne.
+En cliquant sur un produit phare, l’utilisateur est redirigé vers la page détaillée du produit.
+|Fait
+
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/5[US2]
+| En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche.
+|Des filtres doivent être disponibles et faciles à utiliser.Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. Le nombre de résultats filtrés doit être visible à tout moment. L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). La suppression de tous les filtres réaffiche l’ensemble du catalogue.
+|Fait
+
+| Won't
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/3[US3]
+| En tant qu’utilisateur du site, je veux pouvoir suivre mes commandes sur mon compte client, évaluer les produits que j’ai achetés.
+|L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes.
+Chaque commande affiche : la date, le montant total, le statut (livrée, en cours, annulée).
+En cliquant sur une commande, l’utilisateur peut voir le détail des produits achetés.
+|Fait
+
+| Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/4[US4]
+| En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
+|L'utilisateur doit pouvoir s'inscrire ou créer un compte avec un identifiant, un mot de passe, son nom, prénom, et sa ville. Un email ou message de confirmation s’affiche après la création du compte. L’utilisateur connecté voit son prénom ou un message de bienvenue sur le site. L’utilisateur peut se connecter avec son identifiant et mot de passe. Depuis son espace personnel, il peut modifier ou supprimer ses informations. Les informations de l'utilisateur doivent être sécurisées et accessibles uniquement via son compte. Les données sont stockées de manière sécurisée (mots de passe chiffrés).
+|Fait
+
+| Could 
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/6[US5]
+| En tant qu'utilisateur, je veux pouvoir activer le mode sombre depuis mon espace personnel pour adapter l'affichage à mes préférences visuelles.
+| L'utilisateur doit pouvoir activer ou désactiver le mode sombre dans les paramètres de son compte.
+Le mode sombre doit modifier l’apparence de l’interface (fond sombre, texte clair, logo adapté).
+Le paramètre est conservé pour les prochaines connexions (préférence sauvegardée).
+|ToDo
+
+| Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/7[US6]
+| En tant qu'utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 10 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix.
+| L’utilisateur connecté ayant acheté un produit peut lui attribuer une note de 0 à 10. Une seule évaluation par produit et par utilisateur est possible (modifiable). La note moyenne est mise à jour automatiquement sur la fiche produit. La note moyenne doit être visible sur la page produit. L'évaluation doit être facile à laisser après l'achat. Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
+|ToDo
+
+| Should
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/8[US7]
+| En tant qu'utilisateur, je veux pouvoir ajuster la quantité d’un produit dans mon panier afin de pouvoir commander le nombre exact d’articles que je souhaite. 
+| L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. Le prix total se met à jour automatiquement lorsque la quantité est modifiée. Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
+|Fait
+
+| Must
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/11[US8]
+| En tant qu'utilisateur, je veux pouvoir sélectionner un mode de livraison (à domicile ou en point relais) et fournir mes informations de livraison pour finaliser ma commande.
+| L'utilisateur peut choisir entre différents modes de livraison : à domicile ou en point relais. Selon le mode de livraison, le formulaire demandera l'adresse complète ou uniquement le code postal. Les informations de livraison doivent être validées avant la confirmation de la commande.
+|ToDo
+
+| Must
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/61[US9]
+| En tant qu’utilisateur, je veux pouvoir accéder au catalogue complet des produits depuis la page d’accueil afin de consulter toutes les références disponibles, même celles qui ne sont pas mises en avant
+|  Un bouton ou lien permet d’accéder au catalogue complet depuis la page d’accueil. Le catalogue affiche tous les produits disponibles avec leurs informations essentielles : (image, nom, prix, note moyenne ). Les produits en rupture de stock apparaissent en noir et blanc et portent la mention “EN RUPTURE DE STOCK”. Le clic sur un produit redirige vers sa page détaillée.    L’affichage du catalogue est responsive (adapté aux écrans mobiles, tablettes et ordinateurs).
+|Fait
+
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/62[US10]
+|En tant qu'acheteur en ligne, je veux pouvoir consulter tous les détails d'un produit, afin que je puisse prendre une décision d'achat éclairée et choisir la version du produit qui correspond le mieux à mes besoins.
+|- Charge de travail estimé en heures :
+- Niveau de complexité : moyenne
+- Priorité : Haute
+|Fait
+
+|Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/71[US11]
+|En tant qu’utilisateur connecté, je veux pouvoir afficher mon profil personnel afin de consulter mes informations enregistrées (identifiant, nom, prénom, ville, email) et vérifier qu’elles sont correctes
+|- L’utilisateur doit être connecté pour accéder à son profil.
+- La page "Mon profil" affiche les informations suivantes :
+ - identifiant
+ - nom et prénom
+ - ville
+ - adresse e-mail
+- Les données affichées proviennent de la base de données utilisateur.
+- Le profil est en lecture seule, mais un bouton “Modifier mes informations” renvoie vers la page de modification.
+- L’interface respecte la charte graphique (mode clair / sombre selon les préférences de l’utilisateur).
+|Fait
+
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/76[US12]
+|En tant qu'acheteur en ligne, je veux pouvoir visualiser l'ensemble des produits dans mon panier, ainsi que leur prix unitaire et le montant total de la commande, afin d'avoir accès à l'ensemble de mes produits
+|Le panier doit afficher :
+La liste des produits ajoutés au panier, avec pour chaque produit :
+- Le nom du produit
+- Le prix unitaire
+- La quantité de chaque produit
+- Le montant total pour chaque produit (prix unitaire * quantité)
+- Le montant total de la commande doit être visible et calculé dynamiquement en fonction des produits et de leurs quantités.
+- L'utilisateur doit pouvoir modifier la quantité d'un produit dans le panier.
+- L'utilisateur doit pouvoir supprimer un produit du panier.
+- Le total de la commande doit se mettre à jour automatiquement après toute modification (quantité ou suppression de produit).
+Confirmation avant la suppression d’un produit pour éviter les erreurs.
+Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers le processus de paiement après la validation du panier.
+|Fait
+
+
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/81[US13]
+|En tant qu’administrateur, je veux pouvoir me connecter à l’espace d’administration du site afin d’accéder aux fonctionnalités de gestion (produits, stocks).
+|- Un formulaire de connexion spécifique à l’administrateur est disponible (email + mot de passe).
+- Si les identifiants sont corrects, l’administrateur est redirigé vers le dashboard d’administration.
+- En cas d’erreur, un message explicite s’affiche.
+- Les sessions admin sont sécurisées et distinctes de celles des utilisateurs classiques.
+|Fait
+
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/82[US14]
+|En tant qu’administrateur, je veux pouvoir gérer les produits du catalogue (ajouter, modifier, supprimer) afin de maintenir le site à jour et garantir la qualité des informations affichées aux utilisateurs.
+|- L’administrateur doit pouvoir :
+- Ajouter un nouveau produit avec son nom, description, prix, image, stock et catégorie.
+- Modifier les informations d’un produit existant.
+- Supprimer un produit du catalogue.
+- Chaque action doit afficher un message de confirmation.
+- Les données sont enregistrées dans la base de données.
+- Le tableau de bord admin affiche la liste complète des produits avec options d’action (éditer / supprimer).
+- Le système vérifie les droits d’accès (seuls les administrateurs peuvent accéder à ces fonctions)
+|Fait
+
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/83[US15]
+|En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site.
+|- Le tableau de bord affiche la liste des produits avec leur stock actuel.
+- L’administrateur peut modifier la quantité disponible.
+- Un produit dont le stock est à 0 passe automatiquement en “Rupture de stock” sur le site client.
+- Les modifications sont enregistrées en base de données.
+|Fait
+
+|Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/84[US16]
+|En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour
+|- Accessible depuis la page “Mon profil”.
+- Le formulaire pré-remplit les champs avec les infos actuelles.
+- L’utilisateur peut modifier ses informations et valider.
+- Une confirmation s’affiche après mise à jour réussie.
+- Les données sont enregistrées en base de données.
+|Fait
+
+|Must
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/85[US17]
+|En tant qu’utilisateur, je veux accéder à une page d’accueil claire et attrayante afin de découvrir les produits phares et naviguer facilement dans le site.
+|- La page d’accueil affiche :
+- le logo et la barre de navigation,
+- une section “Produits phares”,
+- un accès rapide au catalogue complet,
+- le pied de page avec les liens importants.
+- L’affichage est responsive (ordinateur, mobile, tablette).
+- Le design respecte la charte graphique du site
+|Fait
+
+|Should
+|link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/issues/106[US18]
+|En tant qu'utilisateur, je veux que le site s'adapte à tout type d’écran (mobile, tablette, bureau) afin que je puisse avoir une expérience de navigation fluide et agréable, quel que soit le dispositif que j'utilise.
+|- S'ajuster automatiquement à la taille de l'écran (mobile, tablette, bureau).
+- Maintenir une navigation claire et fonctionnelle sur tous les types d'écrans (menus, boutons accessibles, texte lisible).
+- Redimensionner correctement les éléments (images, texte, vidéos) en fonction de la taille de l'écran sans déformer l'affichage.
+- Adopter un design fluide et intuitif, adapté aux petites et grandes résolutions d'écran (par exemple, en utilisant un menu hamburger sur mobile).
+- Offrir des performances optimisées pour un chargement rapide même sur des connexions plus lentes (en particulier pour les utilisateurs mobiles).
+|Fait
+
+|===
+
+== 3.Tests de Recette
+
+=== 3.1 Connexion
+
+|===
+| ID | Description | Rôle | Étapes | Résultat Attendu
+
+| TC001
+| Connexion réussie
+| Client , Admin
+| 1. Accéder à l'écran de connexion. +
+2. Entrer des identifiants valides. +
+3. Cliquer sur "Connexion".
+| L’utilisateur est redirigé vers la page d'accueil du site.
+
+| TC002
+| Déconnexion réussie
+| Client,Admin
+| 1. Se connecter avec un compte valide. +
+2. Cliquer sur "Déconnexion".
+| L'utilisateur est redirigé vers la page de connexion
+
+| TC003
+| Tentative de connexion avec identifiants invalides
+| Tous
+| 1. Accéder à l'écran de connexion. +
+  2. Entrer des identifiants invalides. +
+  3. Cliquer sur "Connexion".
+| Un message d'erreur s'affiche indiquant que les identifiants sont incorrects.
+|===
+
+=== 3.2 Navigation et recherche
+
+|===
+| ID | Description | Rôle | Étapes | Résultat Attendu
+
+| TC004
+| Affichage des produits phares sur la page d’accueil
+|  Client
+| 1. Ouvrir la page d’accueil.
+2. Vérifier qu’une sélection de 3 produits phares est visible.
+3. Cliquer sur le bouton "Détails" d’un produit.
+| L’utilisateur est redirigé vers la page produit avec toutes les informations détaillées.
+
+| TC005
+| Recherche d’un produit via la barre de recherche
+| Client
+| 1. Saisir un mot-clé dans la barre de recherche.
+2. Cliquer sur "Rechercher".
+|  Les produits correspondant au mot-clé sont affichés.
+
+| TC006
+| Filtrage et tri des produits
+| Client
+| 1. Sélectionner une catégorie ou sous-catégorie.
+2. Appliquer un filtre par prix, taille, poids ou région.
+3. Trier les produits par prix croissant ou décroissant.
+| Les produits affichés respectent les filtres et l’ordre choisi.
+|===
+
+=== 3.3 Gestion des produits
+
+|===
+| ID | Description | Rôle | Étapes | Résultat Attendu
+
+| TC007
+| Affichage détaillé d’un produit
+| Client
+| 1. Cliquer sur un produit.
+2. Vérifier les informations : nom, description, prix, taille, poids, provenance, images supplémentaires.
+3. Vérifier la présence du bouton "Ajouter au panier".
+| Toutes les informations sont correctes et le bouton "Ajouter au panier" fonctionne.
+
+| TC008
+| Gestion des produits en rupture de stock
+| Client
+| 1. Identifier un produit en rupture de stock.
+| L’image est en noir et blanc avec la mention "EN RUPTURE DE STOCK". Le produit ne peut pas être ajouté au panier.
+
+
+|===
+
+=== 3.4 Panier et achats
+
+|===
+| ID | Description | Rôle | Étapes | Résultat Attendu
+
+| TC009
+| Gestion du panier
+| Client
+| 1. Ajouter un ou plusieurs produits au panier.
+2. Modifier les quantités avec les boutons "+" ou "-", ou en saisissant manuellement.
+3. Supprimer un produit.
+| Le panier reflète correctement les modifications et le total est mis à jour automatiquement.
+
+| TC010
+| Validation de commande et choix du mode de livraison
+| Client
+| 1. Valider la commande.
+2. Choisir le mode de livraison : domicile ou point relais.
+3. Saisir l’adresse complète (domicile) ou le code postal (point relais).
+| La commande est enregistrée correctement et les informations de livraison sont prises en compte.
+|===
+
+=== 3.5 Compte utilisateur et mode sombre
+
+|===
+| ID | Description | Rôle | Étapes | Résultat Attendu
+
+| TC011
+| Création de compte utilisateur
+| Client
+| 1. Créer un compte avec identifiant, mot de passe, nom, prénom et ville.
+2. Se connecter et accéder à l’espace personnel.
+| L’utilisateur peut se connecter et gérer son compte.
+
+| TC012
+| Activation du mode sombre
+| Client
+| 1. Dans l’espace personnel, activer le mode sombre.
+| L’interface passe en mode sombre avec fond sombre, texte clair et logo adapté.
+
+| TC013
+| Notation d’un produit
+| Client
+| 1. Noter un produit acheté sur une échelle de 0 à 10.
+| La note est enregistrée et visible sur la fiche produit.
+|===
+
+=== 3.6 Administration / Gestion du catalogue
+
+|===
+| ID | Description | Rôle | Étapes | Résultat Attendu
+
+| TC016
+| Ajout d’un nouveau produit
+| Admin
+| 1. Se connecter en tant qu’admin.
+2. Accéder à la gestion du catalogue.
+3. Cliquer sur "Ajouter un produit".
+4. Remplir toutes les informations du produit (nom, description, prix, catégorie, sous-catégorie, images, taille, poids, provenance).
+5. Enregistrer le produit.
+| Le produit apparaît dans le catalogue et peut être visualisé par les clients.
+
+| TC017
+| Modification d’un produit existant
+| Admin
+| 1. Se connecter en tant qu’admin.
+2. Accéder au produit à modifier.
+3. Modifier une ou plusieurs informations.
+4. Enregistrer les modifications.
+| Les modifications sont prises en compte et visibles dans le catalogue.
+
+| TC018
+| Suppression d’un produit
+| Admin
+| 1. Se connecter en tant qu’admin.
+2. Accéder au produit à supprimer.
+3. Cliquer sur "Supprimer" et confirmer.
+| Le produit est retiré du catalogue et n’est plus visible par les clients.
+
+| TC019
+| Gestion des stocks
+| Admin
+| 1. Accéder au produit en rupture de stock.
+2. Mettre à jour la quantité disponible.
+| Le produit redevient commandable et l’indication “EN RUPTURE DE STOCK” disparaît.
+|===

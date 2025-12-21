@@ -1,0 +1,929 @@
+= Documentation technique du site Arcania V1
+
+[cols="1,1", options="header"]
+|===
+| Version | Date
+| V1 | 14 Décembre 2025
+|===
+
+*Équipe :* 2B2
+
+[cols="1,1,1,1,1"]
+|===
+|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG |
+|===
+
+== Nom du site -> Arcania
+
+= Sommaire
+
+* <<PresProj>>
+* <<PresProjCont>>
+* <<PresProjPres>>
+** <<IndexPhp>>
+** <<CataloguePhp>>
+** <<DetailsProduitPhp>>
+** <<ConnexionPhp>>
+** <<CreationComptePhp>>
+** <<PANIER>>
+** <<SVDC>>
+** <<CSS>>
+* <<Conclusion>>
+
+== Introduction [[PresProj]]
+Le site Arcania est une plateforme dédiée à la vente de produits magiques. Il permet aux utilisateurs de consulter un catalogue, visualiser les détails d’objets, créer un compte, se connecter et gérer leur session, mais aussi avec cette v1 d'ajouter des produits dans un panier, suivre ses commandes et gérer ses données personnelles.
+De plus, il est désormais possible pour un administrateur de gérer tous les produits du site (ajout, modification et suppression).
+
+== 1. Contenu du Projet [[PresProjCont]]
+Le projet est principalement constitué de fichiers PHP, CSS, ainsi que d’un ensemble d’images (logo, icônes du site et images des produits).
+
+Structure principale :
+
+[source]
+----
+Code-PHP/
+ ├─ images/
+ ├─ CSS/
+ ├─ include/
+ ├─ Catalogue.php
+ ├─ Compte.php
+ ├─ ConsoleAdmin.php
+ ├─ Contact.php
+ ├─ Deconnexion.php
+ ├─ DetailsProduit.php
+ ├─ FormConnexion.php
+ ├─ Panier.php
+ ├─ Profil.php
+ ├─ SuiviCommande.php
+ ├─ TraitConnexion.php
+ ├─ TraitCreation.php
+ ├─ creationCompte.php
+ ├─ TraitConnexion.php
+ ├─ TraitCreation.php
+ ├─ adressesLivraison.php
+ ├─ ajouterProduit.php
+ ├─ gestionProduit.php
+ ├─ index.php
+ ├─ modifierProduit.php
+ └─ modifmdp.php
+
+----
+
+== 2. Présentation Technique [[PresProjPres]]
+Cette section rassemble les explications techniques du fonctionnement du site, suivies des codes sources encapsulés en blocs AsciiDoc.
+
+=== 2.1. index.php [[IndexPhp]]
+Page d’accueil du site. Gère l’affichage principal et inclut les fichiers CSS.
+
+[source,php]
+----
+/* Extrait de index.php */
+<?php session_start(); ?>
+
+[...]
+
+	<!-- CSS général des pages -->
+	<link rel="stylesheet" href="CSS/general.css">
+	
+	<!-- CSS pour le header -->
+	<link rel="stylesheet" href="CSS/header.css">
+	
+	<!-- CSS pour la page index -->
+	<link rel="stylesheet" href="CSS/index.css">
+	
+	<!-- CSS pour l'affichage des produits -->
+	<link rel="stylesheet" href="CSS/produits.css">
+
+</head>
+<body>
+	<?php include 'include/header.php'; ?>
+    <?php include 'include/connect.inc.php'; ?>
+
+[...]
+
+<?php
+            // Préparer la requête SQL pour récupérer les 6 produits les mieux notés avec le nom de la catégorie
+            $sql = "SELECT p.*, c.libelleCate,(SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis
+                    FROM PRODUIT p
+                    LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+                    ORDER BY p.noteMoyenne DESC
+                    LIMIT 6";
+
+            $pdostat = $conn->prepare($sql);
+            $pdostat->execute();
+
+            echo '
+                    <div class="products-gridI">';
+
+            // Boucler à travers les résultats
+            while ($ligne = $pdostat->fetch()) {
+                // Récupérer les données de la ligne
+                $idProduit = $ligne['idProduit'];
+                $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
+                $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
+                $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); // Format prix avec deux décimales
+                $nbAvis = $ligne['nbAvis'];
+                $categorieProduit = htmlspecialchars($ligne['libelleCate']);
+                $photoProduit = htmlspecialchars($ligne['photoProduit']);
+                $noteMoyenne = $ligne['noteMoyenne'];
+                
+                // Calcul des étoiles de la note moyenne
+                $stars = '';
+                for ($i = 1; $i <= 5; $i++) {
+                    if ($i <= $noteMoyenne) {
+                        if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
+                            $stars .= '<span class="star-half">★</span>';
+                        } else {
+                            $stars .= '<span class="star">★</span>';
+                        }
+                    } else {
+                        $stars .= '<span class="star-empty">★</span>';
+                    }
+                }
+
+                // Affichage dynamique du produit
+                echo '
+                    <div class="product-card">
+                        <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+                        <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+                        <p class="product-price">' . $prixProduit . ' €</p>
+                        <p class="product-category">Catégorie: ' . $categorieProduit . '</p>
+                        <p class="product-description">' . $descriptionProduit . '</p>
+                        <div class="product-rating">
+                            ' . $stars . ' ('. ($nbAvis) .' avis)
+                        </div>
+                        <a href="#buy" class="btn-buy" data-id="' . $idProduit . '">Acheter</a>
+                        <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
+                    </div>';
+            }
+                echo '
+                </div>';
+        ?>
+----
+
+=== 2.2. Catalogue.php [[CataloguePhp]]
+Affiche certains produits selon le filtre.
+
+[source,php]
+----
+/* Extrait de Catalogue.php */
+<?php
+            // Construction dynamique de la requête produits selon les filtres
+            $sql = "SELECT p.*, c.libelleCate AS sousLibelleCate, pc.libelleCate AS parentLibelleCate,
+                    (SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis
+                    FROM PRODUIT p
+                    LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+                    LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie";
+            $where = [];
+            $params = [];
+
+            // Filtrage par regroupement
+            if (isset($_GET['idRegroupement'])) {
+                $idRegroupement = $_GET['idRegroupement'];
+                $where[] = "p.idRegroupement = :idRegroupement";
+                $params[':idRegroupement'] = $idRegroupement;
+            }
+
+            // Autres filtres (catégorie, sous-catégorie, région, prix, recherche texte, etc.)
+            if ($selSubcategory !== '') {
+                $where[] = "p.idCategorie = :idSubCate";
+                $params[':idSubCate'] = $selSubcategory;
+            } elseif ($selCategory !== '') {
+                $where[] = "(c.idCategorie = :idCate OR c.idCategorieParent = :idCate)";
+                $params[':idCate'] = $selCategory;
+            }
+
+            if ($selRegion !== '') {
+                $where[] = "p.regionOrigine = :region";
+                $params[':region'] = $selRegion;
+            }
+            if ($priceMin !== '') {
+                $where[] = "p.prixProduit >= :priceMin";
+                $params[':priceMin'] = $priceMin;
+            }
+            if ($priceMax !== '') {
+                $where[] = "p.prixProduit <= :priceMax";
+                $params[':priceMax'] = $priceMax;
+            }
+            if ($q !== '') {
+                $where[] = "p.libelleProduit LIKE :q";
+                $params[':q'] = "%$q%";
+            }
+
+            if (!empty($where)) {
+                $sql .= ' WHERE ' . implode(' AND ', $where);
+            }
+
+            // Tri
+            if ($priceOrder === 'desc') {
+                $sql .= ' ORDER BY p.prixProduit DESC';
+            } elseif ($priceOrder === 'asc') {
+                $sql .= ' ORDER BY p.prixProduit ASC';
+            } elseif ($noteOrder === 'desc') {
+                $sql .= ' ORDER BY p.noteMoyenne DESC';
+            } elseif ($noteOrder === 'asc') {
+                $sql .= ' ORDER BY p.noteMoyenne ASC';
+            }
+
+            $pdostat = $conn->prepare($sql);
+            $pdostat->execute($params);
+
+            // Affichage des produits
+            $results = $pdostat->fetchAll(PDO::FETCH_ASSOC);
+            echo '<section class="products-section" id="catalogue"><h2>Catalogue</h2><br>';
+
+            if (empty($results)) {
+                echo '<div class="products-empty" style="padding:20px;text-align:center;">
+                        <p>Aucun produit ne correspond aux filtres sélectionnés.</p>
+                      </div>';
+            } else {
+                echo '<div class="products-grid">';
+                foreach ($results as $ligne) {
+                    $idProduit = $ligne['idProduit'];
+                    $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
+                    $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
+                    $prixProduit = number_format($ligne['prixProduit'], 2, ',', ' '); 
+                    $nbAvis = $ligne['nbAvis'];
+                    $categorieProduit = htmlspecialchars($ligne['parentLibelleCate'] ?? $ligne['sousLibelleCate']);
+                    $photoProduit = htmlspecialchars($ligne['photoProduit']);
+                    $noteMoyenne = $ligne['noteMoyenne'];
+
+                    $stars = '';
+                    for ($i = 1; $i <= 5; $i++) {
+                        if ($i <= $noteMoyenne) {
+                            $stars .= ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) ? '<span class="star-half">★</span>' : '<span class="star">★</span>';
+                        } else {
+                            $stars .= '<span class="star-empty">★</span>';
+                        }
+                    }
+
+                    echo '
+                        <div class="product-card">
+                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image"></a>
+                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+                            <p class="product-price">' . $prixProduit . ' €</p>
+                            <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
+                            <p class="product-description">' . $descriptionProduit . '</p>
+                            <div class="product-rating">
+                                ' . $stars . ' (' . ($nbAvis) . ' avis)
+                            </div>
+                            <a href="#buy" class="btn-buy">Acheter</a>
+                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
+                        </div>';
+                }
+                echo '</div>';
+            }
+            echo '</section>';
+        ?>
+----
+
+=== 2.3. DetailsProduit.php [[DetailsProduitPhp]]
+Affiche les informations détaillées du produit.
+
+[source,php]
+----
+/* Extrait de DetailsProduit.php */
+// Vérifier si l'ID du produit est passé dans l'URL
+if (isset($_GET['idProduit'])) {
+    $idProduit = $_GET['idProduit'];
+
+    // Requête pour récupérer les détails du produit et le nombre d'avis
+    $sql = "SELECT p.*, 
+                   c.libelleCate AS sousLibelleCate, 
+                   pc.libelleCate AS parentLibelleCate,
+                   (SELECT COUNT(*) FROM AVIS a WHERE a.idProduit = p.idProduit) AS nombreAvis
+            FROM PRODUIT p
+            LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+            LEFT JOIN CATEGORIE pc ON c.idCategorieParent = pc.idCategorie
+            WHERE p.idProduit = :idProduit";
+    
+    $pdostat = $conn->prepare($sql);
+    $pdostat->bindParam(':idProduit', $idProduit, PDO::PARAM_INT);
+    $pdostat->execute();
+
+    // Vérifier si le produit existe
+    if ($ligne = $pdostat->fetch()) {
+        // Récupérer les informations du produit
+        $libelleProduit = htmlspecialchars($ligne['libelleProduit']);
+        $descriptionProduit = htmlspecialchars($ligne['descriptionProduit']);
+        $prixUnitaire = $ligne['prixProduit']; // prix brut non formaté
+        $sousTotal = $prixUnitaire * 1; // quantité par défaut = 1
+        $sousTotal = number_format($sousTotal, 2, ',', ' ');
+        $stockProduit = $ligne['stockProduit'];
+        $photoProduit = htmlspecialchars($ligne['photoProduit']);
+        $noteMoyenne = $ligne['noteMoyenne'];
+        $nombreAvis = $ligne['nombreAvis']; // Récupérer le nombre d'avis
+        $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
+        $categorieProduit = '';
+        if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] !== null && $ligne['parentLibelleCate'] !== '') {
+            $categorieProduit = $ligne['parentLibelleCate'];
+        } else {
+            // Si pas de parent, utiliser la catégorie courante
+            $categorieProduit = $sousCategorieProduit;
+        }
+        $categorieProduit = htmlspecialchars($categorieProduit);
+        $sousCategorieProduit = htmlspecialchars($sousCategorieProduit);
+        $tailleProduit = htmlspecialchars($ligne['tailleProduit']);
+        $poidsProduit = htmlspecialchars($ligne['poidsProduit']);
+        $provenanceProduit = htmlspecialchars($ligne['regionOrigine']);
+    } else {
+        // Si le produit n'existe pas
+        echo "<p>Produit non trouvé.</p>";
+        exit;
+    }
+} else {
+    // Si l'ID n'est pas défini dans l'URL
+    echo "<p>Produit non défini.</p>";
+    exit;
+}
+?>
+----
+
+=== 2.4. FormConnexion.php [[ConnexionPhp]]
+Prend en charge la connexion ou l'inscription.
+
+[source,php]
+----
+/* Extrait de FormConnexion.php */
+<!-- Login Form -->
+                <form class="signin-form" method="POST" action="TraitConnexion.php">
+                    <div class="form-group">
+                        <label for="login">Identifiant</label>
+                        <input type="text" id="login" name="login" placeholder="Identifiant" value="sae@gmail.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" placeholder="Mot de passe" value="SAE123sae" required>
+                            <button type="button" class="toggle-password">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <div class="remember-me">
+                            <input type="checkbox" id="remember" name="SeSouvenir">
+                            <label for="remember">Se souvenir de moi</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" name="Envoi" class="btn-submit">Se connecter</button>
+                </form>
+
+                <!-- Register Form -->
+                <form class="register-form" method="POST" action="TraitCreation.php" style="display: none;">
+                    <div class="form-group">
+                        <label for="reg-fullname">Nom</label>
+                        <input type="text" id="reg-fullname" name="reg-fullname" placeholder="Votre nom" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-username">Prenom</label>
+                        <input type="text" id="reg-username" name="reg-username" placeholder="Votre prenom" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg-email">Adresse email</label>
+                        <input type="text" id="reg-email" name="reg-email" placeholder="Adresse email" required>
+                    </div>
+                    
+
+                       <div class="form-group">
+                                  <label for="reg-password">Mot de passe</label>
+                                  <div class="password-wrapper">
+                                      <input type="password" 
+                                             id="reg-password" 
+                                             name="reg-password" 
+                                             placeholder="mot de passe" 
+                                             required
+                                             pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$"
+                                             title="Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.">
+                                      <button type="button" class="toggle-password">
+                                          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                          </svg>
+                                      </button>
+                                  </div>
+                              </div>
+
+
+                    <div class="form-group">
+                        <label for="reg-confirm">Confirmer le mot de passe</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="reg-confirm" name="reg-confirm" placeholder="mot de passe" required>
+                            <button type="button" class="toggle-password">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Créer un compte</button>
+                </form>
+----
+
+=== 2.5. TraitConnexion.php & TraitCreation.php [[CreationComptePhp]]
+Permettent la création d’un compte utilisateur.
+
+[source,php]
+----
+/* Contenu de traitConnexion.php */
+<?php
+session_start();
+require_once './include/connect.inc.php';
+
+// Récup les données du form
+$login = isset($_POST["login"]) ? trim($_POST["login"]) : '';
+$password = isset($_POST["password"]) ? trim($_POST["password"]) : '';
+
+if (isset($_POST['Envoi'])) {
+    try {
+        // Vérif si le client existe dans la BD
+        $sql = "SELECT idUser, mdpUser, emailUser, roleUser FROM UTILISATEUR WHERE emailUser = :emailUser";
+        $stmt = $conn->prepare($sql);
+        $stmt->execute([':emailUser' => $login]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user && password_verify($password, $user['mdpUser'])) {
+            
+            $_SESSION["acces"] = 'oui';
+            $_SESSION["nom"] = htmlspecialchars($user['emailUser']);
+            $_SESSION["role"] = $user['roleUser'];
+
+            if (!empty($_POST['SeSouvenir'])) {
+                setcookie("CookieArcania", $user['emailUser'], time() + 5 * 60);
+            }
+
+            if ($user['roleUser'] === 'administrateur') {
+                header("Location: ConsoleAdmin.php");
+            } else {
+                header("Location: Compte.php");
+            }
+            exit();
+        } else {
+            $message = "Erreur sur vos identifiants, veuillez réessayer.";
+            header("Location: FormConnexion.php?msgErreur=" . urlencode($message));
+            exit();
+        }
+    } catch (PDOException $e) {
+        $message = "Erreur lors de la connexion : " . htmlspecialchars($e->getMessage());
+        header("Location: FormConnexion.php?msgErreur=" . urlencode($message));
+        exit();
+    }
+} else {
+    header("Location: FormConnexion.php");
+    exit();
+}
+----
+
+[source,php]
+----
+/* Contenu de TraitCreation.php */
+<?php
+session_start();
+require_once(__DIR__ . "/include/connect.inc.php");
+
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // Récupération les données fu formulaire
+    $nom = isset($_POST['reg-fullname']) ? trim($_POST['reg-fullname']) : '';
+    $prenom  = isset($_POST['reg-username']) ? trim($_POST['reg-username']) : '';
+    $identifiant  = trim($_POST['reg-email']);
+    $motDePasse   = $_POST['reg-password'];
+    $confirmMdp   = $_POST['reg-confirm'];
+
+    // Vérif du mdp
+    if ($motDePasse !== $confirmMdp) {
+        header("Location: FormConnexion.php?msgErreur=Les mots de passe ne correspondent pas");
+        
+        exit();
+    }
+
+    // Hashage du mot de passe
+    $hashMdp = password_hash($motDePasse, PASSWORD_DEFAULT);
+
+    try {
+        // Vérifier si l'email existe déjà
+        $sqlCheck = "SELECT COUNT(*) FROM UTILISATEUR WHERE emailUser = :email";
+        $stmtCheck = $conn->prepare($sqlCheck);
+        $stmtCheck->execute([':email' => $identifiant]);
+
+        if ($stmtCheck->fetchColumn() > 0) {
+            header("Location: FormConnexion.php?msgErreur=Identifiant déjà utilisé");
+            exit();
+        }
+
+
+        // Calculer le prochain idUser même si la table est vide
+        $sqlMax = "SELECT MAX(idUser) AS maxId FROM UTILISATEUR";
+        $stmtMax = $conn->query($sqlMax);
+        $row = $stmtMax->fetch();
+        $nextId = (!empty($row['maxId'])) ? (int)$row['maxId'] + 1 : 1;
+
+
+        $conn->beginTransaction();
+
+        $sql = "INSERT INTO UTILISATEUR (idUser, mdpUser, emailUser, roleUser, dateCreationUser) VALUES (:idUser, :mdpUser, :emailUser, :roleUser, CURDATE())";
+        $stmt = $conn->prepare($sql);
+
+        $stmt->execute([':idUser' => $nextId, ':mdpUser' => $hashMdp, ':emailUser' => $identifiant, ':roleUser' => 'acheteur']);
+
+        $sqlClient = "INSERT INTO CLIENT (idClient, NomClient, PrenomClient, idUser) VALUES (:idClient, :nom, :prenom, :idUser)";
+        $stmtClient = $conn->prepare($sqlClient);
+        $stmtClient->execute([':idClient' => $nextId, ':nom' => $nom, ':prenom' => $prenom, ':idUser' => $nextId]);
+
+        // Commit transaction
+        $conn->commit();
+
+        // Redirection après succès
+        header("Location: index.php?msg=Compte créé avec succès");
+        exit();
+
+    } catch (PDOException $e) {
+        header("Location: FormConnexion.php?msgErreur=Erreur SQL : " . htmlspecialchars($e->getMessage()));
+        exit();
+    }
+} else {
+    header("Location: FormConnexion.php?msgErreur=Formulaire non soumis");
+    exit();
+}
+?>
+----
+
+=== 2.6. Panier.php [[PANIER]]
+Tous les produits mis dans le panier pendant la visite sur le site (en attente de commande)
+
+[source,php]
+----
+/* Extrait de panier.php */
+<?php
+session_start();
+// Assurez-vous que ce chemin est correct
+include 'include/connect.inc.php'; 
+
+if (!isset($_SESSION['panier'])) {
+    $_SESSION['panier'] = array(); 
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    $action = $_POST['action'];
+    $idProduit = isset($_POST['idProduit']) ? intval($_POST['idProduit']) : 0;
+
+    switch ($action) {
+        case 'ajouter':
+            $quantite = isset($_POST['quantite']) ? intval($_POST['quantite']) : 1;
+            
+            if ($idProduit > 0 && $quantite > 0) {
+                
+                if (array_key_exists($idProduit, $_SESSION['panier'])) {
+                    $_SESSION['panier'][$idProduit]['quantite'] += $quantite;
+                } else {
+                    try {
+                        $sql = "SELECT libelleProduit, prixProduit, photoProduit FROM PRODUIT WHERE idProduit = :idProduit";
+                        $pdostat = $conn->prepare($sql);
+                        $pdostat->bindParam(':idProduit', $idProduit, PDO::PARAM_INT);
+                        $pdostat->execute();
+                        
+                        if ($produit = $pdostat->fetch(PDO::FETCH_ASSOC)) {
+                            $_SESSION['panier'][$idProduit] = [
+                                'quantite' => $quantite,
+                                'libelleProduit' => htmlspecialchars($produit['libelleProduit']),
+                                'prixProduit' => $produit['prixProduit'], 
+                                'photoProduit' => htmlspecialchars($produit['photoProduit'])
+                            ];
+                        }
+                    } catch (PDOException $e) {
+                    }
+                }
+                
+                header('Location: Panier.php');
+                exit;
+            }
+            break;
+
+        case 'supprimer':
+            if ($idProduit > 0 && array_key_exists($idProduit, $_SESSION['panier'])) {
+                unset($_SESSION['panier'][$idProduit]);
+            }
+            header('Location: Panier.php');
+            exit;
+            break;
+
+        case 'modifier_quantite':
+            $nouvelleQuantite = isset($_POST['quantite']) ? intval($_POST['quantite']) : 1;
+            
+            if ($idProduit > 0 && array_key_exists($idProduit, $_SESSION['panier'])) {
+                if ($nouvelleQuantite > 0) {
+                    $_SESSION['panier'][$idProduit]['quantite'] = $nouvelleQuantite;
+                } else {
+                    unset($_SESSION['panier'][$idProduit]);
+                }
+            }
+            header('Location: Panier.php');
+            exit;
+            break;
+    }
+}
+
+[...]
+
+<body>
+    <?php include 'include/header.php'; ?>
+    
+    <div class="cart-container">
+        <h1>Votre Panier</h1>
+
+        <?php if (empty($_SESSION['panier'])): ?>
+            <p>Votre panier est vide. <a href="Catalogue.php" style="color:#007bff;">Parcourir le catalogue</a>.</p>
+        <?php else: ?>
+            <div class="cart-list">
+                <?php
+                $totalGlobal = 0;
+                foreach ($_SESSION['panier'] as $idProduit => $item):
+                    $sousTotal = $item['quantite'] * $item['prixProduit'];
+                    $totalGlobal += $sousTotal;
+                ?>
+                    <div class="cart-item">
+                        <a href="DetailsProduit.php?idProduit=<?php echo $idProduit; ?>">
+                            <img src="<?php echo $item['photoProduit']; ?>" alt="Image <?php echo $item['libelleProduit']; ?>">
+                        </a>
+                        <div class="item-details">
+                            <h3><a href="DetailsProduit.php?idProduit=<?php echo $idProduit; ?>" style="text-decoration: none; color: inherit;"><?php echo $item['libelleProduit']; ?></a></h3>
+                        </div>
+                        
+                        <div class="item-price"><span class="price-label">Prix unitaire </span><span class="price-value"><?php echo number_format($item['prixProduit'], 2, ',', ' '); ?> €</span></div>
+                        
+                        <form method="post" action="Panier.php" class="item-quantity">
+                            <input type="hidden" name="action" value="modifier_quantite">
+                            <input type="hidden" name="idProduit" value="<?php echo $idProduit; ?>">
+                            <input type="number" name="quantite" value="<?php echo $item['quantite']; ?>" min="0" style="width: 50px; text-align: center;" onchange="this.form.submit()">
+                        </form>
+
+                        <div class="item-total"><span class="price-label">Prix total</span><span class="price-value"><?php echo number_format($sousTotal, 2, ',', ' '); ?> €</span></div>
+                        
+                        <form method="post" action="Panier.php">
+                            <input type="hidden" name="action" value="supprimer">
+                            <input type="hidden" name="idProduit" value="<?php echo $idProduit; ?>">
+                            <button type="submit" class="btn-remove" title="Supprimer l'article">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 24px; height: 24px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                            </path>
+                            </svg>
+                            </button>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="cart-summary">
+                <h2>Total</h2>
+                <p>Total du panier: <strong><?php echo number_format($totalGlobal, 2, ',', ' '); ?> €</strong></p>
+                <button class="btn-checkout">
+                    Passer la commande
+                </button><br>
+                <a href="Catalogue.php">Continuer mes achats →</a>
+            </div>
+        <?php endif; ?>
+    </div>
+
+[...]
+----
+
+=== 2.7. SuiviCommande.php [[SVDC]]
+L'historique des commandes "en cours de préparation", "en cours de livraison" et "livré" 
+
+[source,php]
+----
+/* Extrait de SuiviCommande.php */
+<?php 
+session_start();
+include 'include/connect.inc.php'; // Connexion à la base de données
+
+// Vérification de la connexion et du rôle
+if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["role"] !== "acheteur") {
+    // Redirection si non connecté ou mauvais rôle
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Veuillez vous connecter."));
+    exit(); 
+}
+
+// Récupérer l'identifiant du client connecté
+$emailUser = $_SESSION["nom"]; 
+
+// Récupérer l'idClient correspondant à l'utilisateur
+$sqlClient = "SELECT idClient FROM CLIENT c 
+              INNER JOIN UTILISATEUR u ON c.idUser = u.idUser 
+              WHERE u.emailUser = :emailUser";
+$stmtClient = $conn->prepare($sqlClient);
+$stmtClient->execute([':emailUser' => $emailUser]);
+$client = $stmtClient->fetch(PDO::FETCH_ASSOC);
+
+$idClient = $client ? $client['idClient'] : null;
+
+$commandes = [];
+if ($idClient) {
+    // Récupérer les commandes du client avec détails
+    $sql = "SELECT co.idCommande, co.dateCommande, co.statutCommande, co.modeLivraison,
+                   co.montantHT, co.montantTVA, co.montantTotal, co.tauxTVA, co.remise,
+                   p.typePaiement, p.montant AS montantPaiement, p.datePaiement,
+                   l.typeLivraison, l.statutLivraison, l.transporteur, l.dateExpedition, l.dateLivraisonPrevue, l.dateLivraisonReelle
+            FROM COMMANDE co
+            LEFT JOIN PAIEMENT p ON co.idPaiement = p.idPaiement
+            LEFT JOIN LIVRAISON l ON co.idCommande = l.idCommande
+            WHERE co.idClient = :idClient
+            ORDER BY co.dateCommande DESC";
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([':idClient' => $idClient]);
+    $commandes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Fonction utilitaire pour éviter les warnings quand valeur = NULL
+function safe($value) {
+    return $value !== null ? htmlspecialchars($value) : "Donnée non disponible";
+}
+?>
+
+[...]
+
+  <div style="flex:1;">
+    <?php include 'include/header.php'; ?>
+    <h2>Suivi de mes commandes</h2>
+
+    <?php if (!empty($commandes)): ?>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Commande</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Mode Livraison</th>
+              <th>Montant HT</th>
+              <th>TVA</th>
+              <th>Total</th>
+              <th>Remise</th>
+              <th>Paiement</th>
+              <th>Date Paiement</th>
+              <th>Livraison</th>
+              <th>Transporteur</th>
+              <th>Date Expédition</th>
+              <th>Date Livraison Prévue</th>
+              <th>Date Livraison Réelle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($commandes as $commande): ?>
+              <tr>
+                <td><?= safe($commande['idCommande']) ?></td>
+                <td><?= safe($commande['dateCommande']) ?></td>
+                <td><?= safe($commande['statutCommande']) ?></td>
+                <td><?= safe($commande['modeLivraison']) ?></td>
+                <td><?= safe($commande['montantHT']) ?> €</td>
+                <td><?= safe($commande['montantTVA']) ?> € (<?= safe($commande['tauxTVA']) ?>)</td>
+                <td><strong><?= safe($commande['montantTotal']) ?> €</strong></td>
+                <td><?= safe($commande['remise']) ?> €</td>
+                <td><?= safe($commande['typePaiement']) ?> (<?= safe($commande['montantPaiement']) ?> €)</td>
+                <td><?= safe($commande['datePaiement']) ?></td>
+                <td><?= safe($commande['typeLivraison']) ?> - <?= safe($commande['statutLivraison']) ?></td>
+                <td><?= safe($commande['transporteur']) ?></td>
+                <td><?= safe($commande['dateExpedition']) ?></td>
+                <td><?= safe($commande['dateLivraisonPrevue']) ?></td>
+                <td><?= safe($commande['dateLivraisonReelle']) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php else: ?>
+      <p>Données pas disponibles.</p>
+    <?php endif; ?>
+  </div>
+
+[...]
+----
+
+=== 2.8. CSS/header.css [[CSS]]
+Contient les styles du site, il existe pratiquement un fichier css par page php, mais nous allons voir ici le fichier header.css.
+
+[source,css]
+----
+/* Exemple : header.css */
+.header-container {
+    margin: 0 auto;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.logo {
+    height: 3rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #87CEEB;
+}
+
+.logo img {
+    height: 2em;
+    width: auto;
+}
+
+nav {
+    display: flex;
+    gap: 2rem;
+}
+
+nav a {
+    color: #212121;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: #4a97c7;
+}
+
+.search-bar {
+    flex: 1;
+    max-width: 70rem;
+    position: relative;
+}
+
+.search-bar input {
+    width: 100%;
+    background: #f3f4f6;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    outline: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin: 0 auto;
+}
+
+.btn-cart {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #e5e7eb;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: #1f2937;
+    transition: background 0.3s;
+}
+
+.btn-cart .icon-cart {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.btn-cart:hover {
+    background: #FF6B6B;
+}
+
+.user-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: #FF8C42;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    nav {
+        display: none;
+    }
+
+    .search-bar {
+        order: 1;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+----
+== Conclusion [[Conclusion]]
+Cette documentation technique présente l’architecture et le fonctionnement des principaux fichiers du site Arcania (pour voir le catalogue et avoir un compte).  
+Elle constitue l'avancement de notre travail au cours de ce sprint mais il reste encore à implémenter quelques cas d'utilisations d'ici la date de fin du projet.
+De ce fait, la structure du projet est maintenant plus détaillée en comparaison avec la v0 afin de nous délimiter dans le développement et ainsi nous focaliser sur ce qu'il faut faire impérativement, le tout en conservant une compréhension claire du fonctionnement global.

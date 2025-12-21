@@ -1,0 +1,368 @@
+= Documentation utilisateur du site Arcania V1
+
+[cols="1,1", options="header"]
+|===
+| Version | Date
+| V1 | 11 Décembre 2025
+|===
+
+*Équipe :* 2B2
+
+[cols="1,1,1,1,1"]
+|===
+|Helene Lelardeux| Alexis PIQUEPE | Martin GUIBERT | Mathis AMAMOU | Jinhai-andrei FENG |
+|===
+
+=== Nom du site -> Arcania
+
+= Sommaire
+
+* <<PresProj>>
+* <<PresProjCont>>
+* <<PresProjPres>>
+* <<Connex>>
+** <<ConnexJoueur>>
+** <<ConnexCoach>>
+* <<UtilAppli>>
+** <<navGenerale, 4.1 – Navigation générale>>
+** <<creaCompte, 4.2 – Créer un compte>>
+** <<connexion, 4.3 – Se connecter>>
+** <<profil, 4.4 – Profil utilisateur>>
+** <<dps, 4.5 – Gérer ses données personnelles>>
+** <<deconnexion, 4.6 – Déconnexion>>
+** <<catalogue, 4.7 – Consulter le catalogue>>
+** <<detailsProduit, 4.8 – Détails d’un produit>>
+** <<commandeGestion, 4.9 - Gestion des commandes>>
+* <<Conclusion, Conclusion>>
+
+[[PresProj]]
+== Introduction
+
+Ce document est un guide pour les utilisateurs du site Arcania.
+
+Voici les parties fonctionnelle actuellement :
+
+[cols="1,2,3,3,1"]
+|===
+| **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État** 
+
+|Must 
+|US1
+|En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
+|Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
+Chaque produit phare présente : image, nom, prix et note moyenne.
+En cliquant sur un produit, redirection vers la page détaillée.
+|Fait
+
+|Must
+|US2
+|En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche.
+|Les filtres doivent être disponibles et faciles à utiliser.Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. Le nombre de résultats filtrés doit être visible à tout moment. L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). La suppression de tous les filtres réaffiche l’ensemble du catalogue.
+|Fait
+
+|Won't
+|US3
+|En tant qu’utilisateur du site, je veux pouvoir suivre mes commandes sur mon compte client, évaluer les produits que j’ai achetés.
+|L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes.
+Chaque commande affiche : la date, le montant total, le statut (livrée, en cours, annulée).
+En cliquant sur une commande, l’utilisateur peut voir le détail des produits achetés.
+|Fait
+
+|Must
+|US4
+|En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
+|Inscription avec identifiant, mot de passe, nom, prénom, ville.
+Message de confirmation après la création.
+Connexion possible ensuite avec identifiant + mot de passe.
+Accès à un espace personnel lisible.
+Données sécurisées.
+|Fait
+
+|Should
+|US7
+|En tant qu'utilisateur, je veux pouvoir ajuster la quantité d’un produit dans mon panier afin de pouvoir commander le nombre exact d’articles que je souhaite. 
+|L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. Le prix total se met à jour automatiquement lorsque la quantité est modifiée. Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
+|Fait
+
+|Must
+|US9
+|Accéder au catalogue complet depuis l’accueil afin de consulter toutes les références.
+|Lien ou bouton vers catalogue complet.
+Affichage de tous les produits (image, nom, prix, note).
+Produits hors stock → noir & blanc + “EN RUPTURE DE STOCK”.
+Responsive.
+|Fait
+
+|Must
+|US10
+|Consulter les détails d’un produit.
+|- Priorité Haute  
+- Complexité moyenne
+|Fait
+
+|Should
+|US11
+|Un utilisateur connecté peut voir son profil personnel.
+|Affiche : identifiant, nom, prénom, ville, mail.
+Accessible uniquement connecté.
+Bouton “Modifier mes informations”.
+|Fait
+
+|Must
+|US12
+|En tant qu'acheteur en ligne, je veux pouvoir visualiser l'ensemble des produits dans mon panier, ainsi que leur prix unitaire et le montant total de la commande, afin d'avoir accès à l'ensemble de mes produits
+|Le panier doit afficher :
+La liste des produits ajoutés au panier, avec pour chaque produit :
+- Le nom du produit
+- Le prix unitaire
+- La quantité de chaque produit
+- Le montant total pour chaque produit (prix unitaire * quantité)
+- Le montant total de la commande doit être visible et calculé dynamiquement en fonction des produits et de leurs quantités.
+- L'utilisateur doit pouvoir modifier la quantité d'un produit dans le panier.
+- L'utilisateur doit pouvoir supprimer un produit du panier.
+- Le total de la commande doit se mettre à jour automatiquement après toute modification (quantité ou suppression de produit).
+Confirmation avant la suppression d’un produit pour éviter les erreurs.
+Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers le processus de paiement après la validation du panier.
+|Fait
+
+|Must
+|US13
+|En tant qu’administrateur, je veux pouvoir me connecter à l’espace d’administration du site afin d’accéder aux fonctionnalités de gestion (produits, stocks).
+|- Un formulaire de connexion spécifique à l’administrateur est disponible (email + mot de passe).
+- Si les identifiants sont corrects, l’administrateur est redirigé vers le dashboard d’administration.
+- En cas d’erreur, un message explicite s’affiche.
+- Les sessions admin sont sécurisées et distinctes de celles des utilisateurs classiques.
+|Fait
+
+|Must
+|US14
+|En tant qu’administrateur, je veux pouvoir gérer les produits du catalogue (ajouter, modifier, supprimer) afin de maintenir le site à jour et garantir la qualité des informations affichées aux utilisateurs.
+|- L’administrateur doit pouvoir :
+- Ajouter un nouveau produit avec son nom, description, prix, image, stock et catégorie.
+- Modifier les informations d’un produit existant.
+- Supprimer un produit du catalogue.
+- Chaque action doit afficher un message de confirmation.
+- Les données sont enregistrées dans la base de données.
+- Le tableau de bord admin affiche la liste complète des produits avec options d’action (éditer / supprimer).
+- Le système vérifie les droits d’accès (seuls les administrateurs peuvent accéder à ces fonctions)
+|Fait
+
+|Must
+|US15
+|En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site.
+|- Le tableau de bord affiche la liste des produits avec leur stock actuel.
+- L’administrateur peut modifier la quantité disponible.
+- Un produit dont le stock est à 0 passe automatiquement en “Rupture de stock” sur le site client.
+- Les modifications sont enregistrées en base de données.
+|Fait
+
+|Should
+|US16
+|En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour
+|- Accessible depuis la page “Mon profil”.
+- Le formulaire pré-remplit les champs avec les infos actuelles.
+- L’utilisateur peut modifier ses informations et valider.
+- Une confirmation s’affiche après mise à jour réussie.
+- Les données sont enregistrées en base de données.
+|Fait
+
+|Must
+|US17
+|Page d’accueil claire et attrayante.
+|Logo + navigation + produits phares + accès catalogue + footer.
+Responsive.
+|Fait
+
+|Should
+|US18
+|Site responsive tous écrans.
+|Menu adapté, images correctement redimensionnées, design fluide.
+|Fait
+
+|===
+
+[[PresProjCont]]
+== 1- Présentation du site
+
+Arcania est un site e-commerce destiné à proposer une large gamme d’objets magiques, artefacts, armes enchantées et accessoires destinés aux aventuriers, collectionneurs et passionnés.
+
+image::https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/3410f75c030c87b3d5a9e81500bf57a3324e0233/BD-WEB/Partie-PHP/Documentation/Sch%C3%A9maNavigationS%C3%A9curis%C3%A9e.png[SEP]
+
+Le site permet :
+
+* de parcourir les catégories d’articles dans un catalogue dynamique,
+
+* d’afficher les produits avec leurs fiches détaillées,
+
+* de créer un compte,
+
+* de gérer ses informations personnelles,
+
+* de gérer le stock en tant qu'administrateur,
+
+* de contacter le support en tant qu'utilisateur ou client,
+
+* de gérer mon panier,
+
+* de voir mon historique de commandes,
+
+* et à terme : de définir son lieu de livraison et de confirmer ses achats.
+
+Ce document guide l’utilisateur dans la prise en main du site.
+
+[[PresProjPres]]
+== 2- Prérequis
+
+* Un accès Internet  
+* Un navigateur moderne (Chrome, Firefox, Edge…)  
+* Facultatif : compte utilisateur Arcania  
+
+[[Connex]]
+== 3- Connexion à un compte Client
+
+Pour vous connecter, rendez-vous sur la page de connexion,
+
+Puis entrer vos identifiants (plus de détails en 4.3)
+
+[[ConnexJoueur]]
+=== 3.1- Non-connecté : Visiteur
+
+En tant que visiteur, vous avez accès :
+
+* à la page d’accueil  
+* au catalogue
+* aux informations détaillées des produits 
+* voir les avis sur les produits
+* chercher des produits par catégories
+* à la page de contact  
+* à votre panier
+* à la page de connexion/ de création de compte
+
+[[ConnexCoach]]
+=== 3.2- Connecté en tant que Client
+
+En tant que client connecté, vous disposez de :
+
+* Votre profil client
+* La possibilité de modifier vos données personnelles
+* Changer votre mot de passe
+* Votre vos deux dernières commandes
+* définir votre adresse de livraison
+* Passer commande : *non réalisé pour l’instant*  
+* Suivre toutes vos commandes
+
+[[UtilAppli]]
+== 4- Utilisation du site d'Arcania
+
+Ci-dessous figure la **documentation utilisateur complète du site**, intégrée à cette section.
+
+[[navGenerale]]
+=== 4.1 – Navigation générale
+
+Le site comporte plusieurs pages principales :
+
+* Accueil (index.php) – Page d'accueil et mise en avant de produits phares  
+* Connexion / Création de compte (FormConnexion.php) - Inscription ou création du compte client
+* Profil utilisateur (Compte.php) - Gestion des données personnelles & changement de mot de passe
+* Catalogue (Catalogue.php) - Tous les produits ainsi qu'un filtre de recherche  
+* Détails produit (DetailsProduit.php) - Toutes les informations d'un produit
+* Suivi des commandes (SuiviCommande.php) - Historique de toutes vos commandes
+* Panier (Panier.php) - Votre panier actuel avec le prix total des articles
+
+La navigation se fait via le menu du haut.
+
+[[creaCompte]]
+=== 4.2 – Créer un compte
+
+1. Menu → **Connexion**
+2. Cliquer sur **Inscription**
+3. Saisir : nom, prénom, adresse email, mot de passe, confirmation du mot de passe
+4. Valider
+
+Un message de confirmation apparaît et redirige vers le profil utilisateur (Compte.php).
+
+[[connexion]]
+=== 4.3 – Se connecter
+
+1. Menu → **Connexion**
+2. Entrer identifiant + mot de passe
+3. Valider pour accéder au profil
+
+En cas d’erreur, un message indique que les informations sont incorrectes.
+
+[[profil]]
+=== 4.4 – Profil utilisateur
+
+Pour les utilisateurs connectés :
+
+Affiche :
+
+* Adresse email
+* Les deux dernières commandes
+* Gérer ses données personnelles
+* Modifier son adresse de livraison
+* Modifier son mot de passe
+* Se déconnecter
+
+[[dps]]
+=== 4.5 – Gérer ses données personnelles
+
+1. Si utilisateur : Menu → Créer un compte / Se connecter
+1.B Si Client : Menu → **Icone de compte**
+2. Cliquer sur "Modifier mes informations" ou "Modifier le profil"
+3. "Enregistrer" pour sauvegarder les modifications du profil
+
+En cas d’erreur, un message indique que les informations sont incorrectes.
+
+[[deconnexion]]
+=== 4.6 – Déconnexion
+
+Menu → **Déconnexion**
+
+La session utilisateur se ferme.
+
+[[catalogue]]
+=== 4.7 – Consulter le catalogue
+
+Dans la page **Catalogue**, l’utilisateur peut :
+
+* voir tous les produits  
+* visualiser image, nom, catégorie, sous-catégorie, prix, description, provenance, taille, poids et la note moyenne   
+* produits hors-stock → grisé + "EN RUPTURE DE STOCK"  
+* accéder à la fiche d’un produit via "Détails"  
+
+[[detailsProduit]]
+=== 4.8 – Détails d’un produit
+
+La fiche détail présente :
+
+* un bouton "retour catalogue"
+* une grande image 
+* le nom du produit
+* la catégorie
+* la sous-catégorie
+* le prix
+* l'état du stock
+* une note moyenne des avis
+* une description complète  
+* la provenance
+* le poids 
+* la taille 
+* un bouton pour en choisir plusieurs (limité par le nombre en stock)
+* entre 1 et 4 produits similaires
+* les différents avis clients
+
+[[commandeGestion]]
+=== 4.9 – Gestion des commandes
+
+Pour la partie panier :
+
+* Ajouter un article à partir de **Accueil**, **Catalogue** ou **DetailsProduit**
+* Menu → "Suivis des commandes" ou "Accéder au panier"
+
+[[Conclusion]]
+== Conclusion
+
+Le site Arcania propose une seconde version fonctionnelle permettant en plus du contenu disponible depuis la v0 du site, la gestion de compte utilisateur entièrement liée avec le back-end, la modification des données personnelles pour les clients et la gestion de l'historique des commandes.
+Mais aussi tout le panneau administrateur avec la gestion ajout, modification et suppression des produits.
+Bien que certaines fonctionnalités comme le mode sombre et le passage de commande ne soient pas encore disponibles, cette V1 constitue une avancée réelle du projet vis-à-vis de la v0.  
