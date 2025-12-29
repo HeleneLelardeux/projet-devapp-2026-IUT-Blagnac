@@ -1,22 +1,23 @@
 /* style.css */
 
-body {
+main {
     font-family: Arial, sans-serif;
-    background-color: #f9f9f9; /* fond tr�s clair */
+    background-color: #f9f9f9;
     color: #333;
-    margin: 20px;
+    margin: 3rem;
 }
 
-h1, h2 {
+main h1, main h2 {
     text-align: center;
     color: #444;
 }
 
 table {
-    width: 100%;
+    width: 95%;
     border-collapse: collapse;
     margin-bottom: 20px;
-    background-color: #fff; /* fond blanc */
+    margin-left:2.5%;
+    background-color: #fff;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
@@ -31,14 +32,14 @@ table th {
     font-weight: bold;
 }
 
-input[type="text"] {
-    width: 95%;
-    padding: 6px;
+main input[type="text"] {
+    width: 50%;
+    padding: 0.4rem;
     border: 1px solid #ccc;
     border-radius: 4px;
 }
 
-button {
+main button {
     padding: 6px 12px;
     margin: 2px;
     border: none;
@@ -49,15 +50,23 @@ button {
     transition: background-color 0.2s;
 }
 
-button:hover {
+main button:hover {
     background-color: #0056b3;
 }
 
-form {
+main form {
     margin: 10px 0;
     text-align: center;
 }
 
-form input {
+main form input {
     margin: 5px;
+}
+
+
+/* pour régler le footer mais à voir */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }

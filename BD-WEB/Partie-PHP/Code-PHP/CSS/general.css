@@ -23,9 +23,10 @@ footer {
     width: 100%;           
     background-color: #f8f9fa;
     color: #212529;
-    padding: 20px 10px;        /* padding horizontal flexible */
+    padding: 20px 10px;
     text-align: center;
     box-sizing: border-box;
+    margin-top: auto;
 }
 
 .btn-remove {

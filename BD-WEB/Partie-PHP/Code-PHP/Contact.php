@@ -129,6 +129,7 @@
 </body>
 
 <link rel="stylesheet" href="CSS/footer.css">
+</br>
 <?php include 'include/footer.php'; ?>
 
 </html>

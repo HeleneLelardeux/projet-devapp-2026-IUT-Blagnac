@@ -2,7 +2,64 @@
 session_start();
 include 'include/connect.inc.php';
 
-// Si idProduit est fourni en GET, ajouter le produit au panier
+// Initialisation des variables globales ^^'
+$emailUser = isset($_SESSION["nom"]) ? $_SESSION["nom"] : null;
+$idClient = 0;
+$pointsDisponibles = 0;
+$carteBancaire = null;
+$paypalDeja = false;
+$adresseDomicile = null;
+$adressePointRelais = null;
+
+// Vérifier si PayPal a été confirmé dans la session (si on passe par verifPaypal ou pas)
+if (isset($_SESSION['paypal_confirme']) && $_SESSION['paypal_confirme']) {
+	$paypalDeja = true;
+}
+
+// Récup des donénes clients
+if ($emailUser) {
+	$sqlClient = "SELECT idClient, pointsFideliteClient, NumAdrClient, VoieAdrClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
+	$stmtClient = $conn->prepare($sqlClient);
+	$stmtClient->execute([':emailUser' => $emailUser]);
+	$client = $stmtClient->fetch(PDO::FETCH_ASSOC);
+	
+	if ($client) {
+		$idClient = (int)$client['idClient'];
+		$pointsDisponibles = (int)$client['pointsFideliteClient'];
+		
+		// infos dans la table CLIENT ?
+		if (!empty($client['NumAdrClient']) && !empty($client['VoieAdrClient'])) {
+			$adresseDomicile = ['type' => 'CLIENT', 'numAdr' => $client['NumAdrClient'], 'voie' => $client['VoieAdrClient']];
+		}
+		
+		// Récup les adresses du client (domicile et point relais)
+		$sqlAdr = "SELECT idAdresse, voie, pointRelais FROM ADRESSE_LIVRAISON WHERE idClient = :idClient ORDER BY idAdresse DESC";
+		$stmtAdr = $conn->prepare($sqlAdr);
+		$stmtAdr->execute([':idClient' => $idClient]);
+		$adresses = $stmtAdr->fetchAll(PDO::FETCH_ASSOC);
+		
+		foreach ($adresses as $adr) {
+			// Check une adresse de domicile (pas de pointRelais ou pointRelais vide)
+			if (empty($adr['pointRelais']) && !$adresseDomicile) {
+				$adresseDomicile = ['type' => 'ADRESSE_LIVRAISON', 'id' => $adr['idAdresse'], 'voie' => $adr['voie']];
+			}
+
+			// Check une adresse de point relais
+			if (!empty($adr['pointRelais']) && !$adressePointRelais) {
+				$adressePointRelais = ['type' => 'ADRESSE_LIVRAISON', 'id' => $adr['idAdresse'], 'pointRelais' => $adr['pointRelais'], 'voie' => $adr['voie']];
+			}
+		}
+		
+		// Récup la carte bancaire du client
+		$sqlCarte = "SELECT idCarte, cardBrand, cardLast4, titulaireCarte, dateExp FROM CARTE_BANCAIRE WHERE idClient = :idClient AND isActive = 1 LIMIT 1";
+		$stmtCarte = $conn->prepare($sqlCarte);
+		$stmtCarte->execute([':idClient' => $idClient]);
+		$carteBancaire = $stmtCarte->fetch(PDO::FETCH_ASSOC);
+	}
+}
+
+// Si idProduit est fourni en GET, ajouter le produit au panier (normalement 100% des cas mais azy)
+// PS : il faudra voir pour les pages d'erreurs plus tard
 if (isset($_GET['idProduit'])) {
 	$idProduit = intval($_GET['idProduit']);
 	
@@ -29,9 +86,10 @@ if (isset($_GET['idProduit'])) {
 	}
 }
 
-// Traitement de la confirmation de commande
+// Confirmation de la commande (HAHAHAHAHAHAHAHAH.....)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])) {
-	// Vérifier que l'utilisateur est connecté
+	
+	// Question de sécurité / Autant le mettre ici (il était ligne 1 à la base)
 	$emailUser = isset($_SESSION["nom"]) ? $_SESSION["nom"] : null;
 	if (!$emailUser || empty($_SESSION['panier'])) {
 		header('Location: FormConnexion.php');
@@ -41,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])
 	try {
 		$conn->beginTransaction();
 
-		// Récupérer l'idClient
+		// Récup l'idClient
 		$sqlClient = "SELECT idClient, pointsFideliteClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
 		$stmtClient = $conn->prepare($sqlClient);
 		$stmtClient->execute([':emailUser' => $emailUser]);
@@ -55,12 +113,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])
 		$pointsUtilisesActuels = isset($_POST['points_utilises']) ? max(0, (int)$_POST['points_utilises']) : 0;
 		$pointsUtilisesActuels = min($pointsUtilisesActuels, $client['pointsFideliteClient']);
 
-		// Calculer les montants
+		// Les montants
 		$totalHT = 0;
 		foreach ($_SESSION['panier'] as $item) {
 			$totalHT += $item['quantite'] * $item['prixProduit'];
 		}
-
 		$tvaRate = 0.2;
 		$tvaMontant = $totalHT * $tvaRate;
 		$rabaisPoints = $pointsUtilisesActuels * 0.1;
@@ -69,31 +126,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])
 		$modeLivraison = isset($_POST['livraison']) ? $_POST['livraison'] : 'domicile';
 		$modePaiement = isset($_POST['paiement']) ? $_POST['paiement'] : 'cb';
 
-		// Récupérer le prochain idPaiement dans la bd
+		// Récup le idPaiement dans la bd et mettre un + 1 (pour éviter un doublon et tout casser)
 		$sqlMaxPaiement = "SELECT MAX(idPaiement) as maxId FROM PAIEMENT";
 		$stmtMaxPaiement = $conn->prepare($sqlMaxPaiement);
 		$stmtMaxPaiement->execute();
 		$resultMaxPaiement = $stmtMaxPaiement->fetch(PDO::FETCH_ASSOC);
 		$idPaiement = ($resultMaxPaiement['maxId'] ?? 0) + 1;
 
-		// Créer le paiement lors de la confirmation de la commande
+		// Ajouter le paiement dans la bd
 		$sqlInsertPaiement = "INSERT INTO PAIEMENT (idPaiement, typePaiement, montant, datePaiement) VALUES (:idPaiement, :typePaiement, :montant, CURDATE())";
 		$stmtInsertPaiement = $conn->prepare($sqlInsertPaiement);
 		$stmtInsertPaiement->execute([':idPaiement' => $idPaiement, ':typePaiement' => ucfirst($modePaiement) === 'Cb' ? 'Carte' : ucfirst($modePaiement), ':montant' => $montantTotal]);
 
-		// Récupérer le prochain idCommande pour éviter un doublon dans la bd (et donc une erreur)
+		// Récup le idCommande dans la bd et mettre un + 1 (pour éviter un doublon et tout casser)
 		$sqlMaxCommande = "SELECT MAX(idCommande) as maxId FROM COMMANDE";
 		$stmtMaxCommande = $conn->prepare($sqlMaxCommande);
 		$stmtMaxCommande->execute();
 		$resultMaxCommande = $stmtMaxCommande->fetch(PDO::FETCH_ASSOC);
 		$idCommande = ($resultMaxCommande['maxId'] ?? 0) + 1;
 
-		// Créer la commande dans la bd
+		// Ajouter la commande dans la bd
 		$sqlInsertCommande = "INSERT INTO COMMANDE (idCommande, dateCommande, statutCommande, modeLivraison, montantHT, montantTVA, montantTotal, tauxTVA, remise, idClient, idPaiement) VALUES (:idCommande, CURDATE(), 'Payé', :modeLivraison, :montantHT, :montantTVA, :montantTotal, 0.20, :remise, :idClient, :idPaiement)";
 		$stmtInsertCommande = $conn->prepare($sqlInsertCommande);
 		$stmtInsertCommande->execute([':idCommande' => $idCommande, ':modeLivraison' => $modeLivraison === 'pointrelais' ? 'Point Relais' : 'Domicile', ':montantHT' => $totalHT, ':montantTVA' => $tvaMontant, ':montantTotal' => $montantTotal, ':remise' => $rabaisPoints, ':idClient' => $idClient, ':idPaiement' => $idPaiement]);
 
-		// Récupérer le prochain idLigneCommande (pour encore éviter un doublon dans la bd)
+		// Récup le idLigneCommande dans la bd et mettre un + 1 (pour éviter un doublon et tout casser)
 		$sqlMaxLigneCommande = "SELECT MAX(idLigneCommande) as maxId FROM LIGNE_COMMANDE";
 		$stmtMaxLigneCommande = $conn->prepare($sqlMaxLigneCommande);
 		$stmtMaxLigneCommande->execute();
@@ -110,20 +167,101 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])
 			$idLigneCommande++;
 		}
 
-		// Mettre à jour les points de fidélité
+		// Mettre à jour les points de fidélité (absolute cinema)
 		if ($pointsUtilisesActuels > 0) {
 			$sqlUpdatePoints = "UPDATE CLIENT SET pointsFideliteClient = pointsFideliteClient - :points WHERE idClient = :idClient";
 			$stmtUpdatePoints = $conn->prepare($sqlUpdatePoints);
 			$stmtUpdatePoints->execute([ ':points' => $pointsUtilisesActuels, ':idClient' => $idClient ]);
 		}
 
+		// Les livraisons
+		$transporteurs = ['La Poste', 'UPS', 'Fedex', 'DHL'];
+		$transporteur = $transporteurs[array_rand($transporteurs)];
+		$datePaiement = date('Y-m-d');
+		$dateExpedition = date('Y-m-d', strtotime($datePaiement . ' + 1 day')); // merci de ne pas me demander comment...
+		$dateLivraisonPrevue = date('Y-m-d', strtotime($dateExpedition . ' + 4 days')); // ...nous sachons.
+		
+		// Récup le Type de livraison
+		$typeLivraison = ($modeLivraison === 'pointrelais') ? 'PointRelais' : 'Domicile';
+		
+		// Récup l'idAdresse par rapport au mode de livraison
+		$idAdresse = 0;
+		if ($modeLivraison === 'pointrelais') {
+			// Si point relais : adresse avec pointRelais
+			if ($adressePointRelais && isset($adressePointRelais['id'])) {
+				$idAdresse = (int)$adressePointRelais['id'];
+			}
+		} else {
+			// Si domicile : adresse de domicile
+			if ($adresseDomicile) {
+				// Si l'adresse domicile a un id, l'utiliser directement (version rapide)
+				if (isset($adresseDomicile['id'])) {
+					$idAdresse = (int)$adresseDomicile['id'];
+				} else if ($adresseDomicile['type'] === 'CLIENT') {
+					// Si l'adresse domicile vient de la table CLIENT, chercher ou créer dans ADRESSE_LIVRAISON (version souffrance [+0,03s de latence btw #cringe])
+					$voieComplete = $adresseDomicile['numAdr'] . ' ' . $adresseDomicile['voie'];
+					$sqlCheckAdr = "SELECT idAdresse FROM ADRESSE_LIVRAISON WHERE idClient = :idClient AND voie = :voie AND pointRelais IS NULL LIMIT 1";
+					$stmtCheckAdr = $conn->prepare($sqlCheckAdr);
+					$stmtCheckAdr->execute([':idClient' => $idClient, ':voie' => $voieComplete]);
+					$existingAdr = $stmtCheckAdr->fetch(PDO::FETCH_ASSOC);
+					
+					if ($existingAdr) {
+						// Adresse existe déjà dans ADRESSE_LIVRAISON : génial
+						$idAdresse = (int)$existingAdr['idAdresse'];
+					} else {
+						// Adresse n'existe pas dans ADRESSE_LIVRAISON : pas génial, faut la créer
+						$sqlMaxAdr = "SELECT MAX(idAdresse) as maxId FROM ADRESSE_LIVRAISON";
+						$stmtMaxAdr = $conn->prepare($sqlMaxAdr);
+						$stmtMaxAdr->execute();
+						$resultMaxAdr = $stmtMaxAdr->fetch(PDO::FETCH_ASSOC);
+						$idAdresse = ($resultMaxAdr['maxId'] ?? 0) + 1;
+						
+						// Récup les données du client
+						$sqlClientData = "SELECT NomClient, PrenomClient, CompAdrClient, CodePosteAdrClient, VilleClient, TelClient FROM CLIENT WHERE idClient = :idClient";
+						$stmtClientData = $conn->prepare($sqlClientData);
+						$stmtClientData->execute([':idClient' => $idClient]);
+						$clientData = $stmtClientData->fetch(PDO::FETCH_ASSOC);
+						
+						$nomDestinataire = ($clientData['PrenomClient'] ?? '') . ' ' . ($clientData['NomClient'] ?? '');
+						$complementAdr = $clientData['CompAdrClient'] ?? null;
+						$codePostal = $clientData['CodePosteAdrClient'] ?? null;
+						$ville = $clientData['VilleClient'] ?? null;
+						$telephone = $clientData['TelClient'] ?? null;
+						
+						// Créer l'adresse dans ADRESSE_LIVRAISON
+						$sqlInsertAdrFromClient = "INSERT INTO ADRESSE_LIVRAISON (idAdresse, voie, ville, codePostal, complement, nomDestinataire, telephoneContact, pointRelais, idClient, emailContact) VALUES (:idAdresse, :voie, :ville, :codePostal, :complement, :nomDestinataire, :telephoneContact, NULL, :idClient, :emailContact)";
+						$stmtInsertAdrFromClient = $conn->prepare($sqlInsertAdrFromClient);
+						$stmtInsertAdrFromClient->execute([':idAdresse' => $idAdresse, ':voie' => $voieComplete, ':ville' => $ville, ':codePostal' => $codePostal, ':complement' => $complementAdr, ':nomDestinataire' => trim($nomDestinataire), ':telephoneContact' => $telephone, ':idClient' => $idClient, ':emailContact' => $emailUser]);
+					}
+				}
+			}
+		}
+		
+		// Si aucune adresse trouvée, créer une erreur (je pense qu'on pourra retirer ça plus tard)
+		if ($idAdresse === 0) {
+			throw new Exception('Aucune adresse de livraison valide trouvée. Veuillez ajouter une adresse.');
+		}
+		
+		// Récup idLivraison et incrémenter + 1
+		$sqlMaxLivraison = "SELECT MAX(idLivraison) as maxId FROM LIVRAISON";
+		$stmtMaxLivraison = $conn->prepare($sqlMaxLivraison);
+		$stmtMaxLivraison->execute();
+		$resultMaxLivraison = $stmtMaxLivraison->fetch(PDO::FETCH_ASSOC);
+		$idLivraison = ($resultMaxLivraison['maxId'] ?? 0) + 1;
+		
+		// Ajouter la livraison dans la bd
+		$sqlInsertLivraison = "INSERT INTO LIVRAISON (idLivraison, typeLivraison, statutLivraison, transporteur, dateExpedition, dateLivraisonPrevue, dateLivraisonReelle, idCommande, idAdresse) VALUES (:idLivraison, :typeLivraison, 'En préparation', :transporteur, :dateExpedition, :dateLivraisonPrevue, NULL, :idCommande, :idAdresse)";
+		$stmtInsertLivraison = $conn->prepare($sqlInsertLivraison);
+		$stmtInsertLivraison->execute([':idLivraison' => $idLivraison, ':typeLivraison' => $typeLivraison, ':transporteur' => $transporteur, ':dateExpedition' => $dateExpedition, ':dateLivraisonPrevue' => $dateLivraisonPrevue, ':idCommande' => $idCommande, ':idAdresse' => $idAdresse]);
 		$conn->commit();
 
-		// Stocker les données de la commande en session et rediriger
-		$_SESSION['commande_data'] = [
-			'idCommande' => $idCommande,
-			'montantTotal' => $montantTotal
-		];
+		// Procédure pour attribuer les points de fidélité
+		$sqlAttribuerPoints = "CALL AttribuerPointsFidelite(:idClient, :idCommande)";
+		$stmtAttribuerPoints = $conn->prepare($sqlAttribuerPoints);
+		$stmtAttribuerPoints->execute([':idClient' => $idClient, ':idCommande' => $idCommande]);
+
+		// Stocker les données de la commande en session et rediriger (en théorie la commande est ok ici)
+		$_SESSION['commande_data'] = ['idCommande' => $idCommande, 'montantTotal' => $montantTotal];
 
 		header('Location: confirmationCommande.php');
 		exit;
@@ -137,7 +275,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])
 	}
 }
 
-// Traitement de l'ajout de carte bancaire
+// Traitement de l'ajout d'adresse de livraison (domicile ou point relais)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	$rawInput = file_get_contents('php://input');
+	$input = json_decode($rawInput, true);
+	
+	if (isset($input['action']) && $input['action'] === 'ajouter_adresse') {
+		header('Content-Type: application/json; charset=utf-8');
+		
+		// Récup l'idClient depuis la session (c'est explicite ici)
+		$emailUser = isset($_SESSION["nom"]) ? $_SESSION["nom"] : null;
+		if (!$emailUser) {
+			echo json_encode(['success' => false, 'message' => 'Utilisateur non connecté']);
+			exit;
+		}
+		
+		// Récupérer l'idClient, nom, prénom et téléphone de l'utilisateur
+		$sqlClient = "SELECT idClient, NomClient, PrenomClient, TelClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
+		$stmtClient = $conn->prepare($sqlClient);
+		$stmtClient->execute([':emailUser' => $emailUser]);
+		$clientData = $stmtClient->fetch(PDO::FETCH_ASSOC);
+		
+		if (!$clientData) {
+			echo json_encode(['success' => false, 'message' => 'Client non trouvé']);
+			exit;
+		}
+		
+		$idClient = (int)$clientData['idClient'];
+		$nomDestinataire = $clientData['PrenomClient'] . ' ' . $clientData['NomClient'];
+		$telClient = $clientData['TelClient'] ?? null;
+		
+		$type = isset($input['type']) ? trim($input['type']) : '';
+		$num = isset($input['num']) ? trim($input['num']) : '';
+		$voie = isset($input['voie']) ? trim($input['voie']) : '';
+		$ville = isset($input['ville']) ? trim($input['ville']) : '';
+		$codePostal = isset($input['codePostal']) ? trim($input['codePostal']) : '';
+		$complement = isset($input['complement']) ? trim($input['complement']) : '';
+		$pointRelais = isset($input['pointRelais']) ? trim($input['pointRelais']) : '';
+		
+		// Construire la voie complète pour le point relais entre autre
+		$voieComplete = $num . ' ' . $voie;
+		
+		if (!$num || !$voie || !$ville || !$codePostal || ($type === 'relais' && !$pointRelais)) {
+			echo json_encode(['success' => false, 'message' => 'Données incomplètes']);
+			exit;
+		}
+		
+		try {
+			// Récup idAdresse et incrémenter + 1 (encore)
+			$sqlMaxAdr = "SELECT MAX(idAdresse) as maxId FROM ADRESSE_LIVRAISON";
+			$stmtMaxAdr = $conn->prepare($sqlMaxAdr);
+			$stmtMaxAdr->execute();
+			$resultMaxAdr = $stmtMaxAdr->fetch(PDO::FETCH_ASSOC);
+			$idAdresse = ($resultMaxAdr['maxId'] ?? 0) + 1;
+			
+			// Ajouter l'adresse de livraison
+			$sqlInsertAdr = "INSERT INTO ADRESSE_LIVRAISON (idAdresse, voie, ville, codePostal, complement, nomDestinataire, telephoneContact, pointRelais, idClient, emailContact) VALUES (:idAdresse, :voie, :ville, :codePostal, :complement, :nomDestinataire, :telephoneContact, :pointRelais, :idClient, :emailContact)";
+			$stmtInsertAdr = $conn->prepare($sqlInsertAdr);
+			
+			// Déterminer complement et telephoneContact selon le type (90% ce sera null donc whatever)
+			$complementValue = ($type === 'domicile') ? $complement : null;
+			$telephoneValue = ($type === 'relais') ? $telClient : null;
+			
+			$stmtInsertAdr->execute([':idAdresse' => $idAdresse, ':voie' => $voieComplete, ':ville' => $ville, ':codePostal' => $codePostal, ':complement' => $complementValue, ':nomDestinataire' => $nomDestinataire, ':telephoneContact' => $telephoneValue, ':pointRelais' => ($type === 'relais' ? $pointRelais : null), ':idClient' => $idClient, ':emailContact' => $emailUser]);
+			
+			// Si c'est une adresse de domicile, mettre à jour la table CLIENT (c'est logique si une personne déménage etc)
+			if ($type === 'domicile') {
+				$sqlUpdateClient = "UPDATE CLIENT SET NumAdrClient = :num, VoieAdrClient = :voie, CompAdrClient = :complement, CodePosteAdrClient = :codePostal, VilleClient = :ville WHERE idClient = :idClient";
+				$stmtUpdateClient = $conn->prepare($sqlUpdateClient);
+			$stmtUpdateClient->execute([':num' => (int)$num, ':voie' => $voie, ':complement' => $complement, ':codePostal' => $codePostal, ':ville' => $ville, ':idClient' => $idClient]);
+			}
+			
+			echo json_encode(['success' => true, 'message' => 'Adresse ajoutée avec succès', 'idAdresse' => $idAdresse]);
+		} catch (Exception $e) {
+			echo json_encode(['success' => false, 'message' => 'Erreur: ' . $e->getMessage()]);
+		}
+		exit;
+	}
+}
+
+// Ajout de la carte bancaire
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	$rawInput = file_get_contents('php://input');
 	$input = json_decode($rawInput, true);
@@ -174,7 +391,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			exit;
 		}
 
-		// Déterminer la marque de la carte selon le premier chiffre
+		// Mon micmac secret pour définir la marque de la carte (spoiler : selon le premier chiffre)
 		$firstDigit = $cardNumber[0];
 		$cardBrand = 'Carte Bancaire';
 		if ($firstDigit == '1' || $firstDigit == '2') {
@@ -187,32 +404,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			$cardBrand = 'American Express';
 		}
 
-		// Récupérer les 4 derniers chiffres
+		// Récup les 4 derniers chiffres
 		$cardLast4 = substr($cardNumber, -4);
 
-		// Créer un token au format tok_xxxxxxxx
+		// Token pour caché la carte dans la base de données (ex : tok_xxxxxxxx)
 		$randomBytes = bin2hex(random_bytes(4));
 		$cardToken = 'tok_' . $randomBytes;
 
-		// Vérifier si la carte est active (dateAjout < dateExp)
+		// Vérif si la carte est active (dateAjout < dateExp)
 		$today = date('Y-m-d');
 		$dateExpParts = explode('/', $dateExp);
 		$expMonth = $dateExpParts[0];
 		$expYear = '20' . $dateExpParts[1];
-		// La date d'expiration est le dernier jour du mois
+
 		$expirationDate = date('Y-m-t', strtotime("$expYear-$expMonth-01"));
-		
 		$isActive = ($today <= $expirationDate) ? 1 : 0;
 
 		try {
-			// Récupérer le prochain idCarte
+			// Récup idCarte et ... suspens ... incrémenter + 1 (encore et toujours)
 			$sqlMaxCarte = "SELECT MAX(idCarte) as maxId FROM CARTE_BANCAIRE";
 			$stmtMaxCarte = $conn->prepare($sqlMaxCarte);
 			$stmtMaxCarte->execute();
 			$resultMaxCarte = $stmtMaxCarte->fetch(PDO::FETCH_ASSOC);
 			$idCarte = ($resultMaxCarte['maxId'] ?? 0) + 1;
 
-			// Insérer la carte dans la base de données
+			// Ajouter la carte dans la base de données
 			$dateAjout = date('Y/m/d');
 			$sqlInsert = "INSERT INTO `CARTE_BANCAIRE`(`idCarte`, `cardToken`, `cardLast4`, `cardBrand`, `titulaireCarte`, `dateExp`, `idClient`, `dateAjout`, `isActive`) VALUES (:idCarte, :token, :last4, :brand, :titulaire, :dateExp, :idClient, :dateAjout, :isActive)";
 			$stmtInsert = $conn->prepare($sqlInsert);
@@ -230,45 +446,9 @@ if (!isset($_SESSION['panier'])) {
 	$_SESSION['panier'] = array();
 }
 
-// Récupération de l'email de l'utilisateur en session
+// Récup l'email de l'utilisateur en session
 $emailUser = isset($_SESSION["nom"]) ? $_SESSION["nom"] : null;
-$idClient = 0;
 $erreur_commande = null;
-
-// Récupération de l'idClient et des points de fidélité depuis la BD
-$pointsDisponibles = 0;
-$carteBancaire = null;
-$paypalDeja = false;
-
-if ($emailUser) {
-	$sqlClient = "SELECT idClient, pointsFideliteClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
-	$stmtClient = $conn->prepare($sqlClient);
-	$stmtClient->execute([':emailUser' => $emailUser]);
-	$client = $stmtClient->fetch(PDO::FETCH_ASSOC);
-	
-	if ($client) {
-		$idClient = (int)$client['idClient'];
-		$pointsDisponibles = (int)$client['pointsFideliteClient'];
-		
-		// Récupérer la carte bancaire du client
-		$sqlCarte = "SELECT idCarte, cardBrand, cardLast4, titulaireCarte, dateExp FROM CARTE_BANCAIRE WHERE idClient = :idClient AND isActive = 1 LIMIT 1";
-		$stmtCarte = $conn->prepare($sqlCarte);
-		$stmtCarte->execute([':idClient' => $idClient]);
-		$carteBancaire = $stmtCarte->fetch(PDO::FETCH_ASSOC);
-		
-		// Vérifier si le client a déjà payé avec PayPal OU si PayPal a été confirmé dans cette session
-		if (isset($_SESSION['paypal_confirmed']) && $_SESSION['paypal_confirmed']) {
-			$paypalDeja = true;
-		} else {
-			// Vérifier les paiements antérieurs avec PayPal
-			$sqlPaypal = "SELECT COUNT(*) as count FROM COMMANDE WHERE idClient = :idClient AND idPaiement IN (SELECT idPaiement FROM PAIEMENT WHERE typePaiement = 'paypal')";
-			$stmtPaypal = $conn->prepare($sqlPaypal);
-			$stmtPaypal->execute([':idClient' => $idClient]);
-			$resultPaypal = $stmtPaypal->fetch(PDO::FETCH_ASSOC);
-			$paypalDeja = $resultPaypal['count'] > 0;
-		}
-	}
-}
 
 $totalHT = 0;
 foreach ($_SESSION['panier'] as $item) {
@@ -283,7 +463,7 @@ $livraisonOptions = ['domicile', 'pointrelais'];
 
 $livraisonChoisie = (isset($_POST['livraison']) && in_array($_POST['livraison'], $livraisonOptions)) ? $_POST['livraison'] : 'domicile';
 
-// Conversion des points: 1 pt = 0,1 €
+// Conversion des points: 1 pt = 0,1 € (d'ailleurs : " ctrl + alt + e = € ")
 $pointsDemandes = isset($_POST['points_utilises']) ? max(0, (int)$_POST['points_utilises']) : 0;
 $pointsUtilises = min($pointsDemandes, $pointsDisponibles);
 $rabaisPoints = $pointsUtilises * 0.1;
@@ -292,6 +472,8 @@ $modePaiement = isset($_POST['paiement']) ? $_POST['paiement'] : 'cb';
 
 $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 ?>
+
+<!-- et maintenant la partie HTML -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -300,6 +482,7 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 	<title>Arcania - Confirmation du panier</title>
 	<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
+	<!-- Les CSS -->
 	<link rel="stylesheet" href="CSS/general.css">
 	<link rel="stylesheet" href="CSS/header.css">
 	<link rel="stylesheet" href="CSS/footer.css">
@@ -309,7 +492,7 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 <link rel="stylesheet" href="CSS/gestionPanier.css">
 </head>
 <body>
-	<form method="post" action="GestionPanier.php" id="checkout-form">
+	<form method="post" action="" id="checkout-form">
 		<div class="checkout-container">
 			<div class="checkout-wrapper">
 				<div class="checkout-column">
@@ -325,13 +508,86 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 						<div class="section-title">Mode de livraison</div>
 						<div class="option-group">
 							<label class="option-line">
-								<span>Domicile</span>
+								<span> <!-- Ajoute entre parenthèse l'adresse si elle existe -->
+									Domicile 
+									<?php if ($adresseDomicile): ?>
+										(<?php echo htmlspecialchars($adresseDomicile['numAdr'], ENT_QUOTES, 'UTF-8'); ?> <?php echo htmlspecialchars($adresseDomicile['voie'], ENT_QUOTES, 'UTF-8'); ?>)
+									<?php endif; ?>
+								</span>
 								<input type="radio" name="livraison" value="domicile" data-price="0" <?php echo $livraisonChoisie === 'domicile' ? 'checked' : ''; ?>>
 							</label>
+							
+							<!-- Formulaire pour l'ajout de l'adresse -->
+							<?php if (!$adresseDomicile): ?>
+								<div id="form-domicile" class="form-adresse" style="display: block;">
+									<div class="form-group-row">
+										<div class="form-group">
+											<label>Numéro</label>
+											<input type="text" id="dom-num" placeholder="123">
+										</div>
+										<div class="form-group">
+											<label>Voie</label>
+											<input type="text" id="dom-voie" placeholder="Rue de la Paix">
+										</div>
+									</div>
+									<div class="form-group">
+										<label>Complément (optionnel)</label>
+										<input type="text" id="dom-complement" placeholder="Appartement, Étage...">
+									</div>
+									<div class="form-group-row">
+										<div class="form-group">
+											<label>Code postal</label>
+											<input type="text" id="dom-codepostal" placeholder="75000">
+										</div>
+										<div class="form-group">
+											<label>Ville</label>
+											<input type="text" id="dom-ville" placeholder="Paris">
+										</div>
+									</div>
+									<button type="button" class="btn-ajouter-adresse" data-type="domicile">Ajouter cette adresse</button>
+								</div>
+							<?php endif; ?>
+							
 							<label class="option-line">
-								<span>Point Relais</span>
+								<span><!-- Ajoute entre parenthèse le nom du relais s'il existe -->
+									Point Relais
+									<?php if ($adressePointRelais): ?>
+										(<?php echo htmlspecialchars($adressePointRelais['pointRelais'], ENT_QUOTES, 'UTF-8'); ?>)
+									<?php endif; ?>
+								</span>
 								<input type="radio" name="livraison" value="pointrelais" data-price="0" <?php echo $livraisonChoisie === 'pointrelais' ? 'checked' : ''; ?>>
 							</label>
+							
+							<!-- Formulaire pour l'ajout de l'adresse de point relais -->
+							<?php if (!$adressePointRelais): ?>
+								<div id="form-pointrelais" class="form-adresse" style="display: none;">
+									<div class="form-group">
+										<label>Nom du Point Relais</label>
+										<input type="text" id="pr-pointrelais" placeholder="Relais Colis - Paris">
+									</div>
+									<div class="form-group-row">
+										<div class="form-group">
+											<label>Numéro</label>
+											<input type="text" id="pr-num" placeholder="123">
+										</div>
+										<div class="form-group">
+											<label>Voie</label>
+											<input type="text" id="pr-voie" placeholder="Rue de la Paix">
+										</div>
+									</div>
+									<div class="form-group-row">
+										<div class="form-group">
+											<label>Code postal</label>
+											<input type="text" id="pr-codepostal" placeholder="75000">
+										</div>
+										<div class="form-group">
+											<label>Ville</label>
+											<input type="text" id="pr-ville" placeholder="Paris">
+										</div>
+									</div>
+									<button type="button" class="btn-ajouter-adresse" data-type="relais">Ajouter cette adresse</button>
+								</div>
+							<?php endif; ?>
 						</div>
 				</div>
 				<div class="checkout-section">
@@ -355,7 +611,7 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 									</p>
 								</div>
 							<?php else: ?>
-								<!-- Formulaire d'ajout de carte -->
+								<!-- Formulaire pour ajouter une carte -->
 								<div id="form-carte" class="form-carte">
 									<div class="form-group">
 										<label>Numéro de carte</label>

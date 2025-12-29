@@ -1,36 +1,34 @@
 <!-- icone de page -->
-<link rel="icon" type="image/png" href="../images/ArcLogo.png">
+<link rel="icon" type="image/x-icon" href="/~R2025SAE3011/images/favicon.ico?v=2">
 
 <!-- Header -->
 <header>
     <div class="header-container">
+        <div class ="logo">
+            <a href="index.php">
+                <img src="images/Arcania.png" alt="Logo Arcania" class="logo">
+            </a>
+        </div>
+
+        <nav>
+            <a href="Catalogue.php">Catalogue</a>
+        </nav>
+
+        <div class="search-bar">
+            <form action="Catalogue.php" method="get" class="search-form">
+                <input type="text" name="q" placeholder="Rechercher..." value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
+            </form>
+        </div>
+
         <?php if (isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur"): ?>
-            <div class ="logo">
-				<img src="images/Arcania.png" alt="Logo Arcania" class="logo">
-		    </div>
             <nav>
                 <a href="gestionProduit.php">Gestion des produits</a>
-                <a href="???.php">???</a>
-                <a href="???.php">???</a>
+                <a href="gestionCategorie.php">Gestion des catégories</a>
+                <a href="gestionAdministrateur.php">Gestion des administrateurs</a>
             </nav>
 
             <div class="header-actions">
         <?php else: ?>
-            <div class ="logo">
-                <a href="index.php">
-                    <img src="images/Arcania.png" alt="Logo Arcania" class="logo">
-                </a>
-            </div>
-            <nav>
-                <a href="Catalogue.php">Catalogue</a>
-            </nav>
-
-            <div class="search-bar">
-                <form action="Catalogue.php" method="get" class="search-form">
-                    <input type="text" name="q" placeholder="Rechercher..." value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
-                </form>
-            </div>
-
             <nav>
                 <a href="Contact.php">Contacts</a>
                 <a href="SuiviCommande.php">Suivis des commandes</a>

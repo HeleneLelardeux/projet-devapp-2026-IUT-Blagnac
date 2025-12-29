@@ -149,6 +149,8 @@
 	transition: background 0.3s;
 	box-sizing: border-box;
 	margin-top: auto;
+	position: relative;
+	z-index: 1000;
 }
 
 .btn-confirm:hover {
@@ -342,6 +344,108 @@
 	background: #6ba9c7;
 }
 
+/* Styles pour la section d'adresse de domicile */
+.domicile-section {
+	margin: 0;
+	padding: 12px;
+	background: #f8f9fa;
+	border-radius: 8px;
+}
+
+/* Affichage de l'adresse existante */
+.adresse-info {
+	background: #f3f4f6;
+	color: #1f2937;
+	padding: 16px;
+	border-radius: 8px;
+	margin-top: 8px;
+	border-left: 4px solid #7cbfda;
+}
+
+.adresse-voie {
+	font-size: 14px;
+	font-weight: 600;
+	margin: 0 0 8px;
+	color: #1f2937;
+}
+
+.adresse-complement {
+	font-size: 13px;
+	margin: 0 0 8px;
+	color: #6b7280;
+}
+
+.adresse-details {
+	display: flex;
+	justify-content: space-between;
+	font-size: 13px;
+	margin: 0;
+	color: #6b7280;
+}
+
+/* Formulaire d'ajout d'adresse */
+.form-adresse {
+	background: #ffffff;
+	padding: 12px;
+	border-radius: 6px;
+	margin-top: 8px;
+}
+
+.form-adresse .form-group {
+	margin-bottom: 12px;
+}
+
+.form-adresse .form-group label {
+	display: block;
+	font-size: 13px;
+	font-weight: 500;
+	margin-bottom: 4px;
+	color: #1f2937;
+}
+
+.form-adresse .form-group input {
+	width: 100%;
+	padding: 8px;
+	border: 1px solid #d1d5db;
+	border-radius: 4px;
+	font-size: 13px;
+	box-sizing: border-box;
+}
+
+.form-adresse .form-group input:focus {
+	outline: none;
+	border-color: #7cbfda;
+	box-shadow: 0 0 0 3px rgba(124, 191, 218, 0.1);
+}
+
+.form-adresse .form-group-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.form-adresse .form-group-row .form-group {
+	margin-bottom: 0;
+}
+
+.btn-ajouter-adresse {
+	width: 100%;
+	padding: 10px;
+	background: #7FFF00;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	font-weight: 600;
+	cursor: pointer;
+	font-size: 13px;
+	transition: background 0.3s ease;
+}
+
+.btn-ajouter-adresse:hover {
+	background: #5dc701;
+}
+
 /* Section PayPal */
 .paypal-section {
 	margin: 0;
@@ -361,3 +465,162 @@
 	color: #6b7280;
 	font-style: italic;
 }
+
+/* Styles pour la section d'ajout de point relais */
+.pointrelais-section {
+	margin: 0;
+	padding: 12px;
+	background: #f8f9fa;
+	border-radius: 8px;
+}
+
+/* Formulaire d'ajout de point relais */
+.form-pointrelais {
+	background: #ffffff;
+	padding: 12px;
+	border-radius: 6px;
+	margin-top: 8px;
+}
+
+.form-pointrelais .form-group {
+	margin-bottom: 12px;
+}
+
+.form-pointrelais .form-group label {
+	display: block;
+	font-size: 13px;
+	font-weight: 500;
+	margin-bottom: 4px;
+	color: #1f2937;
+}
+
+.form-pointrelais .form-group input {
+	width: 100%;
+	padding: 8px;
+	border: 1px solid #d1d5db;
+	border-radius: 4px;
+	font-size: 13px;
+	box-sizing: border-box;
+}
+
+.form-pointrelais .form-group input:focus {
+	outline: none;
+	border-color: #7cbfda;
+	box-shadow: 0 0 0 3px rgba(124, 191, 218, 0.1);
+}
+
+.form-pointrelais .form-group-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.form-pointrelais .form-group-row .form-group {
+	margin-bottom: 0;
+}
+
+.btn-ajouter-pointrelais {
+	width: 100%;
+	padding: 10px;
+	background: #7FFF00;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	font-weight: 600;
+	cursor: pointer;
+	font-size: 13px;
+	transition: background 0.3s ease;
+}
+
+.btn-ajouter-pointrelais:hover {
+	background: #5dc701;
+}
+
+/* Affichage du point relais sélectionné */
+.pointrelais-display {
+	background: #ffffff;
+	padding: 12px;
+	border-radius: 6px;
+	margin-top: 8px;
+}
+
+.pointrelais-display .selected-address {
+	padding: 12px;
+	background: #f3f4f6;
+	border-left: 4px solid #7cbfda;
+	border-radius: 4px;
+}
+
+.pointrelais-display .selected-address p {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	color: #1f2937;
+}
+
+/* Formulaires d'adresse pour domicile et point relais */
+.form-adresse {
+	background: #f9fafb;
+	padding: 16px;
+	border-radius: 8px;
+	margin-top: 12px;
+	border: 1px solid #e5e7eb;
+	display: block;
+}
+
+.form-adresse .form-group {
+	margin-bottom: 12px;
+}
+
+.form-adresse label {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	margin-bottom: 4px;
+	color: #1f2937;
+}
+
+.form-adresse input {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid #d1d5db;
+	border-radius: 4px;
+	font-size: 13px;
+	box-sizing: border-box;
+}
+
+.form-adresse input:focus {
+	outline: none;
+	border-color: #7cbfda;
+	box-shadow: 0 0 0 3px rgba(124, 191, 218, 0.1);
+}
+
+.form-adresse .form-group-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.form-adresse .form-group-row .form-group {
+	margin-bottom: 0;
+}
+
+.btn-ajouter-adresse {
+	width: 100%;
+	padding: 10px;
+	background: #7FFF00;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	font-weight: 600;
+	cursor: pointer;
+	font-size: 13px;
+	transition: background 0.3s ease;
+}
+
+.btn-ajouter-adresse:hover {
+	background: #5dc701;
+}
+

@@ -127,3 +127,10 @@
 .cart-summary a:hover {
     color: #4a97c7;
 }
+
+/* pour régler le footer mais à voir */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}

@@ -2,6 +2,49 @@
 session_start();
 include 'include/connect.inc.php'; // Inclure le fichier de connexion à la base de données
 
+// Traitement du POST pour l'ajout d'avis
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter_avis']) && isset($_GET['idProduit'])) {
+    $idProduit = (int)$_GET['idProduit'];
+    $note = isset($_POST['note']) ? (int)$_POST['note'] : 0;
+    $commentaire = isset($_POST['commentaire']) ? trim($_POST['commentaire']) : '';
+    
+    // Récupérer l'idClient
+    if (isset($_SESSION['nom'])) {
+        $emailUser = $_SESSION['nom'];
+        $sqlIdClient = "SELECT idClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
+        $stmtIdClient = $conn->prepare($sqlIdClient);
+        $stmtIdClient->execute([':emailUser' => $emailUser]);
+        $resultIdClient = $stmtIdClient->fetch(PDO::FETCH_ASSOC);
+        
+        if ($resultIdClient) {
+            $idClient = $resultIdClient['idClient'];
+            
+            // Validation
+            if ($note >= 0 && $note <= 5 && !empty($commentaire)) {
+                try {
+                    // Récupérer le prochain idAvis
+                    $sqlMaxAvis = "SELECT MAX(idAvis) as maxId FROM AVIS";
+                    $stmtMaxAvis = $conn->prepare($sqlMaxAvis);
+                    $stmtMaxAvis->execute();
+                    $resultMaxAvis = $stmtMaxAvis->fetch(PDO::FETCH_ASSOC);
+                    $idAvis = ($resultMaxAvis['maxId'] ?? 0) + 1;
+                    
+                    // Insérer l'avis
+                    $sqlInsertAvis = "INSERT INTO AVIS (idAvis, note, commentaire, dateAvis, idProduit, idClient) VALUES (:idAvis, :note, :commentaire, CURDATE(), :idProduit, :idClient)";
+                    $stmtInsertAvis = $conn->prepare($sqlInsertAvis);
+                    $stmtInsertAvis->execute([':idAvis' => $idAvis, ':note' => $note, ':commentaire' => $commentaire, ':idProduit' => $idProduit, ':idClient' => $idClient]);
+                    
+                    // Redirection HTTP pour éviter la boucle infinie
+                    header("Location: DetailsProduit.php?idProduit=" . $idProduit);
+                    exit;
+                } catch (Exception $e) {
+                    // Erreur capturée, on continue l'affichage de la page
+                }
+            }
+        }
+    }
+}
+
 // Vérifier si l'ID du produit est passé dans l'URL
 if (isset($_GET['idProduit'])) {
     $idProduit = $_GET['idProduit'];
@@ -51,6 +94,32 @@ if (isset($_GET['idProduit'])) {
         echo "<p>Produit non trouvé.</p>";
         exit;
     }
+}
+
+// Vérifier si le client a déjà commandé ce produit
+$aCommandeProduit = false;
+if (isset($_SESSION['nom'])) {
+    $emailUser = $_SESSION['nom'];
+    
+    // Récupérer l'idClient
+    $sqlIdClient = "SELECT idClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
+    $stmtIdClient = $conn->prepare($sqlIdClient);
+    $stmtIdClient->execute([':emailUser' => $emailUser]);
+    $resultIdClient = $stmtIdClient->fetch(PDO::FETCH_ASSOC);
+    
+    if ($resultIdClient) {
+        $idClient = $resultIdClient['idClient'];
+        
+        // Vérifier si ce client a une commande contenant ce produit
+        $sqlVerifProduit = "SELECT COUNT(*) as count FROM LIGNE_COMMANDE lc JOIN COMMANDE c ON lc.idCommande = c.idCommande WHERE c.idClient = :idClient AND lc.idProduit = :idProduit";
+        $stmtVerifProduit = $conn->prepare($sqlVerifProduit);
+        $stmtVerifProduit->execute([':idClient' => $idClient, ':idProduit' => $idProduit]);
+        $resultVerif = $stmtVerifProduit->fetch(PDO::FETCH_ASSOC);
+        
+        if ($resultVerif['count'] > 0) {
+            $aCommandeProduit = true;
+        }
+    }
 } else {
     // Si l'ID n'est pas défini dans l'URL
     echo "<p>Produit non défini.</p>";
@@ -74,6 +143,12 @@ if (isset($_GET['idProduit'])) {
     
     <!-- CSS pour les détails -->
     <link rel="stylesheet" href="CSS/detailsProd.css">
+    
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
 
 </head>
 <body>
@@ -191,6 +266,13 @@ if (isset($_GET['idProduit'])) {
                             <?php echo $stockProduit <= 0 ? 'Produit indisponible' : 'Ajouter au panier'; ?>
                         </button>
                     <?php endif; ?>
+                    
+                    <?php if ($aCommandeProduit): ?>
+                        <a href="#avis-section" class="btn-details" onclick="document.getElementById('avis-section').scrollIntoView({behavior: 'smooth'}); return false;">
+                            <img src="images/Etoiles.gif" alt="Donner un avis" style="width: 20px; height: 20px; margin-right: 8px;">
+                            Donner un avis
+                        </a>
+                    <?php endif; ?>
                 </form>
             </div>
         </div>
@@ -295,7 +377,36 @@ if (isset($_GET['idProduit'])) {
 
         <!-- Product Reviews Section -->
         <div class="reviews-section">
-            <h3>Avis Clients</h3>
+            <h3 id="avis-section">Avis Clients</h3>
+            
+            <?php if ($aCommandeProduit): ?>
+                <div class="review-form" style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                    <h4 style="margin-top: 0;">Ajouter votre avis</h4>
+                    </br>
+                    <form method="POST" action="">
+                        <div style="margin-bottom: 15px;">
+                            <label for="note" style="display: block; margin-bottom: 8px; font-weight: 500;">Note:</label>
+                            <select id="note" name="note" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="">Sélectionner une note</option>
+                                <option value="0">0 - Très mauvais</option>
+                                <option value="1">1 - Mauvais</option>
+                                <option value="2">2 - Moyen</option>
+                                <option value="3">3 - Bon</option>
+                                <option value="4">4 - Très bon</option>
+                                <option value="5">5 - Excellent</option>
+                            </select>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <label for="commentaire" style="display: block; margin-bottom: 8px; font-weight: 500;">Commentaire:</label>
+                            <textarea id="commentaire" name="commentaire" required placeholder="Partagez votre avis..." style="width: 100%; min-height: 120px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"></textarea>
+                        </div>
+                        
+                        <button type="submit" name="ajouter_avis" class="btn-details">Publier mon avis</button>
+                    </form>
+                </div>
+            <?php endif; ?>
+            
             <div class="reviews-list">
                 <?php
                 // Requête pour récupérer les avis clients pour ce produit

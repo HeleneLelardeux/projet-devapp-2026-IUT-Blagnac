@@ -25,19 +25,20 @@ session_start();
 <div class="container">
     <h1>Politique de gestion des cookies chez Arcania</h1>
 
-    <!-- Image cookies qui s'affiche pas rip-->
-    <?php 
-    $image = "images/coockie-joli.png"; 
-    $imagePath = __DIR__ . "/" . $image;
-    if (file_exists($imagePath)) {
-        echo '<img src="' . htmlspecialchars($image) . '" alt="Logo Arcania" class="img-responsive">';
-    } else {
-        echo '<p>Image non trouvée : ' . htmlspecialchars($image) . '</p>';
-    }
-    ?>
-
     <!-- Bouton pour ouvrir le popup -->
     <div class="info-box">
+
+        <!-- Image cookies qui s'affiche maintenant (plus rip) -->
+        <?php 
+        $image = "images/cookieJoli.jpg"; 
+        $imagePath = __DIR__ . "/" . $image;
+        if (file_exists($imagePath)) {
+            echo '<img src="' . htmlspecialchars($image) . '" alt="Logo Arcania" class="img-responsive">';
+        } else {
+            echo '<p>Image non trouvée : ' . htmlspecialchars($image) . '</p>';
+        }
+        ?>
+        </br>
         <button id="cookieSettingsBtn" class="btn-popup">Gérer mes cookies</button>
     </div>
 
@@ -70,17 +71,17 @@ session_start();
 
     <div class="info-box">
         <h2>1. C'est quoi un cookie ?</h2>
-        <p>Un cookie est un traceur permettant d’obtenir des informations relatives à votre navigation sur notre site.</p>
+        <p>Un cookie est un outil qui nous aide à mieux comprendre votre utilisation de notre site afin d'améliorer l'expérience proposée.</p>
     </div>
 
     <div class="info-box">
         <h2>2. Les cookies nécessaires</h2>
-        <p>Ces cookies sont indispensables pour le fonctionnement du site et ne peuvent pas être désactivés. Ils concernent notamment la gestion de session, la langue et le panier.</p>
+        <p>Ces cookies sont indispensables pour le fonctionnement du site et ne peuvent pas être désactivés. Ils concernent notamment la gestion de session, le panier et la mode clair/obscur.</p>
     </div>
 
     <div class="info-box">
         <h2>3. Cookies liés au paiement</h2>
-        <p>Pour faciliter le processus de paiement sécurisé, nous utilisons des cookies temporaires. Aucune donnée bancaire n’est stockée dans ces cookies.</p>
+        <p>Pour faciliter le processus de paiement sécurisé, nous utilisons des cookies temporaires. Aucune donnée bancaire n'est stockée dans ces cookies.</p>
     </div>
 
     <div class="info-box">
@@ -102,9 +103,9 @@ session_start();
                     <td>Session</td>
                 </tr>
                 <tr>
-                    <td>ArcaniaLang</td>
-                    <td>Sauvegarde de la langue choisie</td>
-                    <td>AR_LANG</td>
+                    <td>ArcaniaDark</td>
+                    <td>Sauvegarde du choix d'affichage</td>
+                    <td>AR_STYLE</td>
                     <td>1 an</td>
                 </tr>
                 <tr>
@@ -124,7 +125,7 @@ session_start();
 
     <div class="info-box">
         <h2>6. Sécurité et protection des données</h2>
-        <p>Arcania respecte la confidentialité de vos données et ne stocke jamais d’informations bancaires sensibles dans les cookies. Tous les paiements sont sécurisés via notre passerelle conforme aux normes PCI DSS.</p>
+        <p>Arcania respecte la confidentialité de vos données et ne stocke jamais d'informations bancaires sensibles dans les cookies. Tous les paiements sont sécurisés via notre passerelle conforme aux normes PCI DSS.</p>
     </div>
 
 </div>

@@ -60,7 +60,7 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
 
                 <br><br>
 
-                <!-- A retirer plus tard, c'est pour supprimer le cookie ET DEPLACER LE STYLE CSS -->
+                <!-- Déconnexion -->
                 <form method="POST" action="">
                     <button type="submit" name="logout" class="btn-edit-profile btn-logout">Déconnexion</button>
                 </form>
@@ -71,7 +71,6 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
                     exit();
                 }
                 ?>
-                <!-- A retirer plus tard, c'est pour supprimer le cookie -->
                  
             </div>
 
@@ -118,7 +117,7 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
                                 ];
                                 
                                 // Pour faire la liste des articles
-                                $requeteArticles = "SELECT p.libelleProduit, lc.quantite FROM LIGNE_COMMANDE lc, PRODUIT p WHERE lc.idCommande = :idCommande AND p.idProduit = lc.idProduit";
+                                $requeteArticles = "SELECT p.idProduit, p.libelleProduit, lc.quantite FROM LIGNE_COMMANDE lc, PRODUIT p WHERE lc.idCommande = :idCommande AND p.idProduit = lc.idProduit";
                                 $stmtArticles = $conn->prepare($requeteArticles);
                                 $stmtArticles->execute([':idCommande' => $idCommande]);
                                 $articles = $stmtArticles->fetchAll(PDO::FETCH_ASSOC);
@@ -135,7 +134,7 @@ if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["rol
                                     <div class="montant-total">Montant total : <?= htmlspecialchars($commande['montantTotal']) ?> €</div>
                                     <ul class="order-items">
                                         <?php foreach ($commande['articles'] as $article): ?>
-                                            <li>- <?= htmlspecialchars($article['libelleProduit']) ?> (x<?= htmlspecialchars($article['quantite']) ?>)</li>
+                                            <li>- <?= htmlspecialchars($article['libelleProduit']) ?> (x<?= htmlspecialchars($article['quantite']) ?>) <a href="DetailsProduit.php?idProduit=<?= htmlspecialchars($article['idProduit']) ?>" class="btn-avis">Donner un avis</a></li>
                                         <?php endforeach; ?>
                                     </ul>
                                 </div>

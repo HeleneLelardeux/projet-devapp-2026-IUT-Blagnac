@@ -167,4 +167,5 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php include 'include/footer.php'; ?>
+
 </html>

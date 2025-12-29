@@ -1,15 +1,18 @@
 .footer-bloc {
     position: relative;
-    left: 50%;
-    right: 50%;
-    margin-left: -50vw;
-    margin-right: -50vw;
-    width: 100vw;
+    left: 0;
+    right: 0;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
     box-sizing: border-box;
-    background: #111 !important;       /* adapte la couleur si besoin */
+    background: #111 !important;
     color: #fff !important;
     padding: 24px 0 !important;
     clear: both !important;
+
+    margin-top: auto; /* pour mettre le footer en bas (certaines pages ne veulent paaaaas */
+    
 }
 
 /* conteneur interne pour centrer le contenu sans restreindre le footer */

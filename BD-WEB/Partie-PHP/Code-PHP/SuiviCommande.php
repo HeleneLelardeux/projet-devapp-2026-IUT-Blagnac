@@ -74,7 +74,7 @@ function safe($value) {
           <p><strong>Date :</strong> <?= safe($commande['dateCommande']) ?></p>
           <p><strong>Mode de livraison :</strong> <?= safe($commande['modeLivraison']) ?></p>
           <p><strong>Transporteur :</strong> <?= safe($commande['transporteur']) ?></p>
-          <p><strong>Livraison :</strong> <?= safe($commande['typeLivraison']) ?> - <?= safe($commande['statutLivraison']) ?></p>
+          <p><strong>Livraison :</strong> <?= safe($commande['statutLivraison']) ?></p>
           <p><strong>Date expédition :</strong> <?= safe($commande['dateExpedition']) ?></p>
           <p><strong>Livraison prévue :</strong> <?= safe($commande['dateLivraisonPrevue']) ?></p>
           <p><strong>Livraison réelle :</strong> <?= safe($commande['dateLivraisonReelle']) ?></p>
