@@ -3,7 +3,7 @@
 [cols="1,1", options="header"]
 |===
 | Version | Date
-| V1 | 14 Décembre 2025
+| V2 | 04 Janvier 2026
 |===
 
 *Équipe :* 2B2
