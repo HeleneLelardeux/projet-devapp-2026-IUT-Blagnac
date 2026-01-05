@@ -1,4 +1,4 @@
-= Documentation technique du site Arcania V1
+= Documentation technique du site Arcania V2
 
 [cols="1,1", options="header"]
 |===
