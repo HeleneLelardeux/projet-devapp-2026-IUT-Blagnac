@@ -1,9 +1,9 @@
-= Documentation utilisateur du site Arcania V1
+= Documentation utilisateur du site Arcania V2
 
 [cols="1,1", options="header"]
 |===
 | Version | Date
-| V1 | 11 Décembre 2025
+| V2 | 05 Janvier 2026
 |===
 
 *Équipe :* 2B2
