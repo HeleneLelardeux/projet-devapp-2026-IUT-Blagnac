@@ -420,3 +420,49 @@ endif::[]
 |===
 
 
+[cols="1,1,1,1,1,1", options="header"]
+|===
+|Jour en teletravail (semaine 2)
+|Lundi
+|Mardi
+|Mercredi
+|Jeudi
+|Vendredi
+
+|Mathis Amamou
+| Oui
+| 
+| 
+| 
+| 
+
+|Hélène Lelardeux
+| Oui
+| 
+| 
+| 
+|  
+
+|Martin Guibert
+| Oui
+| 
+| 
+| 
+| 
+
+|Alexis Piquepé
+| Oui
+| 
+| 
+| 
+| 
+
+|Jinhai-andre Feng
+| Oui
+| 
+| 
+| 
+| 
+|===
+
+
