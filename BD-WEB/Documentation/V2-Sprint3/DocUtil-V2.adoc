@@ -215,11 +215,10 @@ De plus, voici les (users story) pour répondre au RGPD :
 |RGPD3
 |Droit d'utilisation du site.
 |Pages informatives disponibles dans le pied de page (Conditions générales & Mentions légales) répertoriant les droits et la responsabilité du client et du site.
-
-Conditions générales | Mentions légales | Politique de confidentialité | Gestion des cookies
-
+|Fait
 
 |===
+
 
 [[PresProjCont]]
 == 1- Présentation du site
