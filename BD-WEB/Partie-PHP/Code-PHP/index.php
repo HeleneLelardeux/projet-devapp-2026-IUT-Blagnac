@@ -138,8 +138,13 @@
                     ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
                         ? ''
                         : ($stockProduit > 0 
-                            ? '<a href="GestionPanier.php?idProduit=' . $idProduit . '" class="btn-buy">Acheter</a>' 
-                            : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
+                                ? '<form method="post" action="Panier.php" style="display:inline;margin:0;padding:0;">
+                                    <input type="hidden" name="action" value="ajouter">
+                                    <input type="hidden" name="idProduit" value="' . $idProduit . '">
+                                    <input type="hidden" name="quantite" value="1">
+                                    <button type="submit" class="btn-buy">Acheter</button>
+                                   </form>' 
+                                : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
                     <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
                 </div>';
             }

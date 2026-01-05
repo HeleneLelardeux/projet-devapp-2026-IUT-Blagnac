@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost:3306
--- Généré le : ven. 12 déc. 2025 à 23:44
+-- Généré le : lun. 05 jan. 2026 à 13:48
 -- Version du serveur : 8.4.5
 -- Version de PHP : 8.2.28
 
@@ -20,6 +20,100 @@ SET time_zone = "+00:00";
 --
 -- Base de données : `R2025MYSAE3011`
 --
+
+DELIMITER $$
+--
+-- Procédures
+--
+CREATE DEFINER=`R2025MYSAE3011`@`%` PROCEDURE `AttribuerPointsFidelite` (IN `p_idClient` INT, IN `p_idCommande` INT)   BEGIN
+    DECLARE v_montantTotal DECIMAL(10,2);
+    DECLARE v_nouveauxPoints INT;
+    DECLARE v_pointsAvant INT;
+    DECLARE v_pointsApres INT;
+    DECLARE v_nomClient VARCHAR(50);
+    DECLARE v_prenomClient VARCHAR(50);
+    DECLARE v_idClientCommande INT;
+    
+    -- Récupérer les informations de la commande
+    SELECT montantTotal, idClient
+    INTO v_montantTotal, v_idClientCommande
+    FROM COMMANDE
+    WHERE idCommande = p_idCommande;
+    
+    -- Vérifier que la commande existe
+    IF v_montantTotal IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Commande introuvable';
+    END IF;
+    
+    -- Vérifier que le client correspond bien à la commande
+    IF v_idClientCommande <> p_idClient THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Le client ne correspond pas à cette commande';
+    END IF;
+    
+    -- Récupérer les points actuels et infos du client
+    SELECT pointsFideliteClient, NomClient, PrenomClient
+    INTO v_pointsAvant, v_nomClient, v_prenomClient
+    FROM CLIENT
+    WHERE idClient = p_idClient;
+    
+    -- Calculer les nouveaux points (1 point = 10€)
+    SET v_nouveauxPoints = FLOOR(v_montantTotal / 10);
+    
+    -- Mettre à jour les points du client
+    UPDATE CLIENT
+    SET pointsFideliteClient = pointsFideliteClient + v_nouveauxPoints
+    WHERE idClient = p_idClient;
+    
+    -- Récupérer le total après mise à jour
+    SELECT pointsFideliteClient INTO v_pointsApres
+    FROM CLIENT
+    WHERE idClient = p_idClient;
+    
+    -- Afficher le résultat
+    SELECT 
+        p_idClient AS 'ID Client',
+        CONCAT(v_prenomClient, ' ', v_nomClient) AS 'Nom Complet',
+        p_idCommande AS 'ID Commande',
+        v_montantTotal AS 'Montant Total (€)',
+        v_nouveauxPoints AS 'Points Gagnés',
+        v_pointsAvant AS 'Points Avant',
+        v_pointsApres AS 'Points Après',
+        CONCAT('+', v_nouveauxPoints, ' points attribués avec succès !') AS 'Message';
+END$$
+
+CREATE DEFINER=`R2025MYSAE3011`@`%` PROCEDURE `ReapproStockAuto` ()   BEGIN
+    DECLARE v_count INT DEFAULT 0;
+    
+    -- Compter les produits à réapprovisionner
+    SELECT COUNT(*) INTO v_count
+    FROM PRODUIT
+    WHERE stockProduit <= 10;
+    
+    -- Si des produits sont en rupture
+    IF v_count > 0 THEN
+        
+        -- Réapprovisionner (+50 unités pour chaque produit)
+        UPDATE PRODUIT
+        SET stockProduit = stockProduit + 50
+        WHERE stockProduit <= 10;
+        
+        -- Message de confirmation
+        SELECT CONCAT(v_count, ' produit(s) réapprovisionné(s) avec succès (+50 unités chacun)') AS resultat;
+        
+        -- Recalcul : afficher uniquement les produits réapprovisionnés
+        SELECT idProduit, libelleProduit, stockProduit AS nouveau_stock
+        FROM PRODUIT
+        WHERE stockProduit BETWEEN 11 AND 60
+        ORDER BY stockProduit;
+        
+    ELSE
+        SELECT 'Aucun produit à réapprovisionner (tous les stocks > 10)' AS resultat;
+    END IF;
+END$$
+
+DELIMITER ;
 
 -- --------------------------------------------------------
 
@@ -139,9 +233,14 @@ INSERT INTO `ADRESSE_LIVRAISON` (`idAdresse`, `voie`, `ville`, `codePostal`, `co
 (98, '14 Rue Victor Hugo', 'Strasbourg', '67000', 'Apt 5B', 'Laura Thomas', '0601234567', NULL, 'Relais 24/24 - Hugo', 10),
 (99, '11 Boulevard Voltaire', 'Paris', '75011', NULL, 'Alexandre Robert', '0612345670', NULL, NULL, 11),
 (100, '6 Rue de Lille', 'Lille', '59000', 'Apt 8', 'Camille Richard', '0623456781', NULL, 'Point Relais - Lille', 12),
-(101, '3 Rue', 'Toulouse', '31000', NULL, 'Ahé Ess', '0612345678', NULL, NULL, 51),
-(102, '3 Rue', 'Toulouse', '31000', 'Au lote', 'Ahé Ess', '0612345678', NULL, 'La Poste - Toulouse', 51),
-(103, '3 Rue', 'Toulouse', '31000', 'Au lote', 'Ahé Ess', '0612345678', NULL, NULL, 51);
+(101, '3 Rue au Lote', 'Toulouse', '31000', 'RDC', 'Ahé Ess', '0612345678', 'sae@gmail.com', NULL, 51),
+(102, 'Place du Capitole', 'Toulouse', '31000', NULL, 'Ahé Ess', '0612345678', 'sae@gmail.com', 'La Poste - Toulouse', 51),
+(103, '3 Rue au Lote', 'Toulouse', '31000', NULL, 'Ahé Ess', '0612345678', NULL, NULL, 51),
+(104, '1 Place Georges Brassens', 'Blagnac', '31700', NULL, 'Testor Edgeur', NULL, 'Testor@mail.fr', 'Relais de la Ruine', 57),
+(105, '34 Rue Achetéhemelle', 'Toulouse', '31000', 'Apt 3', 'Testor Edgeur', NULL, 'Testor@mail.fr', NULL, 57),
+(106, '3 Rue', 'Toulouse', '31000', 'Au lote', 'Ahé Ess', '0612345678', 'sae@gmail.com', NULL, 51),
+(107, '123 tthfg', 'gjh', '75142', 'fgh', 'Martin Guibert', NULL, 'martinguibert@test.fr', NULL, 58),
+(108, '475 fghg', 'fghfg', '78214', NULL, 'Martin Guibert', NULL, 'martinguibert@test.fr', 'fghfg', 58);
 
 -- --------------------------------------------------------
 
@@ -166,7 +265,7 @@ CREATE TABLE `AVIS` (
 --
 
 INSERT INTO `AVIS` (`idAvis`, `note`, `commentaire`, `dateAvis`, `reponse`, `dateReponse`, `photoAvis`, `idProduit`, `idClient`) VALUES
-(1, 2, 'Satisfaisant, conforme à la description.', '2025-11-11', 'Merci pour votre feedback.', '2025-11-12', NULL, 1, 28),
+(1, 0, 'Satisfaisant, conforme à la description.', '2025-11-11', 'Merci pour votre feedback.', '2025-11-12', NULL, 1, 28),
 (2, 3, 'Correct mais un peu cher pour ce que c\'est.', '2025-11-05', 'Merci pour votre feedback.', '2025-11-06', NULL, 1, 18),
 (3, 3, 'Peut être amélioré, sinon satisfait.', '2025-11-04', 'Nous prenons note de votre remarque.', '2025-11-05', NULL, 1, 34),
 (4, 3, 'Correct mais un peu cher pour ce que c\'est.', '2025-11-13', 'Merci beaucoup !', '2025-11-14', NULL, 1, 33),
@@ -790,7 +889,11 @@ INSERT INTO `AVIS` (`idAvis`, `note`, `commentaire`, `dateAvis`, `reponse`, `dat
 (621, 3, 'Correct mais un peu cher pour ce que c\'est.', '2025-11-10', 'Merci pour votre commentaire.', '2025-11-11', NULL, 80, 30),
 (622, 5, 'Moyen, espérait mieux.', '2025-11-21', 'Merci pour votre confiance.', '2025-11-22', NULL, 80, 1),
 (623, 5, 'Moyen, espérait mieux.', '2025-11-30', 'Heureux que le produit vous plaise.', '2025-12-01', NULL, 80, 19),
-(624, 2, 'Correct mais un peu cher pour ce que c\'est.', '2025-11-13', 'Merci beaucoup !', '2025-11-14', NULL, 80, 30);
+(624, 2, 'Correct mais un peu cher pour ce que c\'est.', '2025-11-13', 'Merci beaucoup !', '2025-11-14', NULL, 80, 30),
+(625, 3, 'v2 Un bâton vraiment de qualité, il m\'a sauvé la vie deux fois lors de ma dernière excursion dans le donjon interdit !', '2026-01-01', NULL, NULL, NULL, 3, 57),
+(626, 4, 'Plutôt correct en vrai cette épée légendaire !', '2026-01-04', NULL, NULL, NULL, 2, 51),
+(627, 1, 'Bof', '2025-12-30', NULL, NULL, NULL, 2, 51),
+(628, 5, 'Cette épée est vraiment trop bien, elle est digne de son nom !!', '2026-01-04', NULL, NULL, NULL, 2, 57);
 
 --
 -- Déclencheurs `AVIS`
@@ -856,7 +959,10 @@ INSERT INTO `CARTE_BANCAIRE` (`idCarte`, `cardToken`, `cardLast4`, `cardBrand`, 
 (7, 'tok_7G8H9I0J', '6789', 'Visa', 'Gabriel Lefevre', '03/26', 7, '2025-12-10', 1),
 (8, 'tok_8H9I0J1K', '0123', 'MasterCard', 'Hélène Dubois', '10/24', 8, '2025-12-10', 1),
 (9, 'tok_9I0J1K2L', '4567', 'Visa', 'Isabelle Roche', '06/25', 9, '2025-12-10', 1),
-(10, 'tok_0J1K2L3M', '8901', 'American Express', 'Julien Bernard', '01/26', 10, '2025-12-10', 1);
+(10, 'tok_0J1K2L3M', '8901', 'American Express', 'Julien Bernard', '01/26', 10, '2025-12-10', 1),
+(11, 'tok_0J1K2L5M', '5678', 'American Express', 'Ess Ahé', '01/26', 51, '2025-12-10', 1),
+(12, 'tok_09964ea0', '5678', 'VISA', 'Edgeur Testor', '12/26', 57, '2025-12-18', 1),
+(13, 'tok_8ba51171', '2457', 'VISA', 'Guibert', '02/27', 58, '2025-12-30', 1);
 
 -- --------------------------------------------------------
 
@@ -982,11 +1088,14 @@ INSERT INTO `CLIENT` (`idClient`, `CivilitéClient`, `NomClient`, `PrenomClient`
 (43, 'M.', 'Garnier', 'Alexis', '0634567895', '1987-04-30', 42, 'Rue de la République', NULL, '13008', 'Marseille', 24, 43),
 (44, 'Mme', 'Fernandez', 'Camille', '0645678906', '1995-08-12', 43, 'Rue des Lilas', NULL, '44003', 'Nantes', 19, 44),
 (45, 'M.', 'Dupuis', 'Mathieu', '0656789017', '1985-11-27', 44, 'Rue Pasteur', NULL, '59003', 'Lille', 32, 45),
-(51, 'Monsieur', 'Ess', 'Ahé', '0612345678', '2000-04-12', 3, 'Rue', 'Au lote', '31000', 'Toulouse', 0, 51),
+(51, 'Monsieur', 'Ess', 'Ahé', '0612345678', '2000-04-12', 3, 'Rue', 'Au lote', '31000', 'Toulouse', 102, 51),
 (53, NULL, '456', '456', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 53),
 (54, NULL, 'Lingo', 'Duo', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 54),
 (55, NULL, 'Eri', 'Peri', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 55),
-(56, NULL, 'Fer', 'Savaenen', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 56);
+(56, NULL, 'Fer', 'Savaenen', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 56),
+(57, NULL, 'Edgeur', 'Testor', NULL, NULL, 34, 'Rue Achetéhemelle', 'Apt 3', '31000', 'Toulouse', 675, 57),
+(58, NULL, 'Guibert', 'Martin', NULL, NULL, 123, 'tthfg', 'fgh', '75142', 'gjh', 0, 58),
+(59, NULL, 'Absol', 'Tery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 59);
 
 -- --------------------------------------------------------
 
@@ -1115,7 +1224,23 @@ INSERT INTO `COMMANDE` (`idCommande`, `dateCommande`, `statutCommande`, `modeLiv
 (100, '2025-12-08', 'Payé', 'Domicile', 15.00, 3.00, 18.00, 0.20, 0.00, 12, 100),
 (101, '2025-12-08', 'Payé', 'Domicile', 1200.00, 240.00, 1440.00, 0.20, 0.00, 51, 101),
 (102, '2025-12-11', 'Payé', 'Domicile', 1440.00, 288.00, 1728.00, 0.20, 0.00, 51, 102),
-(103, '2025-12-11', 'A payé', 'PointRelais', 375.00, 75.00, 450.00, 0.20, 0.00, 51, 103);
+(104, '2025-12-28', 'Payé', 'Point Relais', 780.00, 156.00, 935.70, 0.20, 0.30, 57, 108),
+(105, '2025-12-28', 'Payé', 'Domicile', 1670.00, 334.00, 2003.60, 0.20, 0.40, 57, 109),
+(106, '2025-12-28', 'Payé', 'Domicile', 1680.00, 336.00, 2015.60, 0.20, 0.40, 57, 110),
+(107, '2025-12-28', 'Payé', 'Point Relais', 2900.00, 580.00, 3479.00, 0.20, 1.00, 57, 111),
+(108, '2025-12-28', 'Payé', 'Domicile', 1950.00, 390.00, 2302.50, 0.20, 37.50, 57, 112),
+(109, '2025-12-29', 'Payé', 'Domicile', 3900.00, 780.00, 4656.50, 0.20, 23.50, 57, 113),
+(110, '2025-12-30', 'Payé', 'Domicile', 2730.00, 546.00, 3241.50, 0.20, 34.50, 51, 114),
+(111, '2025-12-30', 'Payé', 'Domicile', 5500.00, 1100.00, 6567.60, 0.20, 32.40, 51, 115),
+(112, '2026-01-03', 'Payé', 'Domicile', 1950.00, 390.00, 2338.70, 0.20, 1.30, 57, 116),
+(113, '2026-01-03', 'Payé', 'Domicile', 1950.00, 390.00, 2339.50, 0.20, 0.50, 57, 117),
+(114, '2026-01-04', 'Payé', 'Point Relais', 3900.00, 780.00, 4614.40, 0.20, 65.60, 51, 118),
+(115, '2026-01-04', 'Payé', 'Point Relais', 1120.00, 224.00, 1332.70, 0.20, 11.30, 57, 119),
+(116, '2026-01-04', 'Payé', 'Point Relais', 890.00, 178.00, 984.70, 0.20, 83.30, 57, 120),
+(117, '2026-01-04', 'Payé', 'Domicile', 4800.00, 960.00, 5750.20, 0.20, 9.80, 57, 121),
+(118, '2026-01-04', 'Payé', 'Domicile', 3900.00, 780.00, 4633.90, 0.20, 46.10, 51, 122),
+(119, '2026-01-05', 'Payé', 'Domicile', 890.00, 178.00, 1021.70, 0.20, 46.30, 51, 123),
+(120, '2026-01-05', 'A payé', 'Domicile', 0.00, 0.00, 0.00, 0.20, 0.00, 51, NULL);
 
 -- --------------------------------------------------------
 
@@ -1279,9 +1404,25 @@ INSERT INTO `LIGNE_COMMANDE` (`idLigneCommande`, `quantite`, `prixUnitaire`, `so
 (99, 1, 9999.00, 9999.00, 20, 19),
 (100, 2, 1450.00, 2900.00, 20, 20),
 (101, 1, 1440.00, 1440.00, 21, 15),
-(102, 1, 2850.00, 2850.00, 102, 1),
-(103, 2, 1890.00, 3780.00, 102, 7),
-(104, 1, 450.00, 450.00, 103, 51);
+(102, 1, 780.00, 780.00, 104, 3),
+(103, 1, 1670.00, 1670.00, 105, 4),
+(104, 1, 1680.00, 1680.00, 106, 16),
+(105, 2, 1450.00, 2900.00, 107, 30),
+(106, 1, 1950.00, 1950.00, 108, 2),
+(107, 2, 1950.00, 3900.00, 109, 2),
+(108, 1, 780.00, 780.00, 110, 3),
+(109, 1, 1950.00, 1950.00, 110, 2),
+(110, 1, 5500.00, 5500.00, 111, 53),
+(111, 1, 1950.00, 1950.00, 112, 2),
+(112, 1, 1950.00, 1950.00, 113, 2),
+(113, 2, 2890.00, 5780.00, 114, 45),
+(114, 2, 1950.00, 3900.00, 114, 2),
+(115, 1, 1120.00, 1120.00, 115, 79),
+(116, 1, 890.00, 890.00, 116, 74),
+(117, 1, 4800.00, 4800.00, 117, 61),
+(118, 2, 1950.00, 3900.00, 118, 2),
+(119, 1, 890.00, 890.00, 119, 74),
+(120, 1, 1950.00, 1950.00, 120, 2);
 
 -- --------------------------------------------------------
 
@@ -1306,103 +1447,118 @@ CREATE TABLE `LIVRAISON` (
 --
 
 INSERT INTO `LIVRAISON` (`idLivraison`, `typeLivraison`, `statutLivraison`, `transporteur`, `dateExpedition`, `dateLivraisonPrevue`, `dateLivraisonReelle`, `idCommande`, `idAdresse`) VALUES
-(2, 'PointRelais', 'En cours de livraison', 'La Poste', '2025-11-02', '2025-11-06', NULL, 2, 2),
+(2, 'PointRelais', 'Livré', 'La Poste', '2025-11-02', '2025-11-06', '2025-11-05', 2, 2),
 (3, 'Domicile', 'Livré', 'Fedex', '2025-11-03', '2025-11-07', '2025-11-06', 3, 3),
-(4, 'PointRelais', 'En préparation', 'UPS', '2025-11-03', '2025-11-07', NULL, 4, 4),
-(5, 'Domicile', 'En cours de livraison', 'DHL', '2025-11-04', '2025-11-08', NULL, 5, 5),
+(4, 'PointRelais', 'Livré', 'UPS', '2025-11-03', '2025-11-07', '2025-11-06', 4, 4),
+(5, 'Domicile', 'Livré', 'DHL', '2025-11-04', '2025-11-08', '2025-11-07', 5, 5),
 (6, 'PointRelais', 'Livré', 'La Poste', '2025-11-04', '2025-11-08', '2025-11-07', 6, 6),
-(7, 'Domicile', 'En préparation', 'Fedex', '2025-11-05', '2025-11-09', NULL, 7, 7),
+(7, 'Domicile', 'Livré', 'Fedex', '2025-11-05', '2025-11-09', '2025-11-08', 7, 7),
 (8, 'PointRelais', 'Livré', 'UPS', '2025-11-05', '2025-11-09', '2025-11-08', 8, 8),
-(9, 'Domicile', 'En cours de livraison', 'DHL', '2025-11-06', '2025-11-10', NULL, 9, 9),
+(9, 'Domicile', 'Livré', 'DHL', '2025-11-06', '2025-11-10', '2025-11-11', 9, 9),
 (10, 'PointRelais', 'Livré', 'La Poste', '2025-11-06', '2025-11-10', '2025-11-09', 10, 10),
-(11, 'Domicile', 'En préparation', 'Fedex', '2025-11-07', '2025-11-11', NULL, 11, 11),
-(12, 'PointRelais', 'En cours de livraison', 'UPS', '2025-11-07', '2025-11-11', NULL, 12, 12),
+(11, 'Domicile', 'Livré', 'Fedex', '2025-11-07', '2025-11-11', '2025-11-10', 11, 11),
+(12, 'PointRelais', 'Livré', 'UPS', '2025-11-07', '2025-11-11', '2025-11-10', 12, 12),
 (13, 'Domicile', 'Livré', 'DHL', '2025-11-08', '2025-11-12', '2025-11-11', 13, 13),
-(14, 'PointRelais', 'En préparation', 'La Poste', '2025-11-08', '2025-11-12', NULL, 14, 14),
-(15, 'Domicile', 'En cours de livraison', 'Fedex', '2025-11-09', '2025-11-13', NULL, 15, 15),
+(14, 'PointRelais', 'Livré', 'La Poste', '2025-11-08', '2025-11-12', '2025-11-11', 14, 14),
+(15, 'Domicile', 'Livré', 'Fedex', '2025-11-09', '2025-11-13', '2025-11-12', 15, 15),
 (16, 'PointRelais', 'Livré', 'UPS', '2025-11-09', '2025-11-13', '2025-11-12', 16, 16),
-(17, 'Domicile', 'En préparation', 'DHL', '2025-11-10', '2025-11-14', NULL, 17, 17),
+(17, 'Domicile', 'Livré', 'DHL', '2025-11-10', '2025-11-14', '2025-11-13', 17, 17),
 (18, 'PointRelais', 'Livré', 'La Poste', '2025-11-10', '2025-11-14', '2025-11-13', 18, 18),
-(20, 'PointRelais', 'En préparation', 'UPS', '2025-11-11', '2025-11-15', NULL, 20, 20),
+(20, 'PointRelais', 'Livré', 'UPS', '2025-11-11', '2025-11-15', '2025-11-14', 20, 20),
 (21, 'Domicile', 'Livré', 'DHL', '2025-11-12', '2025-11-16', '2025-11-15', 21, 21),
-(22, 'PointRelais', 'En cours de livraison', 'La Poste', '2025-11-12', '2025-11-16', NULL, 22, 22),
+(22, 'PointRelais', 'Livré', 'La Poste', '2025-11-12', '2025-11-16', '2025-11-15', 22, 22),
 (23, 'Domicile', 'Livré', 'Fedex', '2025-11-13', '2025-11-17', '2025-11-16', 23, 23),
-(24, 'PointRelais', 'En préparation', 'UPS', '2025-11-13', '2025-11-17', NULL, 24, 24),
-(25, 'Domicile', 'En cours de livraison', 'DHL', '2025-11-14', '2025-11-18', NULL, 25, 25),
+(24, 'PointRelais', 'Livré', 'UPS', '2025-11-13', '2025-11-17', '2025-11-18', 24, 24),
+(25, 'Domicile', 'Livré', 'DHL', '2025-11-14', '2025-11-18', '2025-11-17', 25, 25),
 (26, 'PointRelais', 'Livré', 'La Poste', '2025-11-14', '2025-11-18', '2025-11-17', 26, 26),
-(27, 'Domicile', 'En préparation', 'Fedex', '2025-11-15', '2025-11-19', NULL, 27, 27),
+(27, 'Domicile', 'Livré', 'Fedex', '2025-11-15', '2025-11-19', '2025-11-18', 27, 27),
 (28, 'PointRelais', 'Livré', 'UPS', '2025-11-15', '2025-11-19', '2025-11-18', 28, 28),
-(29, 'Domicile', 'En cours de livraison', 'DHL', '2025-11-16', '2025-11-20', NULL, 29, 29),
-(30, 'PointRelais', 'En préparation', 'La Poste', '2025-11-16', '2025-11-20', NULL, 30, 30),
+(29, 'Domicile', 'Livré', 'DHL', '2025-11-16', '2025-11-20', '2025-11-19', 29, 29),
+(30, 'PointRelais', 'Livré', 'La Poste', '2025-11-16', '2025-11-20', '2025-11-19', 30, 30),
 (31, 'Domicile', 'Livré', 'Fedex', '2025-11-17', '2025-11-21', '2025-11-20', 31, 31),
-(32, 'PointRelais', 'En cours de livraison', 'UPS', '2025-11-17', '2025-11-21', NULL, 32, 32),
+(32, 'PointRelais', 'Livré', 'UPS', '2025-11-17', '2025-11-21', '2025-11-20', 32, 32),
 (33, 'Domicile', 'Livré', 'DHL', '2025-11-18', '2025-11-22', '2025-11-21', 33, 33),
-(34, 'PointRelais', 'En préparation', 'La Poste', '2025-11-18', '2025-11-22', NULL, 34, 34),
-(35, 'Domicile', 'En cours de livraison', 'Fedex', '2025-11-19', '2025-11-23', NULL, 35, 35),
+(34, 'PointRelais', 'Livré', 'La Poste', '2025-11-18', '2025-11-22', '2025-11-21', 34, 34),
+(35, 'Domicile', 'Livré', 'Fedex', '2025-11-19', '2025-11-23', '2025-11-22', 35, 35),
 (36, 'PointRelais', 'Livré', 'UPS', '2025-11-19', '2025-11-23', '2025-11-22', 36, 36),
 (38, 'PointRelais', 'Livré', 'La Poste', '2025-11-20', '2025-11-24', '2025-11-23', 38, 38),
-(39, 'Domicile', 'En cours de livraison', 'Fedex', '2025-11-21', '2025-11-25', NULL, 39, 39),
-(40, 'PointRelais', 'En préparation', 'UPS', '2025-11-21', '2025-11-25', NULL, 40, 40),
+(39, 'Domicile', 'Livré', 'Fedex', '2025-11-21', '2025-11-25', '2025-11-24', 39, 39),
+(40, 'PointRelais', 'Livré', 'UPS', '2025-11-21', '2025-11-25', '2025-11-24', 40, 40),
 (41, 'Domicile', 'Livré', 'DHL', '2025-11-22', '2025-11-26', '2025-11-25', 41, 41),
-(42, 'PointRelais', 'En cours de livraison', 'La Poste', '2025-11-22', '2025-11-26', NULL, 42, 42),
+(42, 'PointRelais', 'Livré', 'La Poste', '2025-11-22', '2025-11-26', '2025-11-25', 42, 42),
 (43, 'Domicile', 'Livré', 'Fedex', '2025-11-23', '2025-11-27', '2025-11-26', 43, 43),
-(44, 'PointRelais', 'En préparation', 'UPS', '2025-11-23', '2025-11-27', NULL, 44, 44),
-(45, 'Domicile', 'En cours de livraison', 'DHL', '2025-11-24', '2025-11-28', NULL, 45, 45),
+(44, 'PointRelais', 'Livré', 'UPS', '2025-11-23', '2025-11-27', '2025-11-26', 44, 44),
+(45, 'Domicile', 'Livré', 'DHL', '2025-11-24', '2025-11-28', '2025-11-27', 45, 45),
 (46, 'PointRelais', 'Livré', 'La Poste', '2025-11-24', '2025-11-28', '2025-11-27', 46, 46),
-(47, 'Domicile', 'En préparation', 'Fedex', '2025-11-25', '2025-11-29', NULL, 47, 47),
+(47, 'Domicile', 'Livré', 'Fedex', '2025-11-25', '2025-11-29', '2025-11-28', 47, 47),
 (48, 'PointRelais', 'Livré', 'UPS', '2025-11-25', '2025-11-29', '2025-11-28', 48, 48),
-(49, 'Domicile', 'En cours de livraison', 'DHL', '2025-11-26', '2025-11-30', NULL, 49, 49),
-(50, 'PointRelais', 'En préparation', 'La Poste', '2025-11-26', '2025-11-30', NULL, 50, 50),
+(49, 'Domicile', 'Livré', 'DHL', '2025-11-26', '2025-11-30', '2025-11-29', 49, 49),
+(50, 'PointRelais', 'Livré', 'La Poste', '2025-11-26', '2025-11-30', '2025-11-29', 50, 50),
 (51, 'Domicile', 'Livré', 'Fedex', '2025-11-27', '2025-12-01', '2025-11-30', 51, 51),
-(52, 'PointRelais', 'En cours de livraison', 'UPS', '2025-11-27', '2025-12-01', NULL, 52, 52),
+(52, 'PointRelais', 'Livré', 'UPS', '2025-11-27', '2025-12-01', '2025-12-02', 52, 52),
 (53, 'Domicile', 'Livré', 'DHL', '2025-11-28', '2025-12-02', '2025-12-01', 53, 53),
-(54, 'PointRelais', 'En préparation', 'La Poste', '2025-11-28', '2025-12-02', NULL, 54, 54),
+(54, 'PointRelais', 'Livré', 'La Poste', '2025-11-28', '2025-12-02', '2025-12-01', 54, 54),
 (56, 'PointRelais', 'Livré', 'UPS', '2025-11-29', '2025-12-03', '2025-12-02', 56, 56),
-(57, 'Domicile', 'En préparation', 'DHL', '2025-11-30', '2025-12-04', NULL, 57, 57),
+(57, 'Domicile', 'Livré', 'DHL', '2025-11-30', '2025-12-04', '2025-12-03', 57, 57),
 (58, 'PointRelais', 'Livré', 'La Poste', '2025-11-30', '2025-12-04', '2025-12-03', 58, 58),
-(59, 'Domicile', 'En cours de livraison', 'Fedex', '2025-12-01', '2025-12-05', NULL, 59, 59),
-(60, 'PointRelais', 'En préparation', 'UPS', '2025-12-01', '2025-12-05', NULL, 60, 60),
+(59, 'Domicile', 'Livré', 'Fedex', '2025-12-01', '2025-12-05', '2025-12-04', 59, 59),
+(60, 'PointRelais', 'Livré', 'UPS', '2025-12-01', '2025-12-05', '2025-12-04', 60, 60),
 (61, 'Domicile', 'Livré', 'DHL', '2025-12-02', '2025-12-06', '2025-12-05', 61, 61),
-(62, 'PointRelais', 'En cours de livraison', 'La Poste', '2025-12-02', '2025-12-06', NULL, 62, 62),
+(62, 'PointRelais', 'Livré', 'La Poste', '2025-12-02', '2025-12-06', '2025-12-05', 62, 62),
 (63, 'Domicile', 'Livré', 'Fedex', '2025-12-03', '2025-12-07', '2025-12-06', 63, 63),
-(64, 'PointRelais', 'En préparation', 'UPS', '2025-12-03', '2025-12-07', NULL, 64, 64),
-(65, 'Domicile', 'En cours de livraison', 'DHL', '2025-12-04', '2025-12-08', NULL, 65, 65),
+(64, 'PointRelais', 'Livré', 'UPS', '2025-12-03', '2025-12-07', '2025-12-06', 64, 64),
+(65, 'Domicile', 'Livré', 'DHL', '2025-12-04', '2025-12-08', '2025-12-09', 65, 65),
 (66, 'PointRelais', 'Livré', 'La Poste', '2025-12-04', '2025-12-08', '2025-12-07', 66, 66),
-(67, 'Domicile', 'En préparation', 'Fedex', '2025-12-05', '2025-12-09', NULL, 67, 67),
+(67, 'Domicile', 'Livré', 'Fedex', '2025-12-05', '2025-12-09', '2025-12-08', 67, 67),
 (68, 'PointRelais', 'Livré', 'UPS', '2025-12-05', '2025-12-09', '2025-12-08', 68, 68),
-(69, 'Domicile', 'En cours de livraison', 'DHL', '2025-12-06', '2025-12-10', NULL, 69, 69),
-(70, 'PointRelais', 'En préparation', 'La Poste', '2025-12-06', '2025-12-10', NULL, 70, 70),
+(69, 'Domicile', 'Livré', 'DHL', '2025-12-06', '2025-12-10', '2025-12-09', 69, 69),
+(70, 'PointRelais', 'Livré', 'La Poste', '2025-12-06', '2025-12-10', '2025-12-09', 70, 70),
 (71, 'Domicile', 'Livré', 'Fedex', '2025-12-07', '2025-12-11', '2025-12-10', 71, 71),
-(72, 'PointRelais', 'En cours de livraison', 'UPS', '2025-12-07', '2025-12-11', NULL, 72, 72),
-(74, 'PointRelais', 'En préparation', 'La Poste', '2025-12-08', '2025-12-12', NULL, 74, 74),
-(75, 'Domicile', 'En cours de livraison', 'Fedex', '2025-12-08', '2025-12-12', NULL, 75, 75),
+(72, 'PointRelais', 'Livré', 'UPS', '2025-12-07', '2025-12-11', '2025-12-10', 72, 72),
+(74, 'PointRelais', 'Livré', 'La Poste', '2025-12-08', '2025-12-12', '2025-12-11', 74, 74),
+(75, 'Domicile', 'Livré', 'Fedex', '2025-12-08', '2025-12-12', '2025-12-11', 75, 75),
 (76, 'PointRelais', 'Livré', 'UPS', '2025-12-08', '2025-12-12', '2025-12-11', 76, 76),
-(77, 'Domicile', 'En préparation', 'DHL', '2025-12-08', '2025-12-12', NULL, 77, 77),
+(77, 'Domicile', 'Livré', 'DHL', '2025-12-08', '2025-12-12', '2025-12-11', 77, 77),
 (78, 'PointRelais', 'Livré', 'La Poste', '2025-12-08', '2025-12-12', '2025-12-11', 78, 78),
-(79, 'Domicile', 'En cours de livraison', 'Fedex', '2025-12-08', '2025-12-12', NULL, 79, 79),
-(80, 'PointRelais', 'En préparation', 'UPS', '2025-12-08', '2025-12-12', NULL, 80, 80),
+(79, 'Domicile', 'Livré', 'Fedex', '2025-12-08', '2025-12-12', '2025-12-11', 79, 79),
+(80, 'PointRelais', 'Livré', 'UPS', '2025-12-08', '2025-12-12', '2025-12-11', 80, 80),
 (81, 'Domicile', 'Livré', 'DHL', '2025-12-08', '2025-12-12', '2025-12-11', 81, 81),
-(82, 'PointRelais', 'En cours de livraison', 'La Poste', '2025-12-08', '2025-12-12', NULL, 82, 82),
+(82, 'PointRelais', 'Livré', 'La Poste', '2025-12-08', '2025-12-12', '2025-12-11', 82, 82),
 (83, 'Domicile', 'Livré', 'Fedex', '2025-12-08', '2025-12-12', '2025-12-11', 83, 83),
-(84, 'PointRelais', 'En préparation', 'UPS', '2025-12-08', '2025-12-12', NULL, 84, 84),
-(85, 'Domicile', 'En cours de livraison', 'DHL', '2025-12-08', '2025-12-12', NULL, 85, 85),
+(84, 'PointRelais', 'Livré', 'UPS', '2025-12-08', '2025-12-12', '2025-12-11', 84, 84),
+(85, 'Domicile', 'Livré', 'DHL', '2025-12-08', '2025-12-12', '2025-12-11', 85, 85),
 (86, 'PointRelais', 'Livré', 'La Poste', '2025-12-08', '2025-12-12', '2025-12-11', 86, 86),
-(87, 'Domicile', 'En préparation', 'Fedex', '2025-12-08', '2025-12-12', NULL, 87, 87),
+(87, 'Domicile', 'Livré', 'Fedex', '2025-12-08', '2025-12-12', '2025-12-11', 87, 87),
 (88, 'PointRelais', 'Livré', 'UPS', '2025-12-08', '2025-12-12', '2025-12-11', 88, 88),
-(89, 'Domicile', 'En cours de livraison', 'DHL', '2025-12-08', '2025-12-12', NULL, 89, 89),
-(90, 'PointRelais', 'En préparation', 'La Poste', '2025-12-08', '2025-12-12', NULL, 90, 90),
-(92, 'PointRelais', 'En cours de livraison', 'UPS', '2025-12-08', '2025-12-12', NULL, 92, 92),
+(89, 'Domicile', 'Livré', 'DHL', '2025-12-08', '2025-12-12', '2025-12-11', 89, 89),
+(90, 'PointRelais', 'Livré', 'La Poste', '2025-12-08', '2025-12-12', '2025-12-11', 90, 90),
+(92, 'PointRelais', 'Livré', 'UPS', '2025-12-08', '2025-12-12', '2025-12-11', 92, 92),
 (93, 'Domicile', 'Livré', 'DHL', '2025-12-08', '2025-12-12', '2025-12-11', 93, 93),
-(94, 'PointRelais', 'En préparation', 'La Poste', '2025-12-08', '2025-12-12', NULL, 94, 94),
-(95, 'Domicile', 'En cours de livraison', 'Fedex', '2025-12-08', '2025-12-12', NULL, 95, 95),
+(94, 'PointRelais', 'Livré', 'La Poste', '2025-12-08', '2025-12-12', '2025-12-11', 94, 94),
+(95, 'Domicile', 'Livré', 'Fedex', '2025-12-08', '2025-12-12', '2025-12-11', 95, 95),
 (96, 'PointRelais', 'Livré', 'UPS', '2025-12-08', '2025-12-12', '2025-12-11', 96, 96),
-(97, 'Domicile', 'En préparation', 'DHL', '2025-12-08', '2025-12-12', NULL, 97, 97),
+(97, 'Domicile', 'Livré', 'DHL', '2025-12-08', '2025-12-12', '2025-12-11', 97, 97),
 (98, 'PointRelais', 'Livré', 'La Poste', '2025-12-08', '2025-12-12', '2025-12-11', 98, 98),
-(99, 'Domicile', 'En cours de livraison', 'Fedex', '2025-12-08', '2025-12-12', NULL, 99, 99),
-(100, 'PointRelais', 'En préparation', 'UPS', '2025-12-08', '2025-12-12', NULL, 100, 100),
+(99, 'Domicile', 'Livré', 'Fedex', '2025-12-08', '2025-12-12', '2025-12-11', 99, 99),
+(100, 'PointRelais', 'Livré', 'UPS', '2025-12-08', '2025-12-12', '2025-12-11', 100, 100),
 (101, 'Domicile', 'Livré', 'DHL', '2025-12-09', '2025-12-13', '2025-12-12', 101, 101),
-(102, 'PointRelais', 'En cours de livraison', 'La Poste', '2025-12-12', '2025-12-16', NULL, 102, 102),
-(103, 'Domicile', 'En préparation', 'Fedex', '2025-12-12', '2025-12-16', NULL, 103, 103);
+(102, 'PointRelais', 'Livré', 'La Poste', '2025-12-12', '2025-12-16', '2025-12-15', 102, 102),
+(104, 'PointRelais', 'Livré', 'La Poste', '2025-12-29', '2026-01-02', '2026-01-01', 104, 104),
+(105, 'Domicile', 'Livré', 'UPS', '2025-12-29', '2026-01-02', '2026-01-01', 105, 105),
+(106, 'Domicile', 'Livré', 'Fedex', '2025-12-29', '2026-01-02', '2026-01-01', 106, 105),
+(107, 'PointRelais', 'Livré', 'Fedex', '2025-12-29', '2026-01-02', '2026-01-01', 107, 104),
+(108, 'Domicile', 'Livré', 'DHL', '2025-12-29', '2026-01-02', '2026-01-01', 108, 105),
+(109, 'Domicile', 'Livré', 'Fedex', '2025-12-30', '2026-01-03', '2026-01-02', 109, 105),
+(110, 'Domicile', 'Livré', 'La Poste', '2025-12-31', '2026-01-04', '2026-01-03', 110, 106),
+(111, 'Domicile', 'Livré', 'UPS', '2025-12-31', '2026-01-04', '2026-01-03', 111, 106),
+(112, 'Domicile', 'En cours de livraison', 'DHL', '2026-01-04', '2026-01-08', '2026-01-07', 112, 105),
+(113, 'Domicile', 'En cours de livraison', 'DHL', '2026-01-04', '2026-01-08', '2026-01-07', 113, 105),
+(114, 'PointRelais', 'En cours de livraison', 'DHL', '2026-01-05', '2026-01-09', '2026-01-08', 114, 102),
+(115, 'PointRelais', 'En cours de livraison', 'DHL', '2026-01-05', '2026-01-09', '2026-01-08', 115, 104),
+(116, 'PointRelais', 'En cours de livraison', 'Fedex', '2026-01-05', '2026-01-09', '2026-01-08', 116, 104),
+(117, 'Domicile', 'En cours de livraison', 'UPS', '2026-01-05', '2026-01-09', '2026-01-08', 117, 105),
+(118, 'Domicile', 'En cours de livraison', 'UPS', '2026-01-05', '2026-01-09', '2026-01-08', 118, 106),
+(119, 'Domicile', 'En préparation', 'La Poste', '2026-01-06', '2026-01-10', NULL, 119, 106);
 
 -- --------------------------------------------------------
 
@@ -1524,7 +1680,27 @@ INSERT INTO `PAIEMENT` (`idPaiement`, `typePaiement`, `montant`, `datePaiement`)
 (100, 'Carte', 18.00, '2025-12-08'),
 (101, 'Carte', 1440.00, '2025-11-02'),
 (102, 'Carte', 1728.00, '2025-12-11'),
-(103, 'Paypal', 450.00, '2025-12-11');
+(103, 'Paypal', 450.00, '2025-12-11'),
+(104, 'Carte', 1055.70, '2025-12-18'),
+(105, 'Virement', 10678.70, '2025-12-19'),
+(106, 'Paypal', 2328.70, '2025-12-20'),
+(107, 'Paypal', 2328.40, '2025-12-24'),
+(108, 'Carte', 935.70, '2025-12-28'),
+(109, 'Carte', 2003.60, '2025-12-28'),
+(110, 'Paypal', 2015.60, '2025-12-28'),
+(111, 'Paypal', 3479.00, '2025-12-28'),
+(112, 'Paypal', 2302.50, '2025-12-28'),
+(113, 'Carte', 4656.50, '2025-12-29'),
+(114, 'Carte', 3241.50, '2025-12-30'),
+(115, 'Carte', 6567.60, '2025-12-30'),
+(116, 'Carte', 2338.70, '2026-01-03'),
+(117, 'Carte', 2339.50, '2026-01-03'),
+(118, 'Carte', 4614.40, '2026-01-04'),
+(119, 'Paypal', 1332.70, '2026-01-04'),
+(120, 'Paypal', 984.70, '2026-01-04'),
+(121, 'Carte', 5750.20, '2026-01-04'),
+(122, 'Carte', 4633.90, '2026-01-04'),
+(123, 'Carte', 1021.70, '2026-01-05');
 
 -- --------------------------------------------------------
 
@@ -1552,111 +1728,114 @@ CREATE TABLE `PRODUIT` (
 --
 
 INSERT INTO `PRODUIT` (`idProduit`, `libelleProduit`, `descriptionProduit`, `prixProduit`, `stockProduit`, `poidsProduit`, `tailleProduit`, `regionOrigine`, `photoProduit`, `noteMoyenne`, `idCategorie`, `idRegroupement`) VALUES
-(1, 'Excalibur', 'Légendaire épée du Roi Arthur, forgée dans l\'île d\'Avalon par la Dame du Lac. Sa lame en acier céleste scintille d\'une lumière divine et peut trancher n\'importe quel métal terrestre. Le pommeau serti de saphirs confère à son porteur une force surhumaine et une protection contre les blessures mortelles. Gravures runiques anciennes sur la garde.', 2850.00, 100, 3.80, '150 cm', 'Avalon, Angleterre', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f457863616c696275722e6a7067, 2.7, 1101, 2),
-(2, 'Durandal', 'Épée sacrée de Roland, paladin de Charlemagne. Indestructible et bénie par trois saints, elle contient dans son pommeau des reliques sacrées : une dent de Saint Pierre, du sang de Saint Basile et des cheveux de Saint Denis. Sa lame ne s\'émousse jamais et brille d\'un éclat doré au combat. Résiste à toute magie noire.', 1950.00, 100, 4.20, '142 cm', 'Pyrénées, France', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f447572616e64616c2e6a7067, 3.0, 1102, 2),
-(3, 'Le baton du druide', 'Bâton ancestral taillé dans le bois du Chêne Millénaire de la forêt de Brocéliande. Orné de cristaux naturels et de symboles celtiques gravés à la main. Canalise l\'énergie de la nature, permet de communiquer avec les esprits des arbres et d\'invoquer des tempêtes. Peut se transformer en serpent de défense si menacé.', 780.00, 100, 1.80, '180 cm', 'Brocéliande, France', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f4c655f6261746f6e5f64755f6472756964652e6a7067, 2.6, 1101, NULL),
-(4, 'Lame de Glace', 'Épée forgée dans la glace éternelle du Mont Hverfjall par les géants du Nord. La lame d\'un bleu cristallin reste froide en permanence (-50°C). Chaque coup inflige des dégâts de gel et peut geler instantanément l\'eau. La poignée en os de mammouth est isolée thermiquement. Émet une brume glaciale constante.', 1670.00, 100, 3.20, '135 cm', 'Hverfjall, Islande', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f4c616d655f64655f476c6163652e6a7067, 2.7, 1101, NULL),
-(5, 'Epee des Ames Perdues', 'Lame maudite forgée dans les forges des Enfers avec l\'acier des âmes damnées. La lame noire absorbe la lumière et aspire l\'énergie vitale des ennemis pour renforcer son porteur. Des visages tourmentés apparaissent sur le métal au combat. Murmure constamment dans une langue oubliée. Extrêmement dangereuse, réservée aux guerriers expérimentés.', 3200.00, 100, 3.90, '145 cm', 'Monts Carpates, Roumanie', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f457065655f6465735f416d65735f506572647565732e6a7067, 2.7, 1102, NULL),
-(6, 'Tranchant de Lumiere', 'Épée sacrée bénie par les anges des sept cieux. La lame émet une lumière pure qui repousse les ténèbres et détruit les créatures des ombres. Forgée en or blanc céleste, elle ne pèse presque rien malgré sa solidité. Incapable de blesser les innocents. La lumière s\'intensifie en présence du mal.', 2340.00, 100, 2.40, '138 cm', 'Jérusalem, Israël', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f5472616e6368616e745f64655f4c756d696572652e6a7067, 1.9, 1101, NULL),
-(7, 'Arc de la Lune d\'Argent', 'Arc elfique légendaire sculpté dans le bois lunaire d\'Elvendar. La corde tissée avec des rayons de lune solidifiés ne se rompt jamais. Les flèches tirées laissent une traînée argentée et ignorent l\'armure physique. Frappe silencieusement. Précision parfaite même dans l\'obscurité totale. Brille doucement la nuit.', 1890.00, 100, 1.20, '165 cm', 'Forêt d\'Elvendar, Écosse', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f64655f6c615f4c756e655f6427417267656e742e6a7067, 2.7, 1002, NULL),
-(8, 'Arc du Chasseur Divin', 'Arc composite béni par Artémis elle-même. Fabriqué avec les cornes d\'une licorne divine et du bois de frêne sacré. Les flèches tirées ne ratent jamais leur cible si l\'intention est pure. Peut invoquer des flèches lumineuses infinies. Accorde une vision accrue et permet de traquer n\'importe quelle proie.', 2560.00, 100, 1.50, '170 cm', 'Mont Olympe, Grèce', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f64755f43686173736575725f446976696e2e6a7067, 2.9, 1002, NULL),
-(9, 'Arc des Vents', 'Arc élémentaire façonné par les esprits du vent dans les nuages des plus hautes montagnes. Les flèches tirées contrôlent les courants d\'air, peuvent changer de trajectoire en plein vol et sont guidées par les vents. Aucune distance n\'est trop grande. Peut créer des tourbillons de vent pour se défendre.', 1430.00, 100, 0.90, '160 cm', 'Himalaya, Népal', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f6465735f56656e74732e6a7067, 2.7, 1002, NULL),
-(10, 'Arc de Feu', 'Arc de guerre nain forgé dans la lave du volcan Etna. Le bois renforcé de métal rouge incandescent est résistant à toute chaleur. Les flèches s\'enflamment automatiquement au tir et explosent à l\'impact. La corde en fils de feu élémentaire brûle sans se consumer. Laisse des empreintes brûlantes au sol.', 1780.00, 100, 2.10, '155 cm', 'Mont Etna, Italie', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f64655f4665752e6a7067, 2.8, 1002, NULL),
-(11, 'Armure du Dragon Noir', 'Armure complète forgée à partir des écailles du légendaire dragon Svartalfar. Noire comme l\'obsidienne avec des reflets pourpres, elle est pratiquement indestructible. Résiste au feu draconique (1500°C) et aux énergies magiques. Augmente la force du porteur de 300%. Les épaulières sont ornées de cornes de dragon. Émet une aura de terreur.', 4850.00, 100, 35.00, 'Armure complète', 'Montagnes de Dovah, Norvège', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f41726d7572655f64755f447261676f6e5f4e6f69722e6a7067, 3.2, 1003, NULL),
-(12, 'Harnois de Mithril', 'Armure elfique légendaire en mithril pur, le métal le plus léger et résistant de la Terre du Milieu. Plus résistante que l\'acier mais légère comme une chemise. Scintille de mille feux sous la lune. Immunise contre les poisons et la plupart des sortilèges. Parfaitement silencieuse, ne gêne aucun mouvement. Inestimable et rarissime.', 8900.00, 100, 8.50, 'Armure complète', 'Fondcombe, Nouvelle-Zélande', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f4861726e6f69735f64655f4d69746872696c2e6a7067, 2.8, 1003, NULL),
-(13, 'Cuirasse de l\'Archange', 'Armure divine forgée dans les forges célestes par les anges gardiens. En or blanc céleste incrusté de diamants sacrés. Protège non seulement le corps mais aussi l\'âme. Repousse automatiquement les énergies démoniaques et nécromanciennes. Confère la capacité de lévitation courte. Les ailes gravées brillent au combat.', 6750.00, 100, 18.00, 'Armure complète', 'Vatican, Italie', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f43756972617373655f64655f6c2741726368616e67652e6a7067, 2.4, 1003, NULL),
-(14, 'Armure des Ombres', 'Armure fabriquée avec des ombres solidifiées et de l\'ébonite enchanté par des assassins légendaires. Permet au porteur de se fondre dans n\'importe quelle ombre et de devenir quasi-invisible dans la pénombre. Absorbe les sons. Rend les mouvements fluides et silencieux. La matière vivante semble aspirer la lumière autour d\'elle.', 3420.00, 100, 12.00, 'Armure complète', 'Prague, République tchèque', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f41726d7572655f6465735f4f6d627265732e6a7067, 3.7, 1003, NULL),
-(15, 'Plates du Paladin', 'Harnois sacré porté par les paladins de l\'Ordre de la Lumière Éternelle. Acier béni gravé de prières anciennes et symboles saints. Brille d\'une aura dorée en présence du mal. Soigne lentement les blessures du porteur. Augmente la résistance aux malédictions et maladies. Les épaulières arborent le lion héraldique de l\'Ordre.', 3980.00, 100, 28.00, 'Armure complète', 'Canterbury, Angleterre', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f506c617465735f64755f50616c6164696e2e6a7067, 2.7, 1003, NULL),
-(16, 'Bouclier de l\'Aube', 'Bouclier circulaire en or massif gravé du symbole du soleil levant. Au centre, un rubis géant capte et amplifie la lumière solaire. Peut projeter des rayons aveuglants ou créer un dôme de lumière protectrice. Réfléchit automatiquement les sorts de ténèbres. Devient incandescent face aux morts-vivants.', 1680.00, 100, 8.50, '90 cm diamètre', 'Hélioupolis, Égypte', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f426f75636c696572735f4d616769717565732f426f75636c6965725f64655f6c27417562652e6a7067, 3.5, 1021, NULL),
-(17, 'Ecu du Gardien', 'Bouclier rectangulaire massif des anciens gardiens des frontières. Forgé en acier runique titanesque renforcé de magie défensive. Peut s\'étendre magiquement pour protéger plusieurs alliés. Absorbe et stocke l\'énergie des attaques pour la libérer en contre-attaque. Inébranlable, peut servir d\'ancrage.', 2340.00, 100, 22.00, '120x80 cm', 'Hadrien, Écosse', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f426f75636c696572735f4d616769717565732f4563755f64755f4761726469656e2e6a7067, 3.8, 1021, NULL),
-(18, 'Bouclier des Ancetres', 'Bouclier tribal ancestral transmis depuis 50 générations. Bois de baobab millénaire renforcé de bronze enchanté. Chaque gravure représente un ancêtre héroïque dont l\'esprit veille et protège le porteur. Peut invoquer temporairement l\'avatar d\'un ancêtre guerrier. Immunise contre la peur et le doute.', 890.00, 100, 6.80, '85 cm diamètre', 'Vallée des Rois, Kenya', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f426f75636c696572735f4d616769717565732f426f75636c6965725f6465735f416e6365747265732e6a7067, 3.7, 1021, NULL),
-(19, 'Anneau de Domination', 'L\'Anneau Unique forgé dans les feux du Mont Doom. En or rouge maudit, gravé d\'inscriptions en langue noire qui n\'apparaissent qu\'au feu. Confère un pouvoir immense : contrôle sur les autres anneaux, invisibilité, longévité. Corrompt lentement l\'âme du porteur. Cherche constamment à retourner à son maître obscur. Extrêmement dangereux.', 9999.00, 100, 0.05, 'Ajustable', 'Mont Doom, Nouvelle-Zélande', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f416e6e6561755f64655f446f6d696e6174696f6e2e6a7067, 2.8, 1011, NULL),
-(20, 'Anneau d\'Invisibilite', 'Anneau en argent lunaire serti d\'une opale changeante. Rend le porteur complètement invisible à l\'œil nu et aux détections magiques basiques. L\'invisibilité peut être maintenue 3 heures par jour. Ne masque pas les sons ni l\'odeur. Permet aussi de voir les créatures invisibles. Refroidit légèrement le doigt.', 1450.00, 100, 0.02, 'Ajustable', 'Forêt Noire, Allemagne', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f416e6e6561755f64496e7669736962696c6974652e6a7067, 2.7, 1011, NULL),
-(21, 'Bague de Telepathie', 'Anneau élégant en platine avec un améthyste taillé en forme d\'œil. Permet la communication télépathique dans un rayon de 10 km. Peut lire les pensées de surface avec concentration. Protège l\'esprit contre les intrusions mentales. Le porteur peut partager des images mentales. Chauffe légèrement lors d\'utilisation intense.', 1890.00, 100, 0.03, 'Ajustable', 'Delphes, Grèce', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f42616775655f64655f54656c657061746869652e6a7067, 3.0, 1011, NULL),
-(22, 'Anneau du Temps', 'Bague mystérieuse en chronalium, métal temporel gris-bleuté. Serti d\'un fragment de sablier éternel. Permet de ralentir le temps de 50% autour du porteur pendant de courts moments. Peut entrevoir des échos du passé récent (quelques heures). Vieillit physiquement très lentement. Fait tic-tac imperceptiblement. Usage limité pour éviter les paradoxes.', 3670.00, 100, 0.04, 'Ajustable', 'Stonehenge, Angleterre', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f416e6e6561755f64755f54656d70732e6a7067, 2.6, 1011, NULL),
-(23, 'Sceau du Mage', 'Chevalière en or blanc gravée de runes arcaniques complexes. Pierre centrale : alexandrite qui change de couleur selon la magie ambiante. Amplifie la puissance des sorts de 40%. Permet de sceller des contrats magiques inviolables. Stocke un sort d\'urgence préprogrammé. Identifie la nature de la magie environnante.', 2230.00, 100, 0.03, 'Ajustable', 'Tolède, Espagne', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f53636561755f64755f4d6167652e6a7067, 2.8, 1005, NULL),
-(24, 'Collier de Protection', 'Collier en argent consacré serti de sept pierres correspondant aux chakras. Au centre, un pentacle protecteur gravé. Crée un bouclier énergétique invisible contre les malédictions, sorts hostiles et énergies négatives. Prévient automatiquement des dangers imminents par vibration. Purifie l\'aura du porteur.', 780.00, 100, 0.12, '45 cm', 'Salem, États-Unis', 0x696d616765732f42696a6f75785f4d79737469717565732f436f6c6c696572735f456e6368616e74c3a9732f436f6c6c6965725f64655f50726f74656374696f6e2e6a7067, 3.0, 1005, NULL),
-(25, 'Torque du Druide', 'Collier rigide celtique en or torsadé avec terminaisons en forme de têtes de dragons. Porté par les druides de haut rang. Permet de communiquer avec les animaux et plantes. Augmente considérablement les capacités de guérison naturelle. Protège des métamorphoses forcées. Connecte le porteur aux lignes telluriques.', 1340.00, 100, 0.25, 'Ouverture variable', 'Tara, Irlande', 0x696d616765732f42696a6f75785f4d79737469717565732f436f6c6c696572735f456e6368616e74c3a9732f546f727175655f64755f4472756964652e6a7067, 3.3, 1005, NULL),
-(26, 'Pendentif de Vie', 'Pendentif en forme d\'Ankh égyptienne en or et turquoise. Au centre, une perle de phoenix luisant doucement. Régénère lentement les blessures et purifie le sang des toxines. Prolonge l\'espérance de vie naturelle. Peut ressusciter une fois son porteur s\'il meurt (puis le pendentif se brise). Émet une légère chaleur apaisante.', 2890.00, 100, 0.08, '50 cm', 'Louxor, Égypte', 0x696d616765732f42696a6f75785f4d79737469717565732f436f6c6c696572735f456e6368616e74c3a9732f50656e64656e7469665f64655f5669652e6a7067, 2.4, 1005, NULL),
-(27, 'Necronomicon', 'Le livre maudit écrit par l\'Arabe fou Abdul Alhazred. Relié en peau humaine avec des fermoirs en os. Contient les rituels interdits pour invoquer les Anciens Dieux, nécromancie avancée et secrets de l\'au-delà. Les pages semblent vivantes. Lire trop longtemps provoque cauchemars et folie. Murmure dans l\'obscurité. EXTRÊMEMENT DANGEREUX.', 8500.00, 100, 4.50, '35x28 cm', 'Damas, Syrie', 0x696d616765732f4772696d6f697265735f416e6369656e732f4c69767265735f64655f4d616769655f4e6f6972652f4e6563726f6e6f6d69636f6e2e6a7067, 2.0, 1007, NULL),
-(28, 'Livre des Ombres', 'Grimoire personnel d\'une lignée de sorcières remontant au 13ème siècle. Couverture en cuir noir avec pentacle argenté. Contient sorts de protection, malédictions, potions et rituels lunaires. Les sorts s\'écrivent eux-mêmes selon le propriétaire. L\'encre brille faiblement la nuit. Protégé contre la lecture par les non-initiés.', 1670.00, 100, 2.80, '30x22 cm', 'Forêt de Brocéliande, France', 0x696d616765732f4772696d6f697265735f416e6369656e732f4c69767265735f64655f4d616769655f4e6f6972652f4c697672655f6465735f4f6d627265732e6a7067, 3.4, 1007, NULL),
-(29, 'Grimoire des Maledictions', 'Recueil de malédictions compilé par des mages noirs sur trois siècles. Pages en parchemin sombre, encre de sang enchanté. Contient 666 malédictions différentes classées par puissance et domaine. Certaines pages sont scellées avec des avertissements. Toucher certaines malédictions sans protection peut les activer. Émet une aura malveillante palpable.', 2340.00, 100, 3.20, '32x24 cm', 'Château de Vlad, Roumanie', 0x696d616765732f4772696d6f697265735f416e6369656e732f4c69767265735f64655f4d616769655f4e6f6972652f4772696d6f6972655f6465735f4d616c6564696374696f6e732e6a7067, 3.2, 1007, NULL),
-(30, 'Codex du Feu', 'Grimoire élémentaire en pierre de lave polie et métal résistant à la chaleur. Les pages en amiante magique ne brûlent jamais. Contient tous les sorts de pyrokinésie, invocations d\'élémentaires de feu et rituels solaires. Le livre est chaud au toucher (60°C constant). Des flammes dansent parfois sur la couverture. Donne une affinité naturelle avec le feu.', 1450.00, 100, 5.60, '28x20 cm', 'Pompéi, Italie', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64755f4665752e6a7067, 3.1, 1008, NULL),
-(31, 'Codex de l\'Eau', 'Grimoire aquatique dont la couverture est en écailles de dragon marin irisées. Les pages sont imperméables et peuvent être lues sous l\'eau. Contient hydrokinésie, communication avec créatures marines, contrôle des marées et météo. Le livre suinte légèrement d\'humidité. Un petit aquarium vivant est visible entre les pages de garde.', 1280.00, 100, 3.40, '28x20 cm', 'Atlantide, Açores', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64655f6c274561752e6a7067, 3.2, 1008, NULL),
-(32, 'Codex de la Terre', 'Grimoire tellurique avec couverture en pierre vivante recouverte de mousse. Extrêmement lourd mais solide. Pages en feuilles d\'ardoise fine gravées. Contient géomancie, communication avec les esprits de la terre, contrôle de la roche et du métal. Des cristaux poussent lentement sur sa surface. Vibre légèrement lors de tremblements de terre.', 1590.00, 100, 8.90, '28x20 cm', 'Machu Picchu, Pérou', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64655f6c615f54657272652e6a7067, 2.7, 1008, NULL),
-(33, 'Codex de l\'Air', 'Grimoire aérien à la couverture en plumes de phoenix blanches. Étrangement léger, flotte légèrement si lâché. Pages en soie céleste translucide. Contient aérokinésie, vol, contrôle du climat et communication à distance. Les pages tournent toutes seules avec la brise. Émet un doux sifflement mélodieux quand ouvert.', 1180.00, 100, 0.80, '28x20 cm', 'Tibet, Chine', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64655f6c274169722e6a7067, 3.0, 1008, NULL),
-(34, 'Livre des Invocations de glandalf le malheureux', 'Grimoire comique et tragique d\'un mage incompétent légendaire. Contient des sorts d\'invocation... qui tournent toujours mal. Couverture brûlée, tachée et recousue maintes fois. Chaque sort a des notes de bas de page hilarantes expliquant les catastrophes résultantes. Étonnamment, certains sorts fonctionnent... de façon imprévisible. Divertissant mais dangereux.', 450.00, 100, 2.10, '26x18 cm', 'Tour penchée, Italie', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f4c697672655f6465735f496e766f636174696f6e735f64655f676c616e64616c665f6c655f6d616c686575726575782e6a7067, 2.6, 1008, NULL),
-(35, 'Graal Sacre', 'Le Saint Graal, calice ayant contenu le sang du Christ. Coupe en or pur incrusté d\'émeraudes. Toute eau versée dedans devient eau sainte capable de guérir toute maladie. Accorde la vie éternelle à qui boit régulièrement. Émet une aura de paix divine. Brille d\'une lumière dorée en présence des purs de cœur. Inestimable.', 15000.00, 100, 0.60, '15 cm hauteur', 'Rosslyn, Écosse', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f477261616c5f53616372652e6a7067, 2.6, 1009, NULL),
-(36, 'Arche d\'Alliance', 'Coffre sacré recouvert d\'or pur contenant les Tables de la Loi. Surmonté de deux chérubins. Émet un pouvoir divin dévastateur : foudroie les impurs qui la touchent, nivelle les murailles, provoque des fléaux. Protégée par un champ d\'énergie visible. Nécessite une pureté rituelle pour l\'approcher. Le plus puissant artéfact divin connu.', 25000.00, 100, 45.00, '131x79x79 cm', 'Axoum, Éthiopie', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f41726368655f6427416c6c69616e63652e6a7067, 3.1, 1009, NULL),
-(37, 'Sceptre Celeste', 'Sceptre papal forgé dans les Cieux. Bâton en cristal céleste surmonté d\'une croix en diamant pur. Canalise directement le pouvoir divin. Peut bannir démons et créatures impures, bénir des armées entières, guérir en masse. Projette des rayons de lumière sainte. Seul un élu peut le manier sans être consumé.', 8900.00, 100, 2.80, '150 cm', 'Cité du Vatican, Vatican', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f536365707472655f43656c657374652e6a7067, 2.5, 1009, NULL),
-(38, 'Couronne Divine', 'Couronne portée par les rois et reines choisis par les dieux. Or céleste incrusté de 12 pierres précieuses représentant les vertus. Confère sagesse divine, charisme surhumain et légitimité incontestable. Le porteur peut discerner le vrai du faux instantanément. Protège contre la corruption et les complots. Brille selon la vertu du porteur.', 12000.00, 100, 1.20, '25 cm diamètre', 'Aix-la-Chapelle, Allemagne', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f436f75726f6e6e655f446976696e652e6a7067, 3.4, 1009, NULL),
-(39, 'Calice de Resurrection', 'Calice béni par les archanges, forgé dans l\'argent des étoiles. Peut contenir l\'Élixir de Résurrection qui ramène les morts à la vie (une fois par décennie). Les gravures représentent le cycle vie-mort-renaissance. Émet une douce lueur argentée. Doit être utilisé dans les trois jours suivant la mort. Réservé aux âmes méritantes.', 9500.00, 100, 0.85, '20 cm hauteur', 'Mont Athos, Grèce', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f43616c6963655f64655f526573757272656374696f6e2e6a7067, 2.2, 1009, NULL),
-(40, 'Croix de Lumiere', 'Croix en bois de cèdre du Liban superposée d\'argent consacré. Contient un fragment de la Vraie Croix. Repousse vampires, démons et créatures des ténèbres dans un rayon de 20m. Guérit les possessions démoniaques. Émet une lumière sainte visible uniquement par les êtres spirituels. Protège son porteur contre la corruption.', 1890.00, 100, 0.45, '30 cm', 'Jérusalem, Israël', 0x696d616765732f417274c3a966616374735f446976696e732f4f626a6574735f42c3a96e6974732f43726f69785f64655f4c756d696572652e6a7067, 3.8, 1010, NULL),
-(41, 'Encensoir Sacre', 'Encensoir en or fin richement décoré, utilisé lors des plus hautes cérémonies. L\'encens brûlé à l\'intérieur produit une fumée sacrée qui purifie un lieu des influences négatives, bénit les fidèles et permet de percevoir le monde spirituel. Les chaînes en argent sont indestructibles. La fumée forme parfois des formes angéliques.', 2340.00, 100, 1.80, '25 cm + chaînes', 'Basilique Saint-Pierre, Vatican', 0x696d616765732f417274c3a966616374735f446976696e732f4f626a6574735f42c3a96e6974732f456e63656e736f69725f53616372652e6a7067, 3.0, 1010, NULL),
-(42, 'Reliquaire des Saints', 'Coffret en or et cristal contenant les reliques de 12 saints majeurs. Chaque relique confère une bénédiction spécifique : guérison, courage, protection, etc. Le coffret émet une aura de sainteté palpable. Les malades qui le touchent sont soulagés. Gravures détaillées de la vie des saints sur chaque face. Les cristaux brillent selon la relique active.', 5670.00, 100, 3.50, '40x30x20 cm', 'Saint-Jacques-de-Compostelle, Espagne', 0x696d616765732f417274c3a966616374735f446976696e732f4f626a6574735f42c3a96e6974732f52656c697175616972655f6465735f5361696e74732e6a7067, 3.3, 1010, NULL),
-(43, 'Cristal de Feu Primordial', 'Cristal rubis géant extrait du cœur d\'un volcan actif. Chaud au toucher (80°C), pulse comme un cœur vivant. Contient l\'essence pure du feu primordial. Peut déclencher des éruptions volcaniques, créer des murs de flammes ou alimenter des forges magiques éternellement. Éclaire comme une torche vivante. Dangereux à manipuler sans protection.', 3400.00, 100, 2.80, '12x8 cm', 'Kilauea, Hawaï', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f4372697374616c5f64655f4665755f5072696d6f726469616c2e6a7067, 3.7, 1006, NULL),
-(44, 'Gemme de Glace Eternelle', 'Diamant bleu glacé formé dans les profondeurs des glaciers millénaires. Froid intense constant (-100°C), ne fond jamais. Contient l\'essence de l\'hiver éternel. Peut déclencher des blizzards, geler des océans ou créer des forteresses de glace. Entoure d\'un nuage de brume glaciale. Conserve parfaitement tout aliment ou corps.', 3100.00, 100, 1.50, '10x10 cm', 'Antarctique, Pôle Sud', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f47656d6d655f64655f476c6163655f457465726e656c6c652e6a7067, 1.9, 1006, NULL),
-(45, 'Pierre de Foudre', 'Topaze électrique jaune-violet capturant l\'essence d\'un éclair ancestral. Crépite constamment d\'électricité statique. Peut invoquer la foudre, alimenter des machines magiques ou électriques, créer des tempêtes. Éclaire violemment lors d\'orages. Dangereux à toucher sans isolation. Les cheveux du porteur se dressent en permanence.', 2890.00, 100, 0.90, '8x6 cm', 'Mont Olympe, Grèce', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f5069657272655f64655f466f756472652e6a7067, 3.8, 1006, NULL),
-(46, 'Cristal de Terre Mere', 'Émeraude brute géante imprégnée de l\'essence de la Terre-Mère. Vibre au rythme de la planète. Peut provoquer ou arrêter des tremblements de terre, faire pousser la végétation instantanément, communiquer avec l\'esprit de la Terre. Des racines et cristaux minuscules poussent lentement à sa surface. Ancre spirituellement son possesseur.', 3250.00, 100, 4.20, '15x12 cm', 'Forêt Amazonienne, Brésil', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f4372697374616c5f64655f54657272655f4d6572652e6a7067, 3.4, 1006, NULL),
-(47, 'Perle d\'Air Pur', 'Perle parfaite blanc nacré contenant l\'air des sommets célestes. Légère comme une plume, lévite doucement. Permet de respirer n\'importe où (sous l\'eau, espace, gaz toxique). Contrôle les vents et courants aériens. Crée des bulles d\'air pur. Le porteur ne ressent jamais le manque d\'oxygène. Émet un doux sifflement cristallin.', 2670.00, 100, 0.05, '5 cm diamètre', 'Everest, Népal', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f5065726c655f644169725f5075722e6a7067, 2.3, 1006, NULL),
-(48, 'Diamant de Vie', 'Diamant rose parfait concentrant l\'essence de la vie. Pulse d\'une douce lumière rosée. Soigne instantanément toute blessure non-mortelle, neutralise poisons et maladies, régénère membres perdus sur plusieurs jours. Peut ranimer quelqu\'un au bord de la mort. Augmente l\'espérance de vie. Émet une chaleur vitale apaisante.', 8900.00, 100, 0.80, '6x6 cm', 'Mines de Golconde, Inde', 0x696d616765732f43726973746175785f64655f506f75766f69722f506965727265735f5072c3a9636965757365732f4469616d616e745f64655f5669652e6a7067, 3.8, 1004, NULL),
-(49, 'Rubis du Phoenix', 'Rubis flamboyant contenant l\'âme d\'un phoenix. Change de température selon son humeur (froid à brûlant). Confère la résurrection une fois par siècle : le porteur renaît de ses cendres en cas de mort. Immunise contre le feu. Fait vieillir très lentement. Des flammes dansent dans ses profondeurs. Chante doucement au lever du soleil.', 7800.00, 100, 0.65, '7x5 cm', 'Nid du Phoenix, Myanmar', 0x696d616765732f43726973746175785f64655f506f75766f69722f506965727265735f5072c3a9636965757365732f52756269735f64755f50686f656e69782e6a7067, 3.0, 1004, NULL),
-(50, 'Saphir des Profondeurs', 'Saphir bleu océan contenant l\'esprit des abysses. Froid et humide au toucher. Permet de respirer sous l\'eau, communiquer avec les créatures marines, contrôler les courants océaniques. Résiste à toute pression. Révèle les trésors engloutis. Des vagues miniatures se meuvent dans la pierre. Appelle la pluie en cas de besoin.', 6750.00, 100, 0.70, '8x6 cm', 'Fosse des Mariannes, Océan Pacifique', 0x696d616765732f43726973746175785f64655f506f75766f69722f506965727265735f5072c3a9636965757365732f5361706869725f6465735f50726f666f6e64657572732e6a7067, 3.3, 1004, NULL),
-(51, 'Potion de Vie Majeure', 'Fiole de cristal contenant un liquide rouge écarlate luminescent. Élaborée avec sang de licorne, larmes de phoenix et essence de mandragore. Soigne instantanément toutes blessures physiques (sauf membres perdus), neutralise poisons et maladies. Effet immédiat. Goût sucré de fruits d\'été. Une fiole suffit pour sauver une vie. Très demandée.', 450.00, 100, 0.15, '50 ml', 'Apothicaire, Suisse', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f4775c3a97269736f6e2f506f74696f6e5f64655f5669655f4d616a657572652e6a7067, 2.8, 1013, NULL),
-(52, 'Elixir de Regeneration', 'Flacon d\'or contenant un liquide vert émeraude scintillant. Préparé avec sève d\'Arbre-Monde, écailles de salamandre et rosée lunaire. Régénère lentement les membres perdus sur 3 jours, referme les pires cicatrices, restaure organes endommagés. Doit être bu quotidiennement pendant la régénération. Goût amer de plantes médicinales.', 780.00, 100, 0.20, '100 ml', 'Jardin des Guérisseurs, Irlande', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f4775c3a97269736f6e2f456c697869725f64655f526567656e65726174696f6e2e6a7067, 2.8, 1013, 3),
-(53, 'Breuvage de Resurrection', 'Ampoule en platine du plus rare élixir existant. Liquide doré opalescent fait d\'essence d\'ange, larmes divines et poudre de phoenix. Peut ramener un mort à la vie s\'il est mort depuis moins d\'une heure. Usage unique. Extrêmement rare et coûteux. Le revenant perd ses souvenirs des dernières minutes avant sa mort. Goût de miel céleste.', 5500.00, 100, 0.10, '30 ml', 'Monastère Céleste, Tibet', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f4775c3a97269736f6e2f42726575766167655f64655f526573757272656374696f6e2e6a7067, 4.2, 1013, NULL),
-(54, 'Elixir de Force', 'Fiole robuste contenant un liquide rouge sombre épais. Fait de sang de géant, poudre d\'os de dragon et racines de chêne millénaire. Multiplie la force physique par 5 pendant 2 heures. Muscles gonflent visiblement. Permet exploits surhumains (soulever voitures, briser murs). Fatigue intense après effet. Goût métallique puissant.', 320.00, 100, 0.18, '50 ml', 'Forge des Titans, Norvège', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f456c697869725f64655f466f7263652e6a7067, 3.2, 1014, NULL),
-(55, 'Philtre d\'Invisibilite', 'Flacon de verre sombre avec liquide transparent argenté. Distillé de poudre de fée, essence d\'ombre et larmes de fantôme. Rend complètement invisible pendant 1 heure. N\'affecte pas sons ni odeur. Vêtements et objets portés deviennent invisibles aussi. Sensation de froid pendant l\'effet. Goût de brume matinale.', 680.00, 100, 0.12, '40 ml', 'Tour des Ombres, Écosse', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f5068696c7472655f6427496e7669736962696c6974652e6a7067, 2.6, 1014, NULL),
-(56, 'Potion de Sagesse', 'Fiole élégante avec liquide bleu profond parsemé d\'étincelles dorées. Composée d\'encre de poulpe millénaire, essence de hibou et extrait de lotus bleu. Augmente drastiquement intelligence et mémoire pendant 3 heures. Permet de résoudre énigmes complexes, apprendre rapidement. Les yeux brillent d\'une lueur bleue. Goût de menthe et eucalyptus.', 540.00, 100, 0.14, '50 ml', 'Bibliothèque d\'Alexandrie, Égypte', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f506f74696f6e5f64655f536167657373652e6a7067, 2.0, 1014, NULL),
-(57, 'Breuvage de Courage', 'Flacon rouge vif contenant un liquide doré effervescent. Préparé avec cœur de lion, plumes d\'aigle et herbes de bravoure. Élimine toute peur, donne courage absolu pendant 4 heures. Permet d\'affronter n\'importe quelle situation terrifiante. Augmente la détermination. Possibles actions irréfléchies. Goût épicé chaleureux.', 280.00, 100, 0.16, '50 ml', 'Colisée, Italie', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f42726575766167655f64655f436f75726167652e6a7067, 3.2, 1014, NULL),
-(58, 'Potion de Vitesse', 'Fiole aérodynamique avec liquide jaune citron pétillant. Mélange d\'essence de guépard, ailes de faucon broyées et herbe de célérité. Multiplie vitesse de mouvement par 3 pendant 30 minutes. Réflexes surhumains. Le monde semble ralentir autour du buveur. Épuisement modéré après. Goût acidulé énergisant.', 390.00, 100, 0.13, '40 ml', 'Savane du Serengeti, Kenya', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f506f74696f6e5f64655f566974657373652e6a7067, 3.6, 1014, NULL),
-(59, 'Flute du Vent Eternel', 'Flûte traversière en cristal de vent solidifié, transparente et irisée. Fabriquée par les esprits de l\'air. Chaque note jouée contrôle les vents : peut créer brises, bourrasques ou tornades selon la mélodie. Les oiseaux sont attirés par sa musique. Permet de voler brièvement en jouant une certaine mélodie. Son cristallin porte à des kilomètres.', 2100.00, 100, 0.35, '65 cm', 'Monts Célestes, Kazakhstan', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f56656e742f466c7574655f64755f56656e745f457465726e656c2e6a7067, 2.7, 1015, NULL),
-(60, 'Cor de Convocation', 'Cor de guerre en ivoire de mammouth gravé de runes d\'appel. Utilisé autrefois pour convoquer les armées. Un souffle convoque instantanément tous les alliés dans un rayon de 50 km qui l\'entendent. Peut aussi appeler des créatures spécifiques (aigles géants, chevaux mystiques). Son grave porte sur des distances extraordinaires. Insufflé avec puissance, fait trembler la terre.', 1560.00, 100, 2.40, '80 cm', 'Plaines de Rohan, Islande', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f56656e742f436f725f64655f436f6e766f636174696f6e2e6a7067, 3.1, 1015, NULL),
-(61, 'Ocarina du Temps', 'Ocarina bleu céruléen fait de pierre temporelle polie. Chaque mélodie joué manipule le temps : accélérer jour/nuit, téléportation vers lieux visités, ralentir le temps localement. Douze mélodies principales gravées sur un parchemin accompagnateur. Créé par les Sages du Temps. Tintement cristallin unique. Extrêmement puissant et recherché.', 4800.00, 100, 0.25, '15 cm', 'Temple du Temps, Finlande', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f56656e742f4f636172696e615f64755f54656d70732e6a7067, 2.2, 1015, NULL),
-(62, 'Harpe des Anges', 'Harpe majestueuse en bois de cèdre blanc et cordes tissées de rayons lunaires. Chaque note guérit les blessures spirituelles, apaise les tourments, calme la rage. Une mélodie complète peut guérir une foule entière. Les anges pleurent de joie en l\'entendant. Émet une lumière douce quand jouée. Seuls les cœurs purs peuvent en tirer de beaux sons.', 3400.00, 100, 5.80, '180 cm', 'Cathédrale de Chartres, France', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f436f726465732f48617270655f6465735f416e6765732e6a7067, 3.2, 1016, NULL),
-(63, 'Lyre Hypnotique', 'Lyre grecque en bois de laurier doré avec cordes en cheveux de sirène. Toute créature entendant sa musique tombe sous le charme du musicien : hypnose, suggestion, contrôle émotionnel. Peut endormir Cerbère lui-même. Les notes semblent onduler dans l\'air. Dangereux entre de mauvaises mains. Orphée en possédait une similaire.', 2890.00, 100, 1.20, '70 cm', 'Île des Sirènes, Grèce', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f436f726465732f4c7972655f4879706e6f74697175652e6a7067, 2.9, 1016, NULL),
-(64, 'Luth du Barde', 'Luth magnifiquement ouvragé en bois d\'ébène et nacre, cordes d\'argent enchanté. Amplifie le pouvoir de toute musique magique. Les ballades jouées deviennent réalité (invoquer courage, peur, illusions visuelles). Chaque accord résonne avec les émotions des auditeurs. Les bardes légendaires se battaient pour le posséder. Ne se désaccorde jamais.', 1780.00, 100, 2.10, '90 cm', 'Collège des Bardes, Pays de Galles', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f436f726465732f4c7574685f64755f42617264652e6a7067, 3.2, 1016, NULL),
-(65, 'Baguette d\'Etoiles', 'Baguette élancée en bois de sureau blanc, noyau de poussière d\'étoile. L\'extrémité est sertie d\'une minuscule étoile capturée qui scintille doucement. Spécialisée en magie lumineuse et céleste : projectiles stellaires, création de lumière, navigation astrale. Brille comme une étoile en action. Choisit son sorcier. Très rare.', 1890.00, 100, 0.18, '35 cm', 'Observatoire de Tycho, Danemark', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f6445746f696c65732e6a7067, 3.4, 1017, NULL),
-(66, 'Baguette de Sureau', 'La Baguette de la Mort, l\'une des Reliques de la Mort. Bois de sureau ancien, noyau de crin de Sombral. La baguette la plus puissante jamais créée. Invincible en duel, amplifie drastiquement la magie. Loyale seulement au vainqueur de son ancien maître. Maudite - attire la violence. Histoire sanglante. Pour sorciers exceptionnels uniquement.', 8900.00, 100, 0.20, '38 cm', 'Godric\'s Hollow, Angleterre', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f64655f5375726561752e6a7067, 2.4, 1017, NULL),
-(67, 'Baguette de Phoenix', 'Baguette en bois de houx rouge, noyau de plume de phoenix. Extrêmement fidèle à son sorcier. Spécialisée en défense et sorts de protection. Peut ressusciter une fois son porteur en cas de mort (puis perd ce pouvoir). Réagit à la loyauté et au courage. Chaude au toucher. Émet occasionnellement des étincelles dorées.', 2340.00, 100, 0.19, '32 cm', 'Nid du Phoenix, Égypte', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f64655f50686f656e69782e6a7067, 3.7, 1017, NULL),
-(68, 'Baguette de Foudre', 'Baguette en bois pétrifié foudroyé, noyau de nerf de dragon électrique. Électricité statique constante. Spécialisée en sorts électriques : éclairs, chaînes de foudre, boucliers électriques. Crépite durant les orages. Potentiellement dangereuse pour son porteur si mal contrôlée. Laisse une odeur d\'ozone.', 1560.00, 100, 0.22, '34 cm', 'Mont Olympe, Grèce', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f64655f466f756472652e6a7067, 2.0, 1017, NULL),
-(69, 'Sceptre de Pouvoir', 'Sceptre royal en or massif et platine, surmonté d\'un orbe cristallin. Symbole d\'autorité absolue. Augmente le charisme et l\'aura de commandement du porteur. Les ordres donnés en le brandissant sont presque impossibles à refuser. Amplifie les sorts de domination. Gravures de conquêtes glorieuses sur le manche.', 3450.00, 100, 2.80, '120 cm', 'Palais de Versailles, France', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f536365707472655f64655f506f75766f69722e6a7067, 3.1, 1018, NULL),
-(70, 'Sceptre Royal', 'Sceptre cérémoniel incrusté de rubis, émeraudes et saphirs. Transmis de génération en génération dans les lignées royales. Confère légitimité divine au souverain. Renforce les décisions justes, expose les trahisons. Peut projeter un rayon d\'autorité paralysant les rebelles. Symbole vivant du droit de régner.', 2890.00, 100, 2.50, '110 cm', 'Tour de Londres, Angleterre', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f536365707472655f526f79616c2e6a7067, 2.2, 1018, NULL),
-(71, 'Baton de Sagesse', 'Bâton de pouvoir en bois ancien noué naturellement, sommet ornés de cristaux de connaissance. Porté par les conseillers et sages royaux. Améliore drastiquement la mémoire et la réflexion stratégique. Permet de voir les conséquences futures des décisions importantes. Émet une aura de sérénité. Chauffe en présence de mensonges.', 1980.00, 100, 1.60, '180 cm', 'Bibliothèque d\'Alexandrie reconstituée, Égypte', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f4261746f6e5f64655f536167657373652e6a7067, 3.4, 1018, NULL),
-(72, 'Sceptre de Controle', 'Sceptre intimidant en obsidienne noire gravée de runes de domination, surmonté d\'une griffe de dragon tenant un œil de démon. Permet de contrôler mentalement les créatures faibles d\'esprit. Brise la volonté des prisonniers. Amplifie les sorts de contrôle mental. Corrompt lentement son utilisateur. Usage déconseillé par les autorités magiques.', 2670.00, 100, 3.20, '100 cm', 'Château de Dracula, Roumanie', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f536365707472655f64655f436f6e74726f6c652e6a7067, 3.7, 1018, NULL),
-(73, 'Amulette de Protection', 'Médaillon circulaire en argent béni gravé d\'un pentacle protecteur, serti d\'une agate noire. Crée un bouclier invisible contre les attaques magiques basiques, malédictions mineures et mauvais œil. Vibre en présence de danger magique. Doit être rechargée mensuellement lors de la pleine lune. Portée par les aventuriers prudents.', 340.00, 100, 0.08, '5 cm diamètre', 'Salem, États-Unis', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f416d756c657474655f64655f50726f74656374696f6e2e6a7067, 2.1, 1019, NULL),
-(74, 'Talisman de Chance', 'Trèfle à quatre feuilles en jade véritable serti dans l\'or. Augmente significativement la chance du porteur : découvertes fortuites, éviter dangers par hasard, gains inattendus. Les probabilités se plient légèrement en sa faveur. L\'effet est subtil mais réel. Brille faiblement lors de coups de chance. Très recherché par les aventuriers et joueurs.', 890.00, 100, 0.06, '4 cm', 'Dublin, Irlande', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f54616c69736d616e5f64655f4368616e63652e6a7067, 3.8, 1019, NULL),
-(75, 'Medaillon de Guerison', 'Pendentif en forme de caducée en or rose, serti d\'une émeraude de guérison. Accélère naturellement la guérison des blessures (x3), purifie le sang des toxines légères, renforce le système immunitaire. Émet une douce chaleur apaisante. La pierre brille d\'un vert vif en présence de maladies. Populaire chez les clercs et guérisseurs.', 780.00, 100, 0.09, '6 cm', 'Temple d\'Asclépios, Grèce', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f4d656461696c6c6f6e5f64655f4775657269736f6e2e6a7067, 3.0, 1019, NULL),
-(76, 'Pendentif de Force', 'Amulette représentant un poing serré en acier trempé magiquement, chaîne en titane. Augmente la force physique de 50% en permanence (sans effet secondaire). Améliore l\'endurance et la résistance à la fatigue. Les muscles du porteur deviennent plus denses. Pratique pour guerriers et travailleurs de force.', 560.00, 100, 0.12, '5x4 cm', 'Sparte, Grèce', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f50656e64656e7469665f64655f466f7263652e6a7067, 3.4, 1019, NULL),
-(77, 'Charme de Resistance', 'Petit bouclier miniature en mithril gravé de runes défensives. Augmente la résistance à tous types de dégâts élémentaires (feu, glace, foudre, etc.) de 40%. Réduit aussi l\'impact des sorts offensifs. Forme une seconde peau énergétique invisible. Indispensable pour les explorateurs de donjons dangereux.', 670.00, 100, 0.07, '4 cm', 'Forteresse Naine, Allemagne', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f436861726d655f64655f526573697374616e63652e6a7067, 3.1, 1020, NULL),
-(78, 'Talisman du Voyageur', 'Boussole enchantée en bronze antique dans un boîtier protecteur. Pointe toujours vers la destination désirée par le porteur. Ne se perd jamais, trouve toujours un chemin. Protège contre la désorientation magique. Augmente l\'endurance en voyage. Les voyageurs expérimentés ne partent jamais sans. Gravé de cartes anciennes sur le dos.', 520.00, 100, 0.15, '7 cm diamètre', 'Route de la Soie, Ouzbékistan', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f54616c69736d616e5f64755f566f7961676575722e6a7067, 2.8, 1020, NULL),
-(79, 'Amulette des Ombres', 'Camée en onyx noir représentant un corbeau, monture en argent noirci. Permet au porteur de se fondre dans les ombres, réduit drastiquement les bruits de pas, rend la détection difficile. Ne fonctionne que dans la pénombre ou l\'obscurité. Les yeux du corbeau brillent faiblement la nuit. Prisé par les voleurs et espions.', 1120.00, 100, 0.06, '5 cm', 'Venise, Italie', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f416d756c657474655f6465735f4f6d627265732e6a7067, 3.2, 1020, NULL),
-(80, 'Charme de Clairvoyance', 'Œil de cristal enchâssé dans un triangle d\'argent. Développe le sixième sens : prémonitions de danger imminent, intuitions renforcées, capacité de sentir les intentions. Permet occasionnellement de brèves visions du futur proche. Clignote rapidement en cas de danger mortel. Les devins et oracles en portent systématiquement.', 1450.00, 100, 0.05, '4 cm', 'Oracle de Delphes, Grèce', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f436861726d655f64655f436c616972766f79616e63652e6a7067, 2.8, 1020, NULL);
+(1, 'Excalibur', 'Légendaire épée du Roi Arthur, forgée dans l\'île d\'Avalon par la Dame du Lac. Sa lame en acier céleste scintille d\'une lumière divine et peut trancher n\'importe quel métal terrestre. Le pommeau serti de saphirs confère à son porteur une force surhumaine et une protection contre les blessures mortelles. Gravures runiques anciennes sur la garde.', 2850.00, 0, 3.80, '150 cm', 'Royaume-Uni', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f457863616c696275722e6a7067, 2.7, 1101, 2),
+(2, 'Durandal', 'Épée sacrée de Roland, paladin de Charlemagne. Indestructible et bénie par trois saints, elle contient dans son pommeau des reliques sacrées : une dent de Saint Pierre, du sang de Saint Basile et des cheveux de Saint Denis. Sa lame ne s\'émousse jamais et brille d\'un éclat doré au combat. Résiste à toute magie noire.', 1950.00, 50, 4.20, '142 cm', 'France', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f447572616e64616c2e6a7067, 3.1, 1102, 2),
+(3, 'Le baton du druide', 'Bâton ancestral taillé dans le bois du Chêne Millénaire de la forêt de Brocéliande. Orné de cristaux naturels et de symboles celtiques gravés à la main. Canalise l\'énergie de la nature, permet de communiquer avec les esprits des arbres et d\'invoquer des tempêtes. Peut se transformer en serpent de défense si menacé.', 780.00, 55, 1.80, '180 cm', 'France', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f4c655f6261746f6e5f64755f6472756964652e6a7067, 2.9, 1101, NULL),
+(4, 'Lame de Glace', 'Épée forgée dans la glace éternelle du Mont Hverfjall par les géants du Nord. La lame d\'un bleu cristallin reste froide en permanence (-50°C). Chaque coup inflige des dégâts de gel et peut geler instantanément l\'eau. La poignée en os de mammouth est isolée thermiquement. Émet une brume glaciale constante.', 1670.00, 100, 3.20, '135 cm', 'Islande', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f4c616d655f64655f476c6163652e6a7067, 2.7, 1101, NULL),
+(5, 'Epee des Ames Perdues', 'Lame maudite forgée dans les forges des Enfers avec l\'acier des âmes damnées. La lame noire absorbe la lumière et aspire l\'énergie vitale des ennemis pour renforcer son porteur. Des visages tourmentés apparaissent sur le métal au combat. Murmure constamment dans une langue oubliée. Extrêmement dangereuse, réservée aux guerriers expérimentés.', 3200.00, 100, 3.90, '145 cm', 'Roumanie', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f457065655f6465735f416d65735f506572647565732e6a7067, 2.7, 1102, NULL),
+(6, 'Tranchant de Lumiere', 'Épée sacrée bénie par les anges des sept cieux. La lame émet une lumière pure qui repousse les ténèbres et détruit les créatures des ombres. Forgée en or blanc céleste, elle ne pèse presque rien malgré sa solidité. Incapable de blesser les innocents. La lumière s\'intensifie en présence du mal.', 2340.00, 100, 2.40, '138 cm', 'Israël', 0x696d616765732f41726d65735f4cc3a967656e6461697265732fc38970c3a965735f456e6368616e74c3a965732f5472616e6368616e745f64655f4c756d696572652e6a7067, 1.9, 1101, NULL),
+(7, 'Arc de la Lune d\'Argent', 'Arc elfique légendaire sculpté dans le bois lunaire d\'Elvendar. La corde tissée avec des rayons de lune solidifiés ne se rompt jamais. Les flèches tirées laissent une traînée argentée et ignorent l\'armure physique. Frappe silencieusement. Précision parfaite même dans l\'obscurité totale. Brille doucement la nuit.', 1890.00, 100, 1.20, '165 cm', 'Royaume-Uni', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f64655f6c615f4c756e655f6427417267656e742e6a7067, 2.7, 1002, NULL),
+(8, 'Arc du Chasseur Divin', 'Arc composite béni par Artémis elle-même. Fabriqué avec les cornes d\'une licorne divine et du bois de frêne sacré. Les flèches tirées ne ratent jamais leur cible si l\'intention est pure. Peut invoquer des flèches lumineuses infinies. Accorde une vision accrue et permet de traquer n\'importe quelle proie.', 2560.00, 100, 1.50, '170 cm', 'Grèce', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f64755f43686173736575725f446976696e2e6a7067, 2.9, 1002, NULL),
+(9, 'Arc des Vents', 'Arc élémentaire façonné par les esprits du vent dans les nuages des plus hautes montagnes. Les flèches tirées contrôlent les courants d\'air, peuvent changer de trajectoire en plein vol et sont guidées par les vents. Aucune distance n\'est trop grande. Peut créer des tourbillons de vent pour se défendre.', 1430.00, 100, 0.90, '160 cm', 'Népal', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f6465735f56656e74732e6a7067, 2.7, 1002, NULL),
+(10, 'Arc de Feu', 'Arc de guerre nain forgé dans la lave du volcan Etna. Le bois renforcé de métal rouge incandescent est résistant à toute chaleur. Les flèches s\'enflamment automatiquement au tir et explosent à l\'impact. La corde en fils de feu élémentaire brûle sans se consumer. Laisse des empreintes brûlantes au sol.', 1780.00, 100, 2.10, '155 cm', 'Italie', 0x696d616765732f41726d65735f4cc3a967656e6461697265732f417263735f4d79737469717565732f4172635f64655f4665752e6a7067, 2.8, 1002, NULL),
+(11, 'Armure du Dragon Noir', 'Armure complète forgée à partir des écailles du légendaire dragon Svartalfar. Noire comme l\'obsidienne avec des reflets pourpres, elle est pratiquement indestructible. Résiste au feu draconique (1500°C) et aux énergies magiques. Augmente la force du porteur de 300%. Les épaulières sont ornées de cornes de dragon. Émet une aura de terreur.', 4850.00, 100, 35.00, 'Armure complète', 'Norvège', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f41726d7572655f64755f447261676f6e5f4e6f69722e6a7067, 3.2, 1003, NULL),
+(12, 'Harnois de Mithril', 'Armure elfique légendaire en mithril pur, le métal le plus léger et résistant de la Terre du Milieu. Plus résistante que l\'acier mais légère comme une chemise. Scintille de mille feux sous la lune. Immunise contre les poisons et la plupart des sortilèges. Parfaitement silencieuse, ne gêne aucun mouvement. Inestimable et rarissime.', 8900.00, 100, 8.50, 'Armure complète', 'Nouvelle-Zélande', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f4861726e6f69735f64655f4d69746872696c2e6a7067, 2.8, 1003, NULL),
+(13, 'Cuirasse de l\'Archange', 'Armure divine forgée dans les forges célestes par les anges gardiens. En or blanc céleste incrusté de diamants sacrés. Protège non seulement le corps mais aussi l\'âme. Repousse automatiquement les énergies démoniaques et nécromanciennes. Confère la capacité de lévitation courte. Les ailes gravées brillent au combat.', 6750.00, 100, 18.00, 'Armure complète', 'Italie', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f43756972617373655f64655f6c2741726368616e67652e6a7067, 2.4, 1003, NULL),
+(14, 'Armure des Ombres', 'Armure fabriquée avec des ombres solidifiées et de l\'ébonite enchanté par des assassins légendaires. Permet au porteur de se fondre dans n\'importe quelle ombre et de devenir quasi-invisible dans la pénombre. Absorbe les sons. Rend les mouvements fluides et silencieux. La matière vivante semble aspirer la lumière autour d\'elle.', 3420.00, 100, 12.00, 'Armure complète', 'République tchèque', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f41726d7572655f6465735f4f6d627265732e6a7067, 3.7, 1003, NULL),
+(15, 'Plates du Paladin', 'Harnois sacré porté par les paladins de l\'Ordre de la Lumière Éternelle. Acier béni gravé de prières anciennes et symboles saints. Brille d\'une aura dorée en présence du mal. Soigne lentement les blessures du porteur. Augmente la résistance aux malédictions et maladies. Les épaulières arborent le lion héraldique de l\'Ordre.', 3980.00, 100, 28.00, 'Armure complète', 'Royaume-Uni', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f41726d757265735f436f6d706cc3a87465732f506c617465735f64755f50616c6164696e2e6a7067, 2.7, 1003, NULL),
+(16, 'Bouclier de l\'Aube', 'Bouclier circulaire en or massif gravé du symbole du soleil levant. Au centre, un rubis géant capte et amplifie la lumière solaire. Peut projeter des rayons aveuglants ou créer un dôme de lumière protectrice. Réfléchit automatiquement les sorts de ténèbres. Devient incandescent face aux morts-vivants.', 1680.00, 100, 8.50, '90 cm diamètre', 'Égypte', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f426f75636c696572735f4d616769717565732f426f75636c6965725f64655f6c27417562652e6a7067, 3.5, 1021, NULL),
+(17, 'Ecu du Gardien', 'Bouclier rectangulaire massif des anciens gardiens des frontières. Forgé en acier runique titanesque renforcé de magie défensive. Peut s\'étendre magiquement pour protéger plusieurs alliés. Absorbe et stocke l\'énergie des attaques pour la libérer en contre-attaque. Inébranlable, peut servir d\'ancrage.', 2340.00, 100, 22.00, '120x80 cm', 'Royaume-Uni', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f426f75636c696572735f4d616769717565732f4563755f64755f4761726469656e2e6a7067, 3.8, 1021, NULL),
+(18, 'Bouclier des Ancetres', 'Bouclier tribal ancestral transmis depuis 50 générations. Bois de baobab millénaire renforcé de bronze enchanté. Chaque gravure représente un ancêtre héroïque dont l\'esprit veille et protège le porteur. Peut invoquer temporairement l\'avatar d\'un ancêtre guerrier. Immunise contre la peur et le doute.', 890.00, 100, 6.80, '85 cm diamètre', 'Kenya', 0x696d616765732f41726d757265735f456e6368616e74c3a965732f426f75636c696572735f4d616769717565732f426f75636c6965725f6465735f416e6365747265732e6a7067, 3.7, 1021, NULL),
+(19, 'Anneau de Domination', 'L\'Anneau Unique forgé dans les feux du Mont Doom. En or rouge maudit, gravé d\'inscriptions en langue noire qui n\'apparaissent qu\'au feu. Confère un pouvoir immense : contrôle sur les autres anneaux, invisibilité, longévité. Corrompt lentement l\'âme du porteur. Cherche constamment à retourner à son maître obscur. Extrêmement dangereux.', 9999.00, 100, 0.05, 'Ajustable', 'Nouvelle-Zélande', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f416e6e6561755f64655f446f6d696e6174696f6e2e6a7067, 2.8, 1011, NULL),
+(20, 'Anneau d\'Invisibilite', 'Anneau en argent lunaire serti d\'une opale changeante. Rend le porteur complètement invisible à l\'œil nu et aux détections magiques basiques. L\'invisibilité peut être maintenue 3 heures par jour. Ne masque pas les sons ni l\'odeur. Permet aussi de voir les créatures invisibles. Refroidit légèrement le doigt.', 1450.00, 100, 0.02, 'Ajustable', 'Allemagne', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f416e6e6561755f64496e7669736962696c6974652e6a7067, 2.7, 1011, NULL),
+(21, 'Bague de Telepathie', 'Anneau élégant en platine avec un améthyste taillé en forme d\'œil. Permet la communication télépathique dans un rayon de 10 km. Peut lire les pensées de surface avec concentration. Protège l\'esprit contre les intrusions mentales. Le porteur peut partager des images mentales. Chauffe légèrement lors d\'utilisation intense.', 1890.00, 100, 0.03, 'Ajustable', 'Grèce', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f42616775655f64655f54656c657061746869652e6a7067, 3.0, 1011, NULL),
+(22, 'Anneau du Temps', 'Bague mystérieuse en chronalium, métal temporel gris-bleuté. Serti d\'un fragment de sablier éternel. Permet de ralentir le temps de 50% autour du porteur pendant de courts moments. Peut entrevoir des échos du passé récent (quelques heures). Vieillit physiquement très lentement. Fait tic-tac imperceptiblement. Usage limité pour éviter les paradoxes.', 3670.00, 100, 0.04, 'Ajustable', 'Royaume-Uni', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f416e6e6561755f64755f54656d70732e6a7067, 2.6, 1011, NULL),
+(23, 'Sceau du Mage', 'Chevalière en or blanc gravée de runes arcaniques complexes. Pierre centrale : alexandrite qui change de couleur selon la magie ambiante. Amplifie la puissance des sorts de 40%. Permet de sceller des contrats magiques inviolables. Stocke un sort d\'urgence préprogrammé. Identifie la nature de la magie environnante.', 2230.00, 100, 0.03, 'Ajustable', 'Espagne', 0x696d616765732f42696a6f75785f4d79737469717565732f416e6e656175785f64655f506f75766f69722f53636561755f64755f4d6167652e6a7067, 2.8, 1005, NULL),
+(24, 'Collier de Protection', 'Collier en argent consacré serti de sept pierres correspondant aux chakras. Au centre, un pentacle protecteur gravé. Crée un bouclier énergétique invisible contre les malédictions, sorts hostiles et énergies négatives. Prévient automatiquement des dangers imminents par vibration. Purifie l\'aura du porteur.', 780.00, 100, 0.12, '45 cm', 'États-Unis', 0x696d616765732f42696a6f75785f4d79737469717565732f436f6c6c696572735f456e6368616e74c3a9732f436f6c6c6965725f64655f50726f74656374696f6e2e6a7067, 3.0, 1005, NULL),
+(25, 'Torque du Druide', 'Collier rigide celtique en or torsadé avec terminaisons en forme de têtes de dragons. Porté par les druides de haut rang. Permet de communiquer avec les animaux et plantes. Augmente considérablement les capacités de guérison naturelle. Protège des métamorphoses forcées. Connecte le porteur aux lignes telluriques.', 1340.00, 100, 0.25, 'Ouverture variable', 'Irlande', 0x696d616765732f42696a6f75785f4d79737469717565732f436f6c6c696572735f456e6368616e74c3a9732f546f727175655f64755f4472756964652e6a7067, 3.3, 1005, NULL),
+(26, 'Pendentif de Vie', 'Pendentif en forme d\'Ankh égyptienne en or et turquoise. Au centre, une perle de phoenix luisant doucement. Régénère lentement les blessures et purifie le sang des toxines. Prolonge l\'espérance de vie naturelle. Peut ressusciter une fois son porteur s\'il meurt (puis le pendentif se brise). Émet une légère chaleur apaisante.', 2890.00, 100, 0.08, '50 cm', 'Égypte', 0x696d616765732f42696a6f75785f4d79737469717565732f436f6c6c696572735f456e6368616e74c3a9732f50656e64656e7469665f64655f5669652e6a7067, 2.4, 1005, NULL),
+(27, 'Necronomicon', 'Le livre maudit écrit par l\'Arabe fou Abdul Alhazred. Relié en peau humaine avec des fermoirs en os. Contient les rituels interdits pour invoquer les Anciens Dieux, nécromancie avancée et secrets de l\'au-delà. Les pages semblent vivantes. Lire trop longtemps provoque cauchemars et folie. Murmure dans l\'obscurité. EXTRÊMEMENT DANGEREUX.', 8500.00, 100, 4.50, '35x28 cm', 'Syrie', 0x696d616765732f4772696d6f697265735f416e6369656e732f4c69767265735f64655f4d616769655f4e6f6972652f4e6563726f6e6f6d69636f6e2e6a7067, 2.0, 1007, NULL),
+(28, 'Livre des Ombres', 'Grimoire personnel d\'une lignée de sorcières remontant au 13ème siècle. Couverture en cuir noir avec pentacle argenté. Contient sorts de protection, malédictions, potions et rituels lunaires. Les sorts s\'écrivent eux-mêmes selon le propriétaire. L\'encre brille faiblement la nuit. Protégé contre la lecture par les non-initiés.', 1670.00, 100, 2.80, '30x22 cm', 'France', 0x696d616765732f4772696d6f697265735f416e6369656e732f4c69767265735f64655f4d616769655f4e6f6972652f4c697672655f6465735f4f6d627265732e6a7067, 3.4, 1007, NULL),
+(29, 'Grimoire des Maledictions', 'Recueil de malédictions compilé par des mages noirs sur trois siècles. Pages en parchemin sombre, encre de sang enchanté. Contient 666 malédictions différentes classées par puissance et domaine. Certaines pages sont scellées avec des avertissements. Toucher certaines malédictions sans protection peut les activer. Émet une aura malveillante palpable.', 2340.00, 100, 3.20, '32x24 cm', 'Roumanie', 0x696d616765732f4772696d6f697265735f416e6369656e732f4c69767265735f64655f4d616769655f4e6f6972652f4772696d6f6972655f6465735f4d616c6564696374696f6e732e6a7067, 3.2, 1007, NULL),
+(30, 'Codex du Feu', 'Grimoire élémentaire en pierre de lave polie et métal résistant à la chaleur. Les pages en amiante magique ne brûlent jamais. Contient tous les sorts de pyrokinésie, invocations d\'élémentaires de feu et rituels solaires. Le livre est chaud au toucher (60°C constant). Des flammes dansent parfois sur la couverture. Donne une affinité naturelle avec le feu.', 1450.00, 100, 5.60, '28x20 cm', 'Italie', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64755f4665752e6a7067, 3.1, 1008, NULL),
+(31, 'Codex de l\'Eau', 'Grimoire aquatique dont la couverture est en écailles de dragon marin irisées. Les pages sont imperméables et peuvent être lues sous l\'eau. Contient hydrokinésie, communication avec créatures marines, contrôle des marées et météo. Le livre suinte légèrement d\'humidité. Un petit aquarium vivant est visible entre les pages de garde.', 1280.00, 100, 3.40, '28x20 cm', 'Espagne', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64655f6c274561752e6a7067, 3.2, 1008, NULL),
+(32, 'Codex de la Terre', 'Grimoire tellurique avec couverture en pierre vivante recouverte de mousse. Extrêmement lourd mais solide. Pages en feuilles d\'ardoise fine gravées. Contient géomancie, communication avec les esprits de la terre, contrôle de la roche et du métal. Des cristaux poussent lentement sur sa surface. Vibre légèrement lors de tremblements de terre.', 1590.00, 100, 8.90, '28x20 cm', 'Pérou', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64655f6c615f54657272652e6a7067, 2.7, 1008, NULL),
+(33, 'Codex de l\'Air', 'Grimoire aérien à la couverture en plumes de phoenix blanches. Étrangement léger, flotte légèrement si lâché. Pages en soie céleste translucide. Contient aérokinésie, vol, contrôle du climat et communication à distance. Les pages tournent toutes seules avec la brise. Émet un doux sifflement mélodieux quand ouvert.', 1180.00, 100, 0.80, '28x20 cm', 'Chine', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f436f6465785f64655f6c274169722e6a7067, 3.0, 1008, NULL),
+(34, 'Livre des Invocations de glandalf le malheureux', 'Grimoire comique et tragique d\'un mage incompétent légendaire. Contient des sorts d\'invocation... qui tournent toujours mal. Couverture brûlée, tachée et recousue maintes fois. Chaque sort a des notes de bas de page hilarantes expliquant les catastrophes résultantes. Étonnamment, certains sorts fonctionnent... de façon imprévisible. Divertissant mais dangereux.', 450.00, 100, 2.10, '26x18 cm', 'Italie', 0x696d616765732f4772696d6f697265735f416e6369656e732f436f6465785fc3896cc3a96d656e7461697265732f4c697672655f6465735f496e766f636174696f6e735f64655f676c616e64616c665f6c655f6d616c686575726575782e6a7067, 2.6, 1008, NULL),
+(35, 'Graal Sacre', 'Le Saint Graal, calice ayant contenu le sang du Christ. Coupe en or pur incrusté d\'émeraudes. Toute eau versée dedans devient eau sainte capable de guérir toute maladie. Accorde la vie éternelle à qui boit régulièrement. Émet une aura de paix divine. Brille d\'une lumière dorée en présence des purs de cœur. Inestimable.', 15000.00, 100, 0.60, '15 cm hauteur', 'Royaume-Uni', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f477261616c5f53616372652e6a7067, 2.6, 1009, NULL),
+(36, 'Arche d\'Alliance', 'Coffre sacré recouvert d\'or pur contenant les Tables de la Loi. Surmonté de deux chérubins. Émet un pouvoir divin dévastateur : foudroie les impurs qui la touchent, nivelle les murailles, provoque des fléaux. Protégée par un champ d\'énergie visible. Nécessite une pureté rituelle pour l\'approcher. Le plus puissant artéfact divin connu.', 25000.00, 100, 45.00, '131x79x79 cm', 'Éthiopie', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f41726368655f6427416c6c69616e63652e6a7067, 3.1, 1009, NULL),
+(37, 'Sceptre Celeste', 'Sceptre papal forgé dans les Cieux. Bâton en cristal céleste surmonté d\'une croix en diamant pur. Canalise directement le pouvoir divin. Peut bannir démons et créatures impures, bénir des armées entières, guérir en masse. Projette des rayons de lumière sainte. Seul un élu peut le manier sans être consumé.', 8900.00, 100, 2.80, '150 cm', 'Vatican', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f536365707472655f43656c657374652e6a7067, 2.5, 1009, NULL),
+(38, 'Couronne Divine', 'Couronne portée par les rois et reines choisis par les dieux. Or céleste incrusté de 12 pierres précieuses représentant les vertus. Confère sagesse divine, charisme surhumain et légitimité incontestable. Le porteur peut discerner le vrai du faux instantanément. Protège contre la corruption et les complots. Brille selon la vertu du porteur.', 12000.00, 100, 1.20, '25 cm diamètre', 'Allemagne', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f436f75726f6e6e655f446976696e652e6a7067, 3.4, 1009, NULL),
+(39, 'Calice de Resurrection', 'Calice béni par les archanges, forgé dans l\'argent des étoiles. Peut contenir l\'Élixir de Résurrection qui ramène les morts à la vie (une fois par décennie). Les gravures représentent le cycle vie-mort-renaissance. Émet une douce lueur argentée. Doit être utilisé dans les trois jours suivant la mort. Réservé aux âmes méritantes.', 9500.00, 100, 0.85, '20 cm hauteur', 'Grèce', 0x696d616765732f417274c3a966616374735f446976696e732f52656c69717565735f53616372c3a965732f43616c6963655f64655f526573757272656374696f6e2e6a7067, 2.2, 1009, NULL),
+(40, 'Croix de Lumiere', 'Croix en bois de cèdre du Liban superposée d\'argent consacré. Contient un fragment de la Vraie Croix. Repousse vampires, démons et créatures des ténèbres dans un rayon de 20m. Guérit les possessions démoniaques. Émet une lumière sainte visible uniquement par les êtres spirituels. Protège son porteur contre la corruption.', 1890.00, 100, 0.45, '30 cm', 'Israël', 0x696d616765732f417274c3a966616374735f446976696e732f4f626a6574735f42c3a96e6974732f43726f69785f64655f4c756d696572652e6a7067, 3.8, 1010, NULL),
+(41, 'Encensoir Sacre', 'Encensoir en or fin richement décoré, utilisé lors des plus hautes cérémonies. L\'encens brûlé à l\'intérieur produit une fumée sacrée qui purifie un lieu des influences négatives, bénit les fidèles et permet de percevoir le monde spirituel. Les chaînes en argent sont indestructibles. La fumée forme parfois des formes angéliques.', 2340.00, 100, 1.80, '25 cm + chaînes', 'Vatican', 0x696d616765732f417274c3a966616374735f446976696e732f4f626a6574735f42c3a96e6974732f456e63656e736f69725f53616372652e6a7067, 3.0, 1010, NULL),
+(42, 'Reliquaire des Saints', 'Coffret en or et cristal contenant les reliques de 12 saints majeurs. Chaque relique confère une bénédiction spécifique : guérison, courage, protection, etc. Le coffret émet une aura de sainteté palpable. Les malades qui le touchent sont soulagés. Gravures détaillées de la vie des saints sur chaque face. Les cristaux brillent selon la relique active.', 5670.00, 100, 3.50, '40x30x20 cm', 'Espagne', 0x696d616765732f417274c3a966616374735f446976696e732f4f626a6574735f42c3a96e6974732f52656c697175616972655f6465735f5361696e74732e6a7067, 3.3, 1010, NULL),
+(43, 'Cristal de Feu Primordial', 'Cristal rubis géant extrait du cœur d\'un volcan actif. Chaud au toucher (80°C), pulse comme un cœur vivant. Contient l\'essence pure du feu primordial. Peut déclencher des éruptions volcaniques, créer des murs de flammes ou alimenter des forges magiques éternellement. Éclaire comme une torche vivante. Dangereux à manipuler sans protection.', 3400.00, 100, 2.80, '12x8 cm', 'Hawaï', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f4372697374616c5f64655f4665755f5072696d6f726469616c2e6a7067, 3.7, 1006, NULL),
+(44, 'Gemme de Glace Eternelle', 'Diamant bleu glacé formé dans les profondeurs des glaciers millénaires. Froid intense constant (-100°C), ne fond jamais. Contient l\'essence de l\'hiver éternel. Peut déclencher des blizzards, geler des océans ou créer des forteresses de glace. Entoure d\'un nuage de brume glaciale. Conserve parfaitement tout aliment ou corps.', 3100.00, 100, 1.50, '10x10 cm', 'Argentine', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f47656d6d655f64655f476c6163655f457465726e656c6c652e6a7067, 1.9, 1006, NULL),
+(45, 'Pierre de Foudre', 'Topaze électrique jaune-violet capturant l\'essence d\'un éclair ancestral. Crépite constamment d\'électricité statique. Peut invoquer la foudre, alimenter des machines magiques ou électriques, créer des tempêtes. Éclaire violemment lors d\'orages. Dangereux à toucher sans isolation. Les cheveux du porteur se dressent en permanence.', 2890.00, 98, 0.90, '8x6 cm', 'Grèce', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f5069657272655f64655f466f756472652e6a7067, 3.8, 1006, NULL),
+(46, 'Cristal de Terre Mere', 'Émeraude brute géante imprégnée de l\'essence de la Terre-Mère. Vibre au rythme de la planète. Peut provoquer ou arrêter des tremblements de terre, faire pousser la végétation instantanément, communiquer avec l\'esprit de la Terre. Des racines et cristaux minuscules poussent lentement à sa surface. Ancre spirituellement son possesseur.', 3250.00, 100, 4.20, '15x12 cm', 'Brésil', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f4372697374616c5f64655f54657272655f4d6572652e6a7067, 3.4, 1006, NULL),
+(47, 'Perle d\'Air Pur', 'Perle parfaite blanc nacré contenant l\'air des sommets célestes. Légère comme une plume, lévite doucement. Permet de respirer n\'importe où (sous l\'eau, espace, gaz toxique). Contrôle les vents et courants aériens. Crée des bulles d\'air pur. Le porteur ne ressent jamais le manque d\'oxygène. Émet un doux sifflement cristallin.', 2670.00, 100, 0.05, '5 cm diamètre', 'Népal', 0x696d616765732f43726973746175785f64655f506f75766f69722f47656d6d65735fc3896cc3a96d656e7461697265732f5065726c655f644169725f5075722e6a7067, 2.3, 1006, NULL),
+(48, 'Diamant de Vie', 'Diamant rose parfait concentrant l\'essence de la vie. Pulse d\'une douce lumière rosée. Soigne instantanément toute blessure non-mortelle, neutralise poisons et maladies, régénère membres perdus sur plusieurs jours. Peut ranimer quelqu\'un au bord de la mort. Augmente l\'espérance de vie. Émet une chaleur vitale apaisante.', 8900.00, 100, 0.80, '6x6 cm', 'Inde', 0x696d616765732f43726973746175785f64655f506f75766f69722f506965727265735f5072c3a9636965757365732f4469616d616e745f64655f5669652e6a7067, 3.8, 1004, NULL),
+(49, 'Rubis du Phoenix', 'Rubis flamboyant contenant l\'âme d\'un phoenix. Change de température selon son humeur (froid à brûlant). Confère la résurrection une fois par siècle : le porteur renaît de ses cendres en cas de mort. Immunise contre le feu. Fait vieillir très lentement. Des flammes dansent dans ses profondeurs. Chante doucement au lever du soleil.', 7800.00, 100, 0.65, '7x5 cm', 'Myanmar', 0x696d616765732f43726973746175785f64655f506f75766f69722f506965727265735f5072c3a9636965757365732f52756269735f64755f50686f656e69782e6a7067, 3.0, 1004, NULL),
+(50, 'Saphir des Profondeurs', 'Saphir bleu océan contenant l\'esprit des abysses. Froid et humide au toucher. Permet de respirer sous l\'eau, communiquer avec les créatures marines, contrôler les courants océaniques. Résiste à toute pression. Révèle les trésors engloutis. Des vagues miniatures se meuvent dans la pierre. Appelle la pluie en cas de besoin.', 6750.00, 100, 0.70, '8x6 cm', 'Australie', 0x696d616765732f43726973746175785f64655f506f75766f69722f506965727265735f5072c3a9636965757365732f5361706869725f6465735f50726f666f6e64657572732e6a7067, 3.3, 1004, NULL),
+(51, 'Potion de Vie', 'Fiole de cristal contenant un liquide rouge écarlate luminescent. Élaborée avec sang de licorne, larmes de phoenix et essence de mandragore. Soigne instantanément toutes blessures physiques (sauf membres perdus), neutralise poisons et maladies. Effet immédiat. Goût sucré de fruits d\'été. Une fiole suffit pour sauver une vie. Très demandée.', 450.00, 100, 0.15, '50 ml', 'Suisse', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f4775c3a97269736f6e2f506f74696f6e5f64655f5669655f4d616a657572652e6a7067, 2.8, 1013, NULL),
+(52, 'Elixir de Regeneration', 'Flacon d\'or contenant un liquide vert émeraude scintillant. Préparé avec sève d\'Arbre-Monde, écailles de salamandre et rosée lunaire. Régénère lentement les membres perdus sur 3 jours, referme les pires cicatrices, restaure organes endommagés. Doit être bu quotidiennement pendant la régénération. Goût amer de plantes médicinales.', 780.00, 100, 0.20, '100 ml', 'Irlande', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f4775c3a97269736f6e2f456c697869725f64655f526567656e65726174696f6e2e6a7067, 2.8, 1013, 3),
+(53, 'Breuvage de Resurrection', 'Ampoule en platine du plus rare élixir existant. Liquide doré opalescent fait d\'essence d\'ange, larmes divines et poudre de phoenix. Peut ramener un mort à la vie s\'il est mort depuis moins d\'une heure. Usage unique. Extrêmement rare et coûteux. Le revenant perd ses souvenirs des dernières minutes avant sa mort. Goût de miel céleste.', 5500.00, 100, 0.10, '30 ml', 'Chine', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f4775c3a97269736f6e2f42726575766167655f64655f526573757272656374696f6e2e6a7067, 4.2, 1013, NULL),
+(54, 'Elixir de Force', 'Fiole robuste contenant un liquide rouge sombre épais. Fait de sang de géant, poudre d\'os de dragon et racines de chêne millénaire. Multiplie la force physique par 5 pendant 2 heures. Muscles gonflent visiblement. Permet exploits surhumains (soulever voitures, briser murs). Fatigue intense après effet. Goût métallique puissant.', 320.00, 100, 0.18, '50 ml', 'Norvège', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f456c697869725f64655f466f7263652e6a7067, 3.2, 1014, NULL),
+(55, 'Philtre d\'Invisibilite', 'Flacon de verre sombre avec liquide transparent argenté. Distillé de poudre de fée, essence d\'ombre et larmes de fantôme. Rend complètement invisible pendant 1 heure. N\'affecte pas sons ni odeur. Vêtements et objets portés deviennent invisibles aussi. Sensation de froid pendant l\'effet. Goût de brume matinale.', 680.00, 100, 0.12, '40 ml', 'Royaume-Uni', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f5068696c7472655f6427496e7669736962696c6974652e6a7067, 2.6, 1014, NULL),
+(56, 'Potion de Sagesse', 'Fiole élégante avec liquide bleu profond parsemé d\'étincelles dorées. Composée d\'encre de poulpe millénaire, essence de hibou et extrait de lotus bleu. Augmente drastiquement intelligence et mémoire pendant 3 heures. Permet de résoudre énigmes complexes, apprendre rapidement. Les yeux brillent d\'une lueur bleue. Goût de menthe et eucalyptus.', 540.00, 100, 0.14, '50 ml', 'Égypte', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f506f74696f6e5f64655f536167657373652e6a7067, 2.0, 1014, NULL),
+(57, 'Breuvage de Courage', 'Flacon rouge vif contenant un liquide doré effervescent. Préparé avec cœur de lion, plumes d\'aigle et herbes de bravoure. Élimine toute peur, donne courage absolu pendant 4 heures. Permet d\'affronter n\'importe quelle situation terrifiante. Augmente la détermination. Possibles actions irréfléchies. Goût épicé chaleureux.', 280.00, 100, 0.16, '50 ml', 'Italie', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f42726575766167655f64655f436f75726167652e6a7067, 3.2, 1014, NULL),
+(58, 'Potion de Vitesse', 'Fiole aérodynamique avec liquide jaune citron pétillant. Mélange d\'essence de guépard, ailes de faucon broyées et herbe de célérité. Multiplie vitesse de mouvement par 3 pendant 30 minutes. Réflexes surhumains. Le monde semble ralentir autour du buveur. Épuisement modéré après. Goût acidulé énergisant.', 390.00, 100, 0.13, '40 ml', 'Kenya', 0x696d616765732f506f74696f6e735f65745fc3896c69786972732f506f74696f6e735f64655f506f75766f69722f506f74696f6e5f64655f566974657373652e6a7067, 3.6, 1014, NULL),
+(59, 'Flute du Vent Eternel', 'Flûte traversière en cristal de vent solidifié, transparente et irisée. Fabriquée par les esprits de l\'air. Chaque note jouée contrôle les vents : peut créer brises, bourrasques ou tornades selon la mélodie. Les oiseaux sont attirés par sa musique. Permet de voler brièvement en jouant une certaine mélodie. Son cristallin porte à des kilomètres.', 2100.00, 100, 0.35, '65 cm', 'Kazakhstan', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f56656e742f466c7574655f64755f56656e745f457465726e656c2e6a7067, 2.7, 1015, NULL),
+(60, 'Cor de Convocation', 'Cor de guerre en ivoire de mammouth gravé de runes d\'appel. Utilisé autrefois pour convoquer les armées. Un souffle convoque instantanément tous les alliés dans un rayon de 50 km qui l\'entendent. Peut aussi appeler des créatures spécifiques (aigles géants, chevaux mystiques). Son grave porte sur des distances extraordinaires. Insufflé avec puissance, fait trembler la terre.', 1560.00, 100, 2.40, '80 cm', 'Islande', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f56656e742f436f725f64655f436f6e766f636174696f6e2e6a7067, 3.1, 1015, NULL),
+(61, 'Ocarina du Temps', 'Ocarina bleu céruléen fait de pierre temporelle polie. Chaque mélodie joué manipule le temps : accélérer jour/nuit, téléportation vers lieux visités, ralentir le temps localement. Douze mélodies principales gravées sur un parchemin accompagnateur. Créé par les Sages du Temps. Tintement cristallin unique. Extrêmement puissant et recherché.', 4800.00, 99, 0.25, '15 cm', 'Finlande', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f56656e742f4f636172696e615f64755f54656d70732e6a7067, 2.2, 1015, NULL),
+(62, 'Harpe des Anges', 'Harpe majestueuse en bois de cèdre blanc et cordes tissées de rayons lunaires. Chaque note guérit les blessures spirituelles, apaise les tourments, calme la rage. Une mélodie complète peut guérir une foule entière. Les anges pleurent de joie en l\'entendant. Émet une lumière douce quand jouée. Seuls les cœurs purs peuvent en tirer de beaux sons.', 3400.00, 100, 5.80, '180 cm', 'France', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f436f726465732f48617270655f6465735f416e6765732e6a7067, 3.2, 1016, NULL),
+(63, 'Lyre Hypnotique', 'Lyre grecque en bois de laurier doré avec cordes en cheveux de sirène. Toute créature entendant sa musique tombe sous le charme du musicien : hypnose, suggestion, contrôle émotionnel. Peut endormir Cerbère lui-même. Les notes semblent onduler dans l\'air. Dangereux entre de mauvaises mains. Orphée en possédait une similaire.', 2890.00, 100, 1.20, '70 cm', 'Grèce', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f436f726465732f4c7972655f4879706e6f74697175652e6a7067, 2.9, 1016, NULL),
+(64, 'Luth du Barde', 'Luth magnifiquement ouvragé en bois d\'ébène et nacre, cordes d\'argent enchanté. Amplifie le pouvoir de toute musique magique. Les ballades jouées deviennent réalité (invoquer courage, peur, illusions visuelles). Chaque accord résonne avec les émotions des auditeurs. Les bardes légendaires se battaient pour le posséder. Ne se désaccorde jamais.', 1780.00, 100, 2.10, '90 cm', 'Royaume-Uni', 0x696d616765732f496e737472756d656e74735f456e6368616e74c3a9732f496e737472756d656e74735f615f436f726465732f4c7574685f64755f42617264652e6a7067, 3.2, 1016, NULL),
+(65, 'Baguette d\'Etoiles', 'Baguette élancée en bois de sureau blanc, noyau de poussière d\'étoile. L\'extrémité est sertie d\'une minuscule étoile capturée qui scintille doucement. Spécialisée en magie lumineuse et céleste : projectiles stellaires, création de lumière, navigation astrale. Brille comme une étoile en action. Choisit son sorcier. Très rare.', 1890.00, 100, 0.18, '35 cm', 'Danemark', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f6445746f696c65732e6a7067, 3.4, 1017, NULL),
+(66, 'Baguette de Sureau', 'La Baguette de la Mort, l\'une des Reliques de la Mort. Bois de sureau ancien, noyau de crin de Sombral. La baguette la plus puissante jamais créée. Invincible en duel, amplifie drastiquement la magie. Loyale seulement au vainqueur de son ancien maître. Maudite - attire la violence. Histoire sanglante. Pour sorciers exceptionnels uniquement.', 8900.00, 100, 0.20, '38 cm', 'Royaume-Uni', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f64655f5375726561752e6a7067, 2.4, 1017, NULL),
+(67, 'Baguette de Phoenix', 'Baguette en bois de houx rouge, noyau de plume de phoenix. Extrêmement fidèle à son sorcier. Spécialisée en défense et sorts de protection. Peut ressusciter une fois son porteur en cas de mort (puis perd ce pouvoir). Réagit à la loyauté et au courage. Chaude au toucher. Émet occasionnellement des étincelles dorées.', 2340.00, 100, 0.19, '32 cm', 'Égypte', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f64655f50686f656e69782e6a7067, 3.7, 1017, NULL),
+(68, 'Baguette de Foudre', 'Baguette en bois pétrifié foudroyé, noyau de nerf de dragon électrique. Électricité statique constante. Spécialisée en sorts électriques : éclairs, chaînes de foudre, boucliers électriques. Crépite durant les orages. Potentiellement dangereuse pour son porteur si mal contrôlée. Laisse une odeur d\'ozone.', 1560.00, 100, 0.22, '34 cm', 'Grèce', 0x696d616765732f4261677565747465735f65745f53636570747265732f4261677565747465735f4d616769717565732f42616775657474655f64655f466f756472652e6a7067, 2.0, 1017, NULL),
+(69, 'Sceptre de Pouvoir', 'Sceptre royal en or massif et platine, surmonté d\'un orbe cristallin. Symbole d\'autorité absolue. Augmente le charisme et l\'aura de commandement du porteur. Les ordres donnés en le brandissant sont presque impossibles à refuser. Amplifie les sorts de domination. Gravures de conquêtes glorieuses sur le manche.', 3450.00, 100, 2.80, '120 cm', 'France', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f536365707472655f64655f506f75766f69722e6a7067, 3.1, 1018, NULL),
+(70, 'Sceptre Royal', 'Sceptre cérémoniel incrusté de rubis, émeraudes et saphirs. Transmis de génération en génération dans les lignées royales. Confère légitimité divine au souverain. Renforce les décisions justes, expose les trahisons. Peut projeter un rayon d\'autorité paralysant les rebelles. Symbole vivant du droit de régner.', 2890.00, 100, 2.50, '110 cm', 'Royaume-Uni', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f536365707472655f526f79616c2e6a7067, 2.2, 1018, NULL),
+(71, 'Baton de Sagesse', 'Bâton de pouvoir en bois ancien noué naturellement, sommet ornés de cristaux de connaissance. Porté par les conseillers et sages royaux. Améliore drastiquement la mémoire et la réflexion stratégique. Permet de voir les conséquences futures des décisions importantes. Émet une aura de sérénité. Chauffe en présence de mensonges.', 1980.00, 100, 1.60, '180 cm', 'Égypte', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f4261746f6e5f64655f536167657373652e6a7067, 3.4, 1018, NULL),
+(72, 'Sceptre de Controle', 'Sceptre intimidant en obsidienne noire gravée de runes de domination, surmonté d\'une griffe de dragon tenant un œil de démon. Permet de contrôler mentalement les créatures faibles d\'esprit. Brise la volonté des prisonniers. Amplifie les sorts de contrôle mental. Corrompt lentement son utilisateur. Usage déconseillé par les autorités magiques.', 2670.00, 100, 3.20, '100 cm', 'Roumanie', 0x696d616765732f4261677565747465735f65745f53636570747265732f53636570747265735f526f796175782f536365707472655f64655f436f6e74726f6c652e6a7067, 3.7, 1018, NULL),
+(73, 'Amulette de Protection', 'Médaillon circulaire en argent béni gravé d\'un pentacle protecteur, serti d\'une agate noire. Crée un bouclier invisible contre les attaques magiques basiques, malédictions mineures et mauvais œil. Vibre en présence de danger magique. Doit être rechargée mensuellement lors de la pleine lune. Portée par les aventuriers prudents.', 340.00, 100, 0.08, '5 cm diamètre', 'États-Unis', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f416d756c657474655f64655f50726f74656374696f6e2e6a7067, 2.1, 1019, NULL),
+(74, 'Talisman de Chance', 'Trèfle à quatre feuilles en jade véritable serti dans l\'or. Augmente significativement la chance du porteur : découvertes fortuites, éviter dangers par hasard, gains inattendus. Les probabilités se plient légèrement en sa faveur. L\'effet est subtil mais réel. Brille faiblement lors de coups de chance. Très recherché par les aventuriers et joueurs.', 890.00, 98, 0.06, '4 cm', 'Irlande', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f54616c69736d616e5f64655f4368616e63652e6a7067, 3.8, 1019, NULL),
+(75, 'Medaillon de Guerison', 'Pendentif en forme de caducée en or rose, serti d\'une émeraude de guérison. Accélère naturellement la guérison des blessures (x3), purifie le sang des toxines légères, renforce le système immunitaire. Émet une douce chaleur apaisante. La pierre brille d\'un vert vif en présence de maladies. Populaire chez les clercs et guérisseurs.', 780.00, 100, 0.09, '6 cm', 'Grèce', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f4d656461696c6c6f6e5f64655f4775657269736f6e2e6a7067, 3.0, 1019, NULL),
+(76, 'Pendentif de Force', 'Amulette représentant un poing serré en acier trempé magiquement, chaîne en titane. Augmente la force physique de 50% en permanence (sans effet secondaire). Améliore l\'endurance et la résistance à la fatigue. Les muscles du porteur deviennent plus denses. Pratique pour guerriers et travailleurs de force.', 560.00, 100, 0.12, '5x4 cm', 'Grèce', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f416d756c65747465735f50726f74c3a9637472696365732f50656e64656e7469665f64655f466f7263652e6a7067, 3.4, 1019, NULL),
+(77, 'Charme de Resistance', 'Petit bouclier miniature en mithril gravé de runes défensives. Augmente la résistance à tous types de dégâts élémentaires (feu, glace, foudre, etc.) de 40%. Réduit aussi l\'impact des sorts offensifs. Forme une seconde peau énergétique invisible. Indispensable pour les explorateurs de donjons dangereux.', 670.00, 100, 0.07, '4 cm', 'Allemagne', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f436861726d655f64655f526573697374616e63652e6a7067, 3.1, 1020, 1),
+(78, 'Talisman du Voyageur', 'Boussole enchantée en bronze antique dans un boîtier protecteur. Pointe toujours vers la destination désirée par le porteur. Ne se perd jamais, trouve toujours un chemin. Protège contre la désorientation magique. Augmente l\'endurance en voyage. Les voyageurs expérimentés ne partent jamais sans. Gravé de cartes anciennes sur le dos.', 520.00, 100, 0.15, '7 cm diamètre', 'Ouzbékistan', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f54616c69736d616e5f64755f566f7961676575722e6a7067, 2.8, 1020, 1),
+(79, 'Amulette des Ombres', 'Camée en onyx noir représentant un corbeau, monture en argent noirci. Permet au porteur de se fondre dans les ombres, réduit drastiquement les bruits de pas, rend la détection difficile. Ne fonctionne que dans la pénombre ou l\'obscurité. Les yeux du corbeau brillent faiblement la nuit. Prisé par les voleurs et espions.', 1120.00, 99, 0.06, '5 cm', 'Italie', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f416d756c657474655f6465735f4f6d627265732e6a7067, 3.2, 1020, 1),
+(80, 'Charme de Clairvoyance', 'Œil de cristal enchâssé dans un triangle d\'argent. Développe le sixième sens : prémonitions de danger imminent, intuitions renforcées, capacité de sentir les intentions. Permet occasionnellement de brèves visions du futur proche. Clignote rapidement en cas de danger mortel. Les devins et oracles en portent systématiquement.', 1450.00, 100, 0.05, '4 cm', 'Grèce', 0x696d616765732f54616c69736d616e735f65745f416d756c65747465732f436861726d65735f4d616769717565732f436861726d655f64655f436c616972766f79616e63652e6a7067, 2.8, 1020, 1);
 
 --
 -- Déclencheurs `PRODUIT`
 --
 DELIMITER $$
-CREATE TRIGGER `trg_update_nouveaute_6derniers` AFTER INSERT ON `PRODUIT` FOR EACH ROW BEGIN
-    DECLARE limit_id BIGINT;
+CREATE TRIGGER `trg_update_nouveaute_6derniers` BEFORE INSERT ON `PRODUIT` FOR EACH ROW BEGIN
+    DECLARE limit_id BIGINT DEFAULT 0;
+    DECLARE nb_produits INT;
 
-    -- 1️ Déterminer le 6e dernier idProduit
-    SELECT idProduit INTO limit_id
-    FROM PRODUIT
-    ORDER BY idProduit DESC
-    LIMIT 1 OFFSET 5;
+    -- Compter le nombre de produits existants
+    SELECT COUNT(*) INTO nb_produits FROM PRODUIT;
 
-    -- 2️ Ajouter le nouveau produit s’il fait partie des 6 derniers
-    IF NEW.idProduit >= limit_id THEN
-        INSERT IGNORE INTO REGROUPEMENT (idProduit, idRegroupement)
-        VALUES (NEW.idProduit, 1); -- 1 = regroupement Nouveauté
+    -- Si on a déjà au moins 6 produits
+    IF nb_produits >= 6 THEN
+        -- Récupérer le 6e dernier produit
+        SELECT idProduit INTO limit_id
+        FROM PRODUIT
+        ORDER BY idProduit DESC
+        LIMIT 1 OFFSET 5;
+
+        -- Si le nouveau produit fait partie des 6 derniers
+        IF NEW.idProduit >= limit_id THEN
+            SET NEW.idRegroupement = 1;
+        END IF;
+    ELSE
+        -- Moins de 6 produits, donc c'est forcément une nouveauté
+        SET NEW.idRegroupement = 1;
     END IF;
-
-    -- 3️ Supprimer tous les anciens produits qui ne font PLUS partie des 6 derniers
-    DELETE FROM REGROUPEMENT
-    WHERE idRegroupement = 1
-      AND idProduit < limit_id;
-
 END
 $$
 DELIMITER ;
@@ -1809,7 +1988,10 @@ INSERT INTO `UTILISATEUR` (`idUser`, `mdpUser`, `emailUser`, `roleUser`, `dateCr
 (53, '$2y$10$nKJgmavesKk91gl/FVkJVOvoBpmC/bVuSIUiHJaT.s11EBCIy0fY.', '456', 'acheteur', '2025-12-12'),
 (54, '$2y$10$ZI8akkrtQR/gKbBESPUwIuxm8ckmE65DqIFyPQBvYeuS3iP67B.WO', 'Duolingo@hotmail.com', 'acheteur', '2025-12-12'),
 (55, '$2y$10$rCwBUyqtUxftaFJzqUotAuUBEUeZy7tDDN5oE/qVHOH.arTXA0Umy', 'Peruere@orange.fr', 'acheteur', '2025-12-12'),
-(56, '$2y$10$bxdQNoZde2fr/FmKWJHL0O0yRQ8NIwrL81zWtSIZ08l1MwjF9LTz2', 'Paradis@gmail.com', 'acheteur', '2025-12-12');
+(56, '$2y$10$bxdQNoZde2fr/FmKWJHL0O0yRQ8NIwrL81zWtSIZ08l1MwjF9LTz2', 'Paradis@gmail.com', 'acheteur', '2025-12-12'),
+(57, '$2y$10$jFoOI5MaIuymZhtz8GG55e5GyqJT90TmnFcXSrFHtONX1ifl5uDUi', 'Testor@mail.fr', 'acheteur', '2025-12-18'),
+(58, '$2y$10$0OURPaAULJ6FbDUvPoi1seLfrfgoJSiPLkf5jpY7ckZ.d6rvPT8yi', 'martinguibert@test.fr', 'acheteur', '2025-12-30'),
+(59, '$2y$10$WAXZTfCxBXMFbefd0QkZ/uLOC/4EK5fR6UR34luDXozXwq1eOBW/S', 'TeryAb@mail.fr', 'acheteur', '2026-01-04');
 
 --
 -- Index pour les tables déchargées
@@ -1925,7 +2107,7 @@ ALTER TABLE `UTILISATEUR` ADD FULLTEXT KEY `roleUser` (`roleUser`);
 -- AUTO_INCREMENT pour la table `CARTE_BANCAIRE`
 --
 ALTER TABLE `CARTE_BANCAIRE`
-  MODIFY `idCarte` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `idCarte` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- Contraintes pour les tables déchargées
@@ -2003,6 +2185,38 @@ ALTER TABLE `PRODUIT`
 ALTER TABLE `PRODUITS_APPARENTES`
   ADD CONSTRAINT `PRODUITS_APPARENTES_ibfk_1` FOREIGN KEY (`idProduit1`) REFERENCES `PRODUIT` (`idProduit`),
   ADD CONSTRAINT `PRODUITS_APPARENTES_ibfk_2` FOREIGN KEY (`idProduit2`) REFERENCES `PRODUIT` (`idProduit`);
+
+DELIMITER $$
+--
+-- Évènements
+--
+CREATE DEFINER=`R2025MYSAE3011`@`%` EVENT `maj_livraison_quotidienne` ON SCHEDULE EVERY 1 DAY STARTS '2026-01-04 07:00:00' ON COMPLETION NOT PRESERVE ENABLE DO BEGIN
+    -- 1. Mettre en cours de livraison si expédié aujourd'hui
+    UPDATE LIVRAISON
+    SET statutLivraison = 'En cours de livraison'
+    WHERE dateExpedition = CURRENT_DATE
+      AND (statutLivraison IS NULL OR statutLivraison <> 'Livré');
+
+    -- 2. Calcul de la date de livraison réelle (théorique) si encore NULL
+    UPDATE LIVRAISON
+    SET dateLivraisonReelle = 
+        CASE 
+            WHEN DAYOFWEEK(dateLivraisonPrevue - INTERVAL 1 DAY) = 1
+                THEN dateLivraisonPrevue + INTERVAL 1 DAY
+            ELSE dateLivraisonPrevue - INTERVAL 1 DAY
+        END
+    WHERE dateLivraisonReelle IS NULL
+      AND (statutLivraison IS NULL OR statutLivraison <> 'Livré');
+
+    -- 3. Si la date réelle est passée ou aujourd'hui → statut = Livré
+    UPDATE LIVRAISON
+    SET statutLivraison = 'Livré'
+    WHERE dateLivraisonReelle IS NOT NULL
+      AND dateLivraisonReelle <= CURRENT_DATE;
+
+END$$
+
+DELIMITER ;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

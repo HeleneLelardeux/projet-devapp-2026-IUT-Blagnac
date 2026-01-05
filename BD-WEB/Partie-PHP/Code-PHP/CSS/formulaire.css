@@ -11,6 +11,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    padding-top: 4%;
 }
 
 .login-container {
@@ -227,4 +228,23 @@ body {
 svg {
     width: 1.25rem;
     height: 1.25rem;
+}
+
+/* Error Message */
+main h2 {
+    font-family: 'Montserrat', sans-serif;
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 500px;
+    margin: 0;
+    padding: 15px 20px;
+    background-color: #f8d7da;
+    color: #000000;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    z-index: 1000;
+    text-align: center;
 }

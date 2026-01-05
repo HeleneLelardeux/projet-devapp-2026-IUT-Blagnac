@@ -23,6 +23,25 @@
     <?php include 'include/header.php'; ?>
     <?php include 'include/connect.inc.php'; ?>
 
+    <!-- Section Regroupement (barre nouveautés, objets de collection, équipements) -->
+    <section class="groupement-section">
+        <div class="groupement-list">
+            <?php
+            // Préparer la requête SQL pour récupérer les regroupements
+            $sql_groupement = "SELECT * FROM REGROUPEMENT";
+            $pdostat_groupement = $conn->prepare($sql_groupement);
+            $pdostat_groupement->execute();
+
+            // Afficher les regroupements dans un menu
+            while ($regroupement = $pdostat_groupement->fetch()) {
+                $idRegroupement = $regroupement['idRegroupement'];
+                $libelleRegroupement = htmlspecialchars($regroupement['libelleRegroup']);
+                echo '<a href="Catalogue.php?idRegroupement=' . $idRegroupement . '" class="groupement-link">' . $libelleRegroupement . '</a>';
+            }
+            ?>
+        </div>
+    </section>
+
     <div class="page-content">
         <?php
             // Récupérer les régions distinctes pour le filtre (toujours disponible)
@@ -139,6 +158,15 @@
                 </div>
 
                 <div class="filter-row buttons">
+                <div class="filter-row">
+                    <label>Type :</label>
+                    <label>
+                        <input type="checkbox" name="type_packs" value="1" id="type_packs" <?php if(isset($_GET['type_packs']) && $_GET['type_packs'] == '1') echo 'checked'; ?>>
+                        Packs
+                    </label>
+                </div>
+                
+                <div class="filter-row buttons">
                     <button type="submit" class="btn-apply">Appliquer</button>
                     <a href="Catalogue.php" class="btn-clear">Réinitialiser</a>
                 </div>
@@ -237,9 +265,19 @@
 
             // Affichage des produits
             $results = $pdostat->fetchAll(PDO::FETCH_ASSOC);
-            echo '<section class="products-section" id="catalogue"><h2>Catalogue</h2><br>';
+            $nbProduits = count($results);
+            // Affichage du nombre de produits trouvés dans le titre principal
+            $nbAffiche = $nbProduits;
+            $mot = 'produit' . ($nbAffiche > 1 ? 's' : '');
+            if (isset($_GET['type_packs']) && $_GET['type_packs'] == '1') {
+                $sqlPacksCount = "SELECT COUNT(*) FROM COMPOSITION_PRODUIT";
+                $nbPacks = $conn->query($sqlPacksCount)->fetchColumn();
+                $nbAffiche = $nbPacks;
+                $mot = 'pack' . ($nbAffiche > 1 ? 's' : '');
+            }
+            echo '<section class="products-section" id="catalogue"><h2>Catalogue (' . $nbAffiche . ' ' . $mot . ')</h2>';
 
-            if (empty($results)) {
+            if (empty($results) && (!isset($_GET['type_packs']) || $_GET['type_packs'] != '1')) {
                 echo '<div class="products-empty" style="padding:20px;text-align:center;">
                         <p>Aucun produit ne correspond aux filtres sélectionnés.</p>
                       </div>';
@@ -282,29 +320,79 @@
                             $stars .= '<span class="star-empty">★</span>';
                         }
                     }
-
-                    echo '
-                        <div class="product-card">
-                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '">
-                                <div class="product-image-wrapper ' . ($stockProduit <= 0 ? 'out-of-stock' : '') . '">
-                                    <img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image">
+                    // Afficher les produits si la checkbox des packs n'est PAS cochée (paramètre absent ou différent de '1')
+                    if (!isset($_GET['type_packs']) || $_GET['type_packs'] != '1') {
+                        echo '
+                            <div class="product-card">
+                                <a href="DetailsProduit.php?idProduit=' . $idProduit . '">
+                                    <div class="product-image-wrapper ' . ($stockProduit <= 0 ? 'out-of-stock' : '') . '">
+                                        <img src="' . $photoProduit . '" alt="Image ' . $libelleProduit . '" class="product-image">
+                                    </div>
+                                </a>
+                                <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
+                                <p class="product-price">' . $prixProduit . ' €</p>
+                                <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
+                                <p class="product-description">' . $descriptionProduit . '</p>
+                                <div class="product-rating">
+                                    ' . $stars . ' (' . ($nbAvis) . ' avis)
                                 </div>
-                            </a>
-                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '"><h3 class="product-name">' . $libelleProduit . '</h3></a>
-                            <p class="product-price">' . $prixProduit . ' €</p>
-                            <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
-                            <p class="product-description">' . $descriptionProduit . '</p>
-                            <div class="product-rating">
-                                ' . $stars . ' (' . ($nbAvis) . ' avis)
-                            </div>
-                            ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
-                                ? ''
-                                : ($stockProduit > 0 
-                                    ? '<a href="GestionPanier.php?idProduit=' . $idProduit . '" class="btn-buy">Acheter</a>' 
-                                    : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
-                            <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
-                        </div>';
+                                ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
+                                    ? ''
+                                    : ($stockProduit > 0 
+                                        ? '<form method="post" action="Panier.php" style="display:inline;margin:0;padding:0;">
+                                                <input type="hidden" name="action" value="ajouter">
+                                                <input type="hidden" name="idProduit" value="' . $idProduit . '">
+                                                <input type="hidden" name="quantite" value="1">
+                                                <button type="submit" class="btn-buy">Acheter</button>
+                                           </form>' 
+                                        : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
+                                <a href="DetailsProduit.php?idProduit=' . $idProduit . '" class="btn-details">Détails</a>
+                            </div>';
+                    }
+    
                 }
+                    if (isset($_GET['type_packs']) && $_GET['type_packs'] == '1') {
+                        // --- AFFICHAGE DES PACKS ---
+                        // Récupérer tous les packs (COMPOSITION_PRODUIT)
+                        $sqlPacks = "SELECT cp.idProduitParent, cp.idProduitEnfant, p1.libelleProduit AS nomParent, p2.libelleProduit AS nomEnfant, p1.prixProduit AS prixParent, p2.prixProduit AS prixEnfant, p1.stockProduit AS stockParent, p2.stockProduit AS stockEnfant
+                                    FROM COMPOSITION_PRODUIT cp
+                                    JOIN PRODUIT p1 ON cp.idProduitParent = p1.idProduit
+                                    JOIN PRODUIT p2 ON cp.idProduitEnfant = p2.idProduit";
+                        $packs = $conn->query($sqlPacks)->fetchAll(PDO::FETCH_ASSOC);
+                        foreach ($packs as $pack) {
+                            $nomPack = 'Pack ' . htmlspecialchars($pack['nomParent']) . ' - ' . htmlspecialchars($pack['nomEnfant']);
+                            $prixPack = ($pack['prixParent'] * 0.95 + $pack['prixEnfant']) * 0.95;
+                            $prixPackAff = number_format($prixPack, 2, ',', ' ');
+                            $stockPack = min($pack['stockParent'], $pack['stockEnfant']);
+                            // Récupérer les images des deux produits du pack
+                            $imgParent = $conn->query("SELECT photoProduit FROM PRODUIT WHERE idProduit = " . intval($pack['idProduitParent']))->fetchColumn();
+                            $imgEnfant = $conn->query("SELECT photoProduit FROM PRODUIT WHERE idProduit = " . intval($pack['idProduitEnfant']))->fetchColumn();
+                            echo '<div class="product-card">';
+                            echo '<div class="pack-images-superpose" style="position:relative;width:180px;height:180px;margin:auto;margin-bottom:10px;">';
+                            echo '<img src="' . htmlspecialchars($imgParent) . '" alt="Image parent" style="width:140px;height:140px;object-fit:cover;position:absolute;left:-30px;top:40px;z-index:1;border-radius:10px;box-shadow:0 2px 8px #0002;border:1px solid #000;">';
+                            echo '<img src="' . htmlspecialchars($imgEnfant) . '" alt="Image enfant" style="width:140px;height:140px;object-fit:cover;position:absolute;left:70px;top:0;z-index:2;border-radius:10px;box-shadow:0 2px 8px #0002;border:1px solid #000;">';
+                            echo '</div>';
+                            echo '<h3 class="product-name">' . $nomPack . '</h3>';
+                            echo '<p class="product-price">' . $prixPackAff . ' €</p>';
+                            // Calcul du prix remisé pour chaque produit (5% de réduction)
+                            $prixParentRemise = round($pack['prixParent'] * 0.95, 2);
+                            $prixEnfantRemise = round($pack['prixEnfant'] * 0.95, 2);
+                            if ($stockPack > 0) {
+                                echo '<form method="post" action="Panier.php" style="display:inline;margin:0;padding:0;">';
+                                echo '<input type="hidden" name="action" value="ajouter_pack">';
+                                echo '<input type="hidden" name="idProduitParent" value="' . $pack['idProduitParent'] . '">';
+                                echo '<input type="hidden" name="idProduitEnfant" value="' . $pack['idProduitEnfant'] . '">';
+                                echo '<input type="hidden" name="nomPack" value="' . htmlspecialchars($nomPack) . '">';
+                                echo '<input type="hidden" name="prixPack" value="' . $prixPack . '">';
+                                echo '<input type="hidden" name="quantite" value="1">';
+                                echo '<button type="submit" class="btn-buy">Acheter le pack</button>';
+                                echo '</form>';
+                            } else {
+                                echo '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>';
+                            }
+                            echo '</div>';
+                        }
+                    }
                 echo '</div>';
             }
             echo '</section>';

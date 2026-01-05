@@ -1,8 +1,19 @@
 /* Contact Page */
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
 .contact-container {
+    flex: 1;
     max-width: 80rem;
     margin: 0 auto;
     padding: 3rem 1rem;
+    width: 100%;
 }
 
 .page-title {

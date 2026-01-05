@@ -79,9 +79,21 @@ Données sécurisées.
 |Fait
 
 |Should
+|US6
+|En tant qu’utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 5 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix.
+|L’utilisateur connecté, après avoir acheté un produit peut lui attribuer une note de 0 à 5. Une seule évaluation par produit et par client mais modifiable. La note moyenne est mise à jour automatiquement sur la fiche produit et est visible sur la page DetailsProduit. L’évaluation est faisable après l’achat sur cette même page à partir du catalogue ou de l'historique de commandes. Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
+|Fait
+
+|Should
 |US7
 |En tant qu'utilisateur, je veux pouvoir ajuster la quantité d’un produit dans mon panier afin de pouvoir commander le nombre exact d’articles que je souhaite. 
 |L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. Le prix total se met à jour automatiquement lorsque la quantité est modifiée. Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
+|Fait
+
+|Must
+|US8
+|En tant qu’utilisateur, je veux pouvoir sélectionner un mode de livraison (à domicile ou en point relais) et fournir mes informations de livraison pour finaliser ma commande.
+|L’utilisateur peut choisir entre différents modes de livraison : à domicile ou en point relais. Selon le mode de livraison, le formulaire demandera l’adresse complète ou moins des informations sur le point relais tel que le code postal. Les informations de livraison doivent être validées avant la confirmation de la commande.
 |Fait
 
 |Must
@@ -178,6 +190,34 @@ Responsive.
 |Site responsive tous écrans.
 |Menu adapté, images correctement redimensionnées, design fluide.
 |Fait
+
+|===
+
+De plus, voici les (users story) pour répondre au RGPD : 
+
+[cols="1,2,3,3,1"]
+|===
+| **Priorité** | **ID** | **User Story** | **Critères d'acceptation** | **État** 
+
+|Must
+|RGPD1
+|Utilisation des cookies sur le site (uniquement nécessaires).
+|Page informative disponible dans le pied de page (Gestion des cookies) concernant l'utilisation des cookies sur le site.
+|Fait
+
+|Must
+|RGPD2
+|Utilisation des données personnelles.
+|Page informative disponible dans le pied de page (Politique de confidentialité) répertoriant toutes les données utilisées dans le site, leurs utilisations et le temps de conservation.
+|Fait
+
+|Must
+|RGPD3
+|Droit d'utilisation du site.
+|Pages informatives disponibles dans le pied de page (Conditions générales & Mentions légales) répertoriant les droits et la responsabilité du client et du site.
+
+Conditions générales | Mentions légales | Politique de confidentialité | Gestion des cookies
+
 
 |===
 
@@ -363,6 +403,7 @@ Pour la partie panier :
 [[Conclusion]]
 == Conclusion
 
-Le site Arcania propose une seconde version fonctionnelle permettant en plus du contenu disponible depuis la v0 du site, la gestion de compte utilisateur entièrement liée avec le back-end, la modification des données personnelles pour les clients et la gestion de l'historique des commandes.
-Mais aussi tout le panneau administrateur avec la gestion ajout, modification et suppression des produits.
-Bien que certaines fonctionnalités comme le mode sombre et le passage de commande ne soient pas encore disponibles, cette V1 constitue une avancée réelle du projet vis-à-vis de la v0.  
+Le site Arcania propose une troisième version fonctionnelle permettant en plus du contenu disponible depuis la v0 et v1 du site, le passage des commandes avec différents types de produits et le suivi de ces dernières, la possibilité de noter un produit, modifier son avis et même de le supprimer.
+De plus, l'ajout de pages informatives afin d'aider les clients qui souhaitent avoir plus d'informations sur l'utilisation de leurs données (respect RGPD).
+Mais aussi une refonte complète du panneau administrateur avec l'ajout d'autres administrateurs et la possibilité de faire un restockage (réapprovisionnement) rapide des produits.
+Bien que le mode sombre ne soit pas encore disponible, cette V2 constitue une avancée réelle et proche du produit final pour ce projet vis-à-vis de la v1.  

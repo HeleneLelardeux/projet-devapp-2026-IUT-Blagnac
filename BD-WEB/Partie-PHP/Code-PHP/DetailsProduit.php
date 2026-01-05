@@ -2,43 +2,58 @@
 session_start();
 include 'include/connect.inc.php'; // Inclure le fichier de connexion à la base de données
 
-// Traitement du POST pour l'ajout d'avis
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter_avis']) && isset($_GET['idProduit'])) {
-    $idProduit = (int)$_GET['idProduit'];
-    $note = isset($_POST['note']) ? (int)$_POST['note'] : 0;
-    $commentaire = isset($_POST['commentaire']) ? trim($_POST['commentaire']) : '';
-    
-    // Récupérer l'idClient
-    if (isset($_SESSION['nom'])) {
-        $emailUser = $_SESSION['nom'];
-        $sqlIdClient = "SELECT idClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
-        $stmtIdClient = $conn->prepare($sqlIdClient);
-        $stmtIdClient->execute([':emailUser' => $emailUser]);
-        $resultIdClient = $stmtIdClient->fetch(PDO::FETCH_ASSOC);
+// Traitement du POST pour l'ajout ou la modification d'avis
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['idProduit'])) {
+    if (isset($_POST['ajouter_avis']) || isset($_POST['modifier_avis'])) {
+        $idProduit = (int)$_GET['idProduit'];
+        $note = isset($_POST['note']) ? (int)$_POST['note'] : 0;
+        $commentaire = isset($_POST['commentaire']) ? trim($_POST['commentaire']) : '';
         
-        if ($resultIdClient) {
-            $idClient = $resultIdClient['idClient'];
+        // Récupérer l'idClient
+        if (isset($_SESSION['nom'])) {
+            $emailUser = $_SESSION['nom'];
+            $sqlIdClient = "SELECT idClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
+            $stmtIdClient = $conn->prepare($sqlIdClient);
+            $stmtIdClient->execute([':emailUser' => $emailUser]);
+            $resultIdClient = $stmtIdClient->fetch(PDO::FETCH_ASSOC);
             
-            // Validation
-            if ($note >= 0 && $note <= 5 && !empty($commentaire)) {
-                try {
-                    // Récupérer le prochain idAvis
-                    $sqlMaxAvis = "SELECT MAX(idAvis) as maxId FROM AVIS";
-                    $stmtMaxAvis = $conn->prepare($sqlMaxAvis);
-                    $stmtMaxAvis->execute();
-                    $resultMaxAvis = $stmtMaxAvis->fetch(PDO::FETCH_ASSOC);
-                    $idAvis = ($resultMaxAvis['maxId'] ?? 0) + 1;
-                    
-                    // Insérer l'avis
-                    $sqlInsertAvis = "INSERT INTO AVIS (idAvis, note, commentaire, dateAvis, idProduit, idClient) VALUES (:idAvis, :note, :commentaire, CURDATE(), :idProduit, :idClient)";
-                    $stmtInsertAvis = $conn->prepare($sqlInsertAvis);
-                    $stmtInsertAvis->execute([':idAvis' => $idAvis, ':note' => $note, ':commentaire' => $commentaire, ':idProduit' => $idProduit, ':idClient' => $idClient]);
-                    
-                    // Redirection HTTP pour éviter la boucle infinie
-                    header("Location: DetailsProduit.php?idProduit=" . $idProduit);
-                    exit;
-                } catch (Exception $e) {
-                    // Erreur capturée, on continue l'affichage de la page
+            if ($resultIdClient) {
+                $idClient = $resultIdClient['idClient'];
+                
+                // Validation
+                if ($note >= 0 && $note <= 5 && !empty($commentaire)) {
+                    try {
+                        // Vérifier si l'avis existe déjà
+                        $sqlCheckAvis = "SELECT idAvis FROM AVIS WHERE idProduit = :idProduit AND idClient = :idClient";
+                        $stmtCheckAvis = $conn->prepare($sqlCheckAvis);
+                        $stmtCheckAvis->execute([':idProduit' => $idProduit, ':idClient' => $idClient]);
+                        $existingAvis = $stmtCheckAvis->fetch(PDO::FETCH_ASSOC);
+                        
+                        if ($existingAvis) {
+                            // Mettre à jour l'avis existant
+                            $idAvis = $existingAvis['idAvis'];
+                            $sqlUpdateAvis = "UPDATE AVIS SET note = :note, commentaire = :commentaire, dateAvis = CURDATE() WHERE idAvis = :idAvis";
+                            $stmtUpdateAvis = $conn->prepare($sqlUpdateAvis);
+                            $stmtUpdateAvis->execute([':note' => $note, ':commentaire' => $commentaire, ':idAvis' => $idAvis]);
+                        } else {
+                            // Insérer un nouvel avis
+                            $sqlMaxAvis = "SELECT MAX(idAvis) as maxId FROM AVIS";
+                            $stmtMaxAvis = $conn->prepare($sqlMaxAvis);
+                            $stmtMaxAvis->execute();
+                            $resultMaxAvis = $stmtMaxAvis->fetch(PDO::FETCH_ASSOC);
+                            $idAvis = ($resultMaxAvis['maxId'] ?? 0) + 1;
+                            
+                            $sqlInsertAvis = "INSERT INTO AVIS (idAvis, note, commentaire, dateAvis, idProduit, idClient) VALUES (:idAvis, :note, :commentaire, CURDATE(), :idProduit, :idClient)";
+                            $stmtInsertAvis = $conn->prepare($sqlInsertAvis);
+                            $stmtInsertAvis->execute([':idAvis' => $idAvis, ':note' => $note, ':commentaire' => $commentaire, ':idProduit' => $idProduit, ':idClient' => $idClient]);
+                        }
+                        
+                        // Redirection HTTP pour éviter la boucle infinie
+                        header("Location: DetailsProduit.php?idProduit=" . $idProduit);
+                        exit;
+                    } catch (Exception $e) {
+                        // Erreur capturée, on continue l'affichage de la page
+                    }
                 }
             }
         }
@@ -98,6 +113,7 @@ if (isset($_GET['idProduit'])) {
 
 // Vérifier si le client a déjà commandé ce produit
 $aCommandeProduit = false;
+$avisExistant = null;
 if (isset($_SESSION['nom'])) {
     $emailUser = $_SESSION['nom'];
     
@@ -118,6 +134,12 @@ if (isset($_SESSION['nom'])) {
         
         if ($resultVerif['count'] > 0) {
             $aCommandeProduit = true;
+            
+            // Vérifier si le client a déjà un avis pour ce produit
+            $sqlAvisExistant = "SELECT * FROM AVIS WHERE idProduit = :idProduit AND idClient = :idClient";
+            $stmtAvisExistant = $conn->prepare($sqlAvisExistant);
+            $stmtAvisExistant->execute([':idProduit' => $idProduit, ':idClient' => $idClient]);
+            $avisExistant = $stmtAvisExistant->fetch(PDO::FETCH_ASSOC);
         }
     }
 } else {
@@ -381,28 +403,36 @@ if (isset($_SESSION['nom'])) {
             
             <?php if ($aCommandeProduit): ?>
                 <div class="review-form" style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
-                    <h4 style="margin-top: 0;">Ajouter votre avis</h4>
+                    <?php if ($avisExistant): ?>
+                        <h4 style="margin-top: 0;">Modifier votre avis</h4>
+                    <?php else: ?>
+                        <h4 style="margin-top: 0;">Ajouter votre avis</h4>
+                    <?php endif; ?>
                     </br>
                     <form method="POST" action="">
                         <div style="margin-bottom: 15px;">
                             <label for="note" style="display: block; margin-bottom: 8px; font-weight: 500;">Note:</label>
                             <select id="note" name="note" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
                                 <option value="">Sélectionner une note</option>
-                                <option value="0">0 - Très mauvais</option>
-                                <option value="1">1 - Mauvais</option>
-                                <option value="2">2 - Moyen</option>
-                                <option value="3">3 - Bon</option>
-                                <option value="4">4 - Très bon</option>
-                                <option value="5">5 - Excellent</option>
+                                <option value="0" <?php echo $avisExistant && $avisExistant['note'] == 0 ? 'selected' : ''; ?>>0 - Très mauvais</option>
+                                <option value="1" <?php echo $avisExistant && $avisExistant['note'] == 1 ? 'selected' : ''; ?>>1 - Mauvais</option>
+                                <option value="2" <?php echo $avisExistant && $avisExistant['note'] == 2 ? 'selected' : ''; ?>>2 - Moyen</option>
+                                <option value="3" <?php echo $avisExistant && $avisExistant['note'] == 3 ? 'selected' : ''; ?>>3 - Bon</option>
+                                <option value="4" <?php echo $avisExistant && $avisExistant['note'] == 4 ? 'selected' : ''; ?>>4 - Très bon</option>
+                                <option value="5" <?php echo $avisExistant && $avisExistant['note'] == 5 ? 'selected' : ''; ?>>5 - Excellent</option>
                             </select>
                         </div>
                         
                         <div style="margin-bottom: 15px;">
                             <label for="commentaire" style="display: block; margin-bottom: 8px; font-weight: 500;">Commentaire:</label>
-                            <textarea id="commentaire" name="commentaire" required placeholder="Partagez votre avis..." style="width: 100%; min-height: 120px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"></textarea>
+                            <textarea id="commentaire" name="commentaire" required placeholder="Partagez votre avis..." style="width: 100%; min-height: 120px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"><?php echo $avisExistant ? htmlspecialchars($avisExistant['commentaire']) : ''; ?></textarea>
                         </div>
                         
-                        <button type="submit" name="ajouter_avis" class="btn-details">Publier mon avis</button>
+                        <?php if ($avisExistant): ?>
+                            <button type="submit" name="modifier_avis" class="btn-details">Mettre à jour mon avis</button>
+                        <?php else: ?>
+                            <button type="submit" name="ajouter_avis" class="btn-details">Publier mon avis</button>
+                        <?php endif; ?>
                     </form>
                 </div>
             <?php endif; ?>

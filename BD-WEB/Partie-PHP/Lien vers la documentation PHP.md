@@ -20,3 +20,15 @@ Ou alors en lien direct dans le repository : [Implémentation Authentification-s
 
 [https://docs.google.com/document/d/1NxDXBWjdqE3A\_cL8MzG3b9U69NVA82ZV7MnMOmOTihc/edit?usp=sharing](https://docs.google.com/document/d/1NxDXBWjdqE3A_cL8MzG3b9U69NVA82ZV7MnMOmOTihc/edit?usp=sharing)
 
+
+
+
+
+
+
+**Lien vers le document " Document de Conception Partie PHP de la semaine 51 (+ extension semaine 1) " :**
+
+
+
+[https://docs.google.com/document/d/1dQZUe14v6Xq9qrhfjwfihenTZlUnqYbbUsH3UIam4Go/edit?usp=sharing](https://docs.google.com/document/d/1dQZUe14v6Xq9qrhfjwfihenTZlUnqYbbUsH3UIam4Go/edit?usp=sharing)
+

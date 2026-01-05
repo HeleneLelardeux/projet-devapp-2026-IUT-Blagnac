@@ -16,7 +16,7 @@
 
         <div class="search-bar">
             <form action="Catalogue.php" method="get" class="search-form">
-                <input type="text" name="q" placeholder="Rechercher..." value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
+                <input type="text" name="q" placeholder="Rechercher un produit..." value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>">
             </form>
         </div>
 

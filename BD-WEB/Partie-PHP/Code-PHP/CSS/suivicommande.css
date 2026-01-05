@@ -1,69 +1,128 @@
-body {
-  font-family: 'Montserrat', sans-serif;
-  background-color: #f5f9ff;
-  color: #333;
+/* ---- TITRE ---- */
+h1 {
+    margin-top: 40px;
+    margin-bottom: 40px;
+    text-align: center;
+    color: #003c82;
+    font-weight: 600;
 }
 
-h2 {
-  text-align: center;
-  margin: 20px 0;
-  color: #004080;
+/* ---- FILTRE ---- */
+.filtre-container {
+    width: 90%;
+    margin: 20px auto 30px auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
 }
 
+.filtre-container label {
+    margin-right: 10px;
+    font-weight: 500;
+    color: #003c82;
+}
+
+.filtre-container select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #bcd4ff;
+    background: #ffffff;
+    color: #003c82;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 60, 130, 0.08);
+    transition: 0.2s ease;
+}
+
+.filtre-container select:hover {
+    border-color: #7bb0ff;
+}
+
+/* ---- CONTENEUR COMMANDES ---- */
 .commandes-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    width: 90%;
+    margin: 20px auto;
 }
 
+/* ---- CARTE HORIZONTALE ---- */
 .commande-card {
-  background: #ffffff;
-  border: 1px solid #cce0ff;
-  border-radius: 10px;
-  width: 320px;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-  transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #d0e3ff;
+    box-shadow: 0 4px 10px rgba(0, 60, 130, 0.08);
+    transition: 0.3s ease;
 }
 
 .commande-card:hover {
-  transform: translateY(-5px);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 60, 130, 0.15);
 }
 
-.commande-header {
-  background: #004080;
-  color: #fff;
-  padding: 10px 15px;
-  border-radius: 10px 10px 0 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* ---- COLONNES ---- */
+.commande-header,
+.commande-body,
+.commande-footer {
+    flex: 1;
+    padding: 10px 20px;
 }
 
 .commande-header h3 {
-  margin: 0;
-  font-size: 18px;
+    margin: 0 0 10px 0;
+    font-size: 1.3em;
+    color: #003c82;
 }
 
-.commande-header .statut {
-  background: #007bff;
-  padding: 5px 10px;
-  border-radius: 5px;
-  font-size: 14px;
+/* ---- STATUT ---- */
+.statut {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9em;
+    display: inline-block;
 }
 
-.commande-body, .commande-footer {
-  padding: 15px;
+/* Couleurs statut */
+.livraison-preparation {
+    background: #e8f1ff;
+    color: #003c82;
+    border: 1px solid #bcd4ff;
 }
 
-.commande-footer {
-  border-top: 1px solid #cce0ff;
-  margin-top: 10px;
+.livraison-expediee {
+    background: #dff7ff;
+    color: #007a9e;
+    border: 1px solid #9be7ff;
 }
 
-.commande-footer .total {
-  color: #004080;
-  font-weight: bold;
-  font-size: 16px;
+.livraison-livree {
+    background: #e3ffe8;
+    color: #0a8a2a;
+    border: 1px solid #9cffb1;
+}
+
+/* ---- TEXTE ---- */
+.commande-body p,
+.commande-footer p {
+    margin: 6px 0;
+    color: #333;
+}
+
+.total {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #003c82;
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 900px) {
+    .commande-card {
+        flex-direction: column;
+    }
 }

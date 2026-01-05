@@ -10,8 +10,9 @@ if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['rol
 
 $message = '';
 $erreur = '';
+$produits = []; // Initialiser la variable
 
-// Gestion du tri
+// Gestion du tri (doit être avant la réutilisation dans le réapprovisionnement)
 $orderBy = isset($_GET['orderBy']) ? $_GET['orderBy'] : 'libelleProduit';
 $orderDir = isset($_GET['orderDir']) ? $_GET['orderDir'] : 'ASC';
 
@@ -24,6 +25,27 @@ if (!in_array($orderBy, $allowedColumns)) {
 // Direction autorisée
 if (!in_array($orderDir, ['ASC', 'DESC'])) {
     $orderDir = 'ASC';
+}
+
+// Gestion du réapprovisionnement automatique
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reaprovisionnement_auto'])) {
+    try {
+        // Appeler la procédure stockée
+        $stmt = $conn->prepare("CALL ReapproStockAuto()");
+        $stmt->execute();
+        
+        // Récupérer le message de résultat (première ligne de résultat)
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($result && isset($result['resultat'])) {
+            $message = $result['resultat'];
+        }
+        
+        // Fermer le cursor pour libérer les résultats en attente
+        $stmt->closeCursor();
+        
+    } catch (PDOException $e) {
+        $erreur = "Erreur lors du réapprovisionnement automatique : " . htmlspecialchars($e->getMessage());
+    }
 }
 
 // Récupérer tous les produits avec tri
@@ -108,150 +130,9 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
     <!-- CSS pour le header -->
     <link rel="stylesheet" href="CSS/header.css">
     
-    <style>
-        .container {
-            max-width: 1200px;
-            margin: 20px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-        }
-        .nav-links {
-            margin-bottom: 20px;
-        }
-        .nav-links a {
-            color: #007bff;
-            text-decoration: none;
-            margin-right: 15px;
-        }
-        .nav-links a:hover {
-            text-decoration: underline;
-        }
-        .message {
-            padding: 10px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-        }
-        .message.success {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .message.error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        .warning-box {
-            background-color: #fff3cd;
-            color: #856404;
-            padding: 15px;
-            border-radius: 4px;
-            border: 1px solid #ffeaa7;
-            margin-bottom: 20px;
-        }
-        .warning-box strong {
-            display: block;
-            margin-bottom: 5px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            table-layout: fixed;
-        }
-        th {
-            background-color: #343a40;
-            color: white;
-            padding: 12px;
-            text-align: left;
-            font-weight: bold;
-            cursor: pointer;
-            user-select: none;
-        }
-        th:nth-child(1) { width: 7%; }  /* ID */
-        th:nth-child(2) { width: 23%; } /* Nom du produit */
-        th:nth-child(3) { width: 12%; } /* Prix */
-        th:nth-child(4) { width: 8%; }  /* Stock */
-        th:nth-child(5) { width: 15%; } /* Région */
-        th:nth-child(6) { width: 15%; } /* Catégorie */
-        th:nth-child(7) { width: 20%; } /* Action */
-        th a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            width: 100%;
-        }
-        th a:hover {
-            background-color: #495057;
-        }
-        th .sort-arrow {
-            font-size: 12px;
-            margin-left: 5px;
-        }
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-        }
-        tr:hover {
-            background-color: #f8f9fa;
-        }
-        .btn-delete {
-            background-color: #dc3545;
-            color: white;
-            padding: 0.5rem 1rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .btn-delete:hover {
-            background-color: #c82333;
-        }
-        .btn-modifier {
-            background-color: #007bff;
-            margin-bottom: 0.5rem;
-            color: white;
-            padding: 0.5rem 1.45rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .btn-modifier:hover {
-            background-color: #0069d9;
-        }
-        .btn-add {
-            background-color: #7FFF00;
-            margin-bottom: 0.5rem;
-            color: white;
-            padding: 0.5rem 2rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            text-decoration: none;
-            display: inline-block;
-        }
-        .btn-add:hover {
-            background-color: #5dc701;
-        }
-        .no-products {
-            text-align: center;
-            padding: 40px;
-            color: #666;
-        }
-        .product-count {
-            color: #666;
-            margin-bottom: 10px;
-            font-style: italic;
-        }
-    </style>
+    <!-- CSS pour la gestion des produits -->
+    <link rel="stylesheet" href="CSS/gestionProduit.css">
+    
 </head>
 <body>
     <?php include 'include/header.php'; ?>
@@ -271,12 +152,17 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
         <?php endif; ?>
 
         <div class="warning-box">
-            <strong>⚠️ Attention !</strong>
+            <strong>Attention !</strong>
             La suppression d'un produit est définitive et ne peut pas être annulée. Assurez-vous que le produit n'est pas lié à des commandes ou d'autres données avant de le supprimer.
         </div>
 
         <?php if (count($produits) > 0): ?>
-            <a href="ajouterProduit.php" class="btn-add">Ajouter un produit</a>
+            <div class="btn-container">
+                <a href="ajouterProduit.php" class="btn-add">Ajouter un produit</a>
+                <form method="POST" action="" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir lancer le réapprovisionnement automatique ?');">
+                    <button type="submit" name="reaprovisionnement_auto" class="btn-reaprovisionnement">Réapprovisionnement auto</button>
+                </form>
+            </div>
             <p class="product-count">Nombre total de produits : <?= count($produits) ?></p>
             
             <table>

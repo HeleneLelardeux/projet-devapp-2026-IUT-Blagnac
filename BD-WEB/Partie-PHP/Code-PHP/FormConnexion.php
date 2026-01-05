@@ -6,15 +6,8 @@ session_start();
 <main role="main" class="col-md-9 ms-sm-auto col-lg-10 px-4">
 
 <?php
-    $accueilDef = "";
-    
     if (isset($_GET['msgErreur']) ) {
-        echo "<br> </br>";
-        echo "<center><h2>".htmlentities($_GET['msgErreur'])."</h2></center>" ; }
-    else { 
-        echo "<h2> <center>";
-        echo $accueilDef;
-        echo "</center> </h2>";
+        echo "<h2>".htmlentities($_GET['msgErreur'])."</h2>";
     }
 ?>
 

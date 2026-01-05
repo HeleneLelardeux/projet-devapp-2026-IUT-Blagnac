@@ -1,3 +1,4 @@
+/* Layout global pour footer collant */
 html, body {
 	height: 100%;
 }
@@ -7,14 +8,17 @@ body {
 	flex-direction: column;
 }
 
+/* Header */
 header {
 	flex-shrink: 0;
 }
 
+/* Contenu principal */
 main, .paypal-container {
 	flex: 1;
 }
 
+/* Footer */
 footer {
 	flex-shrink: 0;
 	margin-top: auto;
@@ -27,6 +31,7 @@ footer {
 	padding: 0 16px;
 }
 
+/* Boîte PayPal */
 .paypal-box {
 	background: #ffffff;
 	border: 1px solid #000000;
@@ -37,6 +42,7 @@ footer {
 	text-align: center;
 }
 
+/* Titre */
 .paypal-title {
 	font-size: 28px;
 	font-weight: 600;
@@ -44,7 +50,7 @@ footer {
 	color: #1f2937;
 }
 
-/* Icône PayPal hehe */
+/* Icône PayPal */
 .paypal-icon {
 	margin-bottom: 20px;
 }
@@ -54,6 +60,7 @@ footer {
 	height: auto;
 }
 
+/* Message */
 .paypal-message {
 	font-size: 16px;
 	color: #6b7280;
@@ -61,6 +68,7 @@ footer {
 	line-height: 1.6;
 }
 
+/* Boîte d'information */
 .info-box {
 	background: #eff6ff;
 	border-left: 4px solid #3b82f6;
@@ -79,7 +87,7 @@ footer {
 	justify-content: center;
 }
 
-/* Boutons des choix */
+/* Bouton de confirmation */
 .btn-confirm {
 	padding: 12px 30px;
 	background: #7cbfda;
@@ -96,6 +104,7 @@ footer {
 	background: #6ba9c7;
 }
 
+/* Bouton d'annulation */
 .btn-cancel {
 	padding: 12px 30px;
 	background: #e5e7eb;

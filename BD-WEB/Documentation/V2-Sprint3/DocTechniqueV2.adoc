@@ -3,7 +3,7 @@
 [cols="1,1", options="header"]
 |===
 | Version | Date
-| V2 | 04 Janvier 2026
+| V2 | 05 Janvier 2026
 |===
 
 *Équipe :* 2B2
@@ -42,30 +42,38 @@ Structure principale :
 [source]
 ----
 Code-PHP/
- ├─ images/
  ├─ CSS/
+ ├─ images/
  ├─ include/
+ ├─ JS/
+ ├─ adressesLivraison.php
+ ├─ ajouterAdministrateur.php
+ ├─ ajouterCategorie.php
  ├─ Catalogue.php
  ├─ Compte.php
+ ├─ ConditionsGenerales.php
  ├─ ConsoleAdmin.php
  ├─ Contact.php
  ├─ Deconnexion.php
  ├─ DetailsProduit.php
  ├─ FormConnexion.php
+ ├─ gestionAdministrateur.php
+ ├─ gestionCategorie.php
+ ├─ GestionCookies.php
+ ├─ GestionPanier.php
+ ├─ gestionProduit.php
+ ├─ index.php
+ ├─ MentionsLegales.php
+ ├─ modifierAdministrateur.php
+ ├─ modifierCategorie.php
+ ├─ modifierProduit.php
+ ├─ modifmdp.php
  ├─ Panier.php
+ ├─ PolitiqueConfidentialite.php
  ├─ Profil.php
  ├─ SuiviCommande.php
  ├─ TraitConnexion.php
- ├─ TraitCreation.php
- ├─ creationCompte.php
- ├─ TraitConnexion.php
- ├─ TraitCreation.php
- ├─ adressesLivraison.php
- ├─ ajouterProduit.php
- ├─ gestionProduit.php
- ├─ index.php
- ├─ modifierProduit.php
- └─ modifmdp.php
+ └─ TraitCreation.php
 
 ----
 

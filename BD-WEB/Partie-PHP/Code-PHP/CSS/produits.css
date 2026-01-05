@@ -175,7 +175,7 @@
     background: #d1d5db;
 }
 
-
+/* Catalogue */
 /* Styles pour la section des filtres */
 .filters-section {
     background-color: #f9f9f9;
@@ -183,7 +183,6 @@
     border-radius: 0.5rem;
     box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.1);
     margin-bottom: 1.25rem;
-    margin-top: 1rem;
 }
 
 .filters-form {
@@ -258,3 +257,31 @@ label {
 .btn-clear:hover {
     background-color: #c82333;
 }
+
+/* Regroupement*/
+.groupement-section {
+    background-color: #373737;
+    padding: 0.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.groupement-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18rem;
+}
+
+.groupement-link {
+    display: inline-block;
+    width: 15.5%;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.groupement-link:hover {
+    color: #4a97c7;
+}
+

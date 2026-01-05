@@ -138,33 +138,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])
 		$stmtInsertPaiement = $conn->prepare($sqlInsertPaiement);
 		$stmtInsertPaiement->execute([':idPaiement' => $idPaiement, ':typePaiement' => ucfirst($modePaiement) === 'Cb' ? 'Carte' : ucfirst($modePaiement), ':montant' => $montantTotal]);
 
-		// Récup le idCommande dans la bd et mettre un + 1 (pour éviter un doublon et tout casser)
-		$sqlMaxCommande = "SELECT MAX(idCommande) as maxId FROM COMMANDE";
-		$stmtMaxCommande = $conn->prepare($sqlMaxCommande);
-		$stmtMaxCommande->execute();
-		$resultMaxCommande = $stmtMaxCommande->fetch(PDO::FETCH_ASSOC);
-		$idCommande = ($resultMaxCommande['maxId'] ?? 0) + 1;
+		// Récup la commande existante "À payé" du client (au lieu de créer une nouvelle)
+		$sqlExistingCommande = "SELECT idCommande FROM COMMANDE WHERE idClient = :idClient AND statutCommande = 'A payé' ORDER BY idCommande DESC LIMIT 1";
+		$stmtExistingCommande = $conn->prepare($sqlExistingCommande);
+		$stmtExistingCommande->execute([':idClient' => $idClient]);
+		$existingCommande = $stmtExistingCommande->fetch(PDO::FETCH_ASSOC);
+		
+		if (!$existingCommande) {
+			throw new Exception('Aucune commande en cours trouvée');
+		}
 
-		// Ajouter la commande dans la bd
-		$sqlInsertCommande = "INSERT INTO COMMANDE (idCommande, dateCommande, statutCommande, modeLivraison, montantHT, montantTVA, montantTotal, tauxTVA, remise, idClient, idPaiement) VALUES (:idCommande, CURDATE(), 'Payé', :modeLivraison, :montantHT, :montantTVA, :montantTotal, 0.20, :remise, :idClient, :idPaiement)";
-		$stmtInsertCommande = $conn->prepare($sqlInsertCommande);
-		$stmtInsertCommande->execute([':idCommande' => $idCommande, ':modeLivraison' => $modeLivraison === 'pointrelais' ? 'Point Relais' : 'Domicile', ':montantHT' => $totalHT, ':montantTVA' => $tvaMontant, ':montantTotal' => $montantTotal, ':remise' => $rabaisPoints, ':idClient' => $idClient, ':idPaiement' => $idPaiement]);
+		$idCommande = (int)$existingCommande['idCommande'];
 
-		// Récup le idLigneCommande dans la bd et mettre un + 1 (pour éviter un doublon et tout casser)
-		$sqlMaxLigneCommande = "SELECT MAX(idLigneCommande) as maxId FROM LIGNE_COMMANDE";
-		$stmtMaxLigneCommande = $conn->prepare($sqlMaxLigneCommande);
-		$stmtMaxLigneCommande->execute();
-		$resultMaxLigneCommande = $stmtMaxLigneCommande->fetch(PDO::FETCH_ASSOC);
-		$idLigneCommande = ($resultMaxLigneCommande['maxId'] ?? 0) + 1;
+		// Mettre à jour la commande existante
+		$sqlUpdateCommande = "UPDATE COMMANDE SET dateCommande = CURDATE(), statutCommande = 'Payé', modeLivraison = :modeLivraison, montantHT = :montantHT, montantTVA = :montantTVA, montantTotal = :montantTotal, tauxTVA = 0.20, remise = :remise, idPaiement = :idPaiement WHERE idCommande = :idCommande";
+		$stmtUpdateCommande = $conn->prepare($sqlUpdateCommande);
+		$stmtUpdateCommande->execute([':modeLivraison' => $modeLivraison === 'pointrelais' ? 'Point Relais' : 'Domicile', ':montantHT' => $totalHT, ':montantTVA' => $tvaMontant, ':montantTotal' => $montantTotal, ':remise' => $rabaisPoints, ':idCommande' => $idCommande, ':idPaiement' => $idPaiement]);
 
-		// Créer les lignes de commande dans la bd
-		$sqlInsertLigneCommande = "INSERT INTO LIGNE_COMMANDE (idLigneCommande, quantite, prixUnitaire, sousTotal, idCommande, idProduit) VALUES (:idLigneCommande, :quantite, :prixUnitaire, :sousTotal, :idCommande, :idProduit)";
-		$stmtInsertLigneCommande = $conn->prepare($sqlInsertLigneCommande);
+		// Retirer les produits du stock
+		$sqlLignesCommande = "SELECT idProduit, quantite FROM LIGNE_COMMANDE WHERE idCommande = :idCommande";
+		$stmtLignesCommande = $conn->prepare($sqlLignesCommande);
+		$stmtLignesCommande->execute([':idCommande' => $idCommande]);
+		$lignesCommande = $stmtLignesCommande->fetchAll(PDO::FETCH_ASSOC);
 
-		foreach ($_SESSION['panier'] as $idProduit => $item) {
-			$sousTotal = $item['quantite'] * $item['prixProduit'];
-			$stmtInsertLigneCommande->execute([ ':idLigneCommande' => $idLigneCommande, ':quantite' => $item['quantite'], ':prixUnitaire' => $item['prixProduit'], ':sousTotal' => $sousTotal, ':idCommande' => $idCommande, ':idProduit' => $idProduit ]);
-			$idLigneCommande++;
+		foreach ($lignesCommande as $ligne) {
+			$sqlUpdateStock = "UPDATE PRODUIT SET stockProduit = stockProduit - :quantite WHERE idProduit = :idProduit";
+			$stmtUpdateStock = $conn->prepare($sqlUpdateStock);
+			$stmtUpdateStock->execute([':quantite' => $ligne['quantite'], ':idProduit' => $ligne['idProduit']]);
 		}
 
 		// Mettre à jour les points de fidélité (absolute cinema)
@@ -523,11 +523,11 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Numéro</label>
-											<input type="text" id="dom-num" placeholder="123">
+											<input type="text" id="dom-num" placeholder="789">
 										</div>
 										<div class="form-group">
 											<label>Voie</label>
-											<input type="text" id="dom-voie" placeholder="Rue de la Paix">
+											<input type="text" id="dom-voie" placeholder="Rue de la Ruine">
 										</div>
 									</div>
 									<div class="form-group">
@@ -537,11 +537,11 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Code postal</label>
-											<input type="text" id="dom-codepostal" placeholder="75000">
+											<input type="text" id="dom-codepostal" placeholder="31000">
 										</div>
 										<div class="form-group">
 											<label>Ville</label>
-											<input type="text" id="dom-ville" placeholder="Paris">
+											<input type="text" id="dom-ville" placeholder="Toulouse">
 										</div>
 									</div>
 									<button type="button" class="btn-ajouter-adresse" data-type="domicile">Ajouter cette adresse</button>
@@ -563,26 +563,26 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 								<div id="form-pointrelais" class="form-adresse" style="display: none;">
 									<div class="form-group">
 										<label>Nom du Point Relais</label>
-										<input type="text" id="pr-pointrelais" placeholder="Relais Colis - Paris">
+										<input type="text" id="pr-pointrelais" placeholder="Relais Colis - Toulouse">
 									</div>
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Numéro</label>
-											<input type="text" id="pr-num" placeholder="123">
+											<input type="text" id="pr-num" placeholder="789">
 										</div>
 										<div class="form-group">
 											<label>Voie</label>
-											<input type="text" id="pr-voie" placeholder="Rue de la Paix">
+											<input type="text" id="pr-voie" placeholder="Rue de la Ruine">
 										</div>
 									</div>
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Code postal</label>
-											<input type="text" id="pr-codepostal" placeholder="75000">
+											<input type="text" id="pr-codepostal" placeholder="31000">
 										</div>
 										<div class="form-group">
 											<label>Ville</label>
-											<input type="text" id="pr-ville" placeholder="Paris">
+											<input type="text" id="pr-ville" placeholder="Toulouse">
 										</div>
 									</div>
 									<button type="button" class="btn-ajouter-adresse" data-type="relais">Ajouter cette adresse</button>
