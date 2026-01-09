@@ -241,6 +241,16 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 | link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/ReleaseV1[Release v1]
 |
 
+| 07/01
+| ODJ 4
+| link:Reunions/ODJ4.pdf[Lien vers ODJ 4] 
+|
+
+| 08/01
+| CR 4
+| link:Reunions/CR4.pdf[Lien vers CR 4] 
+|
+
 | 11/01 
 | Doc Util V2 
 | 
