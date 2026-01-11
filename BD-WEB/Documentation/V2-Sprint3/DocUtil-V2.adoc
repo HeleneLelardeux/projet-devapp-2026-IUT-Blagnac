@@ -285,6 +285,7 @@ Ce document guide l’utilisateur dans la prise en main du site.
 
 * Un accès Internet  
 * Un navigateur moderne (Chrome, Firefox, Edge…)  
+* Il faut être sur le serveur de l’IUT de Blagnac ou se connecter sur le VPN lié au réseau de l’IUT pour pouvoir accédder au site.
 * Facultatif : compte utilisateur Arcania  
 
 [[Connex]]
