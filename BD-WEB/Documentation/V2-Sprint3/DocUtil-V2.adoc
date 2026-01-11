@@ -32,7 +32,7 @@
 ** <<deconnexion, 4.06 – Déconnexion>>
 ** <<catalogue, 4.07 – Consulter le catalogue>>
 ** <<detailsProduit, 4.08 – Détails d’un produit>>
-** <<commandeGestion, 4.09 - Gestion des commandes>>
+** <<GestPanier, 4.09 - Gestion du panier>>
 ** <<EffectuerPaiement, 4.10 - Effectuer un paiement>>
 *** <<ProcessPaiement, 4.10.1 - Processus de paiement >>
 *** <<SecurPaiement, 4.10.2 - Sécurité de paiement>>
@@ -41,7 +41,7 @@
 *** <<AddAdr, 4.11.1 - Ajouter une adresse>>
 *** <<ModifAdr, 4.11.2 -  Modifier ou supprimer une adresse>>
 *** <<TypeAdr, 4.11.3 - Les types d'addresses>>
-** <<GestPanier, 4.12 - Gestion du panier>>
+** <<commandeGestion, 4.12 - Gestion des commandes>>
 ** <<AvisNotes, 4.13 -  Avis et notes>>
 ** <<InfoLegales, 4.14 - Support et informations légales>>
 * <<Conclusion, Conclusion>>
@@ -440,24 +440,17 @@ La fiche de détails d'un produit présente :
 * entre 0 et 4 produits similaires
 * les différents avis clients
 
-[[commandeGestion]]
-=== 4.09 – Gestion des commandes
+[[GestPanier]]
+== 4.09 – Gestion du panier
 
-Concernant le panier, on peut : 
+Un utilisateur peut : 
 
-* Ajouter un article au panier à partir des pages : **Accueil**, **Catalogue** ou **DetailsProduit**
+* Ajouter ou retirer des produits du panier
+* Modifier la quantité de chaque produit dans le panier ou sur la page DetailsProduit
+* Voir le montant total mis à jour automatiquement.
+* Accéder à **Valider la commande** pour passer au paiement.
 
-Ensuite, l'utilisateur peut visionner ses commandes à partir de :
-
-* Menu → "Suivis des commandes" pour les commandes déjà passées
-* ou par Menu → "Accéder au panier" lorsque vous n'avez pas encore passé commande
-
-L'utilisateur peut :
-
-* Voir ses commandes passées et en cours.
-* Vérifier le statut de chaque commande via le "Suivi des commanndes"
-* Consulter le détail de chaque produit commandé
-* Donner, modifier ou supprimer un avis sur les produits achetés
+Lorsqu'on retire un article du panier, un message de confirmation avant suppression apparait pour éviter les erreurs.
 
 [[EffectuerPaiement]]
 == 4.10 – Effectuer un paiement
@@ -515,17 +508,24 @@ L'utilisateur peut :
 
 Vous pouvez avoir plusieurs adresses pour différents types de livraison.
 
-[[GestPanier]]
-== 4.12 – Gestion du panier
+[[commandeGestion]]
+=== 4.12 – Gestion des commandes
 
-Un utilisateur peut : 
+Concernant le panier, on peut : 
 
-* Ajouter ou retirer des produits du panier
-* Modifier la quantité de chaque produit dans le panier ou sur la page DetailsProduit
-* Voir le montant total mis à jour automatiquement.
-* Accéder à **Valider la commande** pour passer au paiement.
+* Ajouter un article au panier à partir des pages : **Accueil**, **Catalogue** ou **DetailsProduit**
 
-Lorsqu'on retire un article du panier, un message de confirmation avant suppression apparait pour éviter les erreurs.
+Ensuite, l'utilisateur peut visionner ses commandes à partir de :
+
+* Menu → "Suivis des commandes" pour les commandes déjà passées
+* ou par Menu → "Accéder au panier" lorsque vous n'avez pas encore passé commande
+
+L'utilisateur peut :
+
+* Voir ses commandes passées et en cours.
+* Vérifier le statut de chaque commande via le "Suivi des commanndes"
+* Consulter le détail de chaque produit commandé
+* Donner, modifier ou supprimer un avis sur les produits achetés
 
 [[AvisNotes]]
 == 4.13 – Avis et notes
