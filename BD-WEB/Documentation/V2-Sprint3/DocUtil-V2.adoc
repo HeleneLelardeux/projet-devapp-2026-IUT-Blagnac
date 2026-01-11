@@ -38,9 +38,6 @@
 *** <<SecurPaiement, 4.10.2 - Sécurité de paiement>>
 *** <<TypePaiement, 4.10.3 - Les différents types de paiement>>
 ** <<AdrLivraison, 4.11 - Adresses de livraison>>
-*** <<AddAdr, 4.11.1 - Ajouter une adresse>>
-*** <<ModifAdr, 4.11.2 -  Modifier ou supprimer une adresse>>
-*** <<TypeAdr, 4.11.3 - Les types d'addresses>>
 ** <<commandeGestion, 4.12 - Gestion des commandes>>
 ** <<AvisNotes, 4.13 -  Avis et notes>>
 ** <<InfoLegales, 4.14 - Support et informations légales>>
@@ -482,8 +479,7 @@ Une fois la commande validée :
 [[AdrLivraison]]
 == 4.11 – Adresses de livraison
 
-[[AddAdr]]
-=== 4.11.1 – Ajouter une adresse
+Pour ajouter une adresse : 
 
 * Connectez-vous → Menu **Profil** → **Mofifier mes adresses**.
 * Cliquez sur **Ajouter une adresse**.
@@ -492,14 +488,12 @@ Une fois la commande validée :
 
 Si vous passez commande alors que vous n'avez pas encore ajouter d'addresse vous pourrez en ajouter une directement sur la page de paiement lorsque vous passez commande.
 
-[[ModifAdr]]
-=== 4.11.2 – Modifier ou supprimer une adresse
+Pour modifier une adresse : 
 
 * Cliquez sur **Modifier** pour mettre à jour une adresse existante.
 * Cliquez sur **Supprimer** pour retirer l’adresse du compte.
 
-[[TypeAdr]]
-=== 4.11.3 – Types d’adresses
+Prenez en compte qu'il y a deux types d'adresses : 
 
 * **Domicile** : livraison directement à votre adresse personnelle.
 * **Point relais** : livraison dans un magasin ou un point partenaire pour récupérer le colis plus tard.
