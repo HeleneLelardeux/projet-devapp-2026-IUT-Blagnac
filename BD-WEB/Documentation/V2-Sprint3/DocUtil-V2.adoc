@@ -238,6 +238,12 @@ De plus, voici les (users story) pour répondre au RGPD :
 |Pages informatives disponibles dans le pied de page (Conditions générales & Mentions légales) répertoriant les droits et la responsabilité du client et du site.
 |Fait
 
+|Must
+|RGPD4
+|En tant que nouvel utilisateur, je veux donner un consentement explicite au traitement de mes données personnelles lors de la création de mon compte afin de garantir le respect du RGPD et garder le contrôle sur l’utilisation de mes données.
+|- Une case à cocher de consentement RGPD est affichée lors de la création du compte. +
+|Fait
+
 |===
 
 
