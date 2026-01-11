@@ -34,9 +34,6 @@
 ** <<detailsProduit, 4.08 – Détails d’un produit>>
 ** <<GestPanier, 4.09 - Gestion du panier>>
 ** <<EffectuerPaiement, 4.10 - Effectuer un paiement>>
-*** <<ProcessPaiement, 4.10.1 - Processus de paiement >>
-*** <<SecurPaiement, 4.10.2 - Sécurité de paiement>>
-*** <<TypePaiement, 4.10.3 - Les différents types de paiement>>
 ** <<AdrLivraison, 4.11 - Adresses de livraison>>
 ** <<commandeGestion, 4.12 - Gestion des commandes>>
 ** <<AvisNotes, 4.13 -  Avis et notes>>
@@ -451,26 +448,23 @@ Lorsqu'on retire un article du panier, un message de confirmation avant suppress
 [[EffectuerPaiement]]
 == 4.10 – Effectuer un paiement
 
-[[ProcessPaiement]]
-=== 4.10.1 – Processus de paiement
-
 Une foi redirigé sur la page de paiement depuis le panier :
+
 * Vérifiez les produits dans votre commande et le montant total.
 * Choisissez votre méthode de paiement (carte bancaire, PayPal, virement).
 * Saisissez vos informations de paiement sur la gaucge de votre écran
 * Vous pouvez voir votre récapitulatif de commande sur la droite de l'écran
 
 Une fois la commande validée :
+
 * Un message de confirmation s’affiche et vous aurez accès à la commande dans votre **suivi des commandes**.
 
-[[SecurPaiement]]
-=== 4.10.2 – Sécurité du paiement
+Concernant la sécurité du paiement :
 
 * Le site utilise une connexion sécurisée (HTTPS).
 * Vos données bancaires ne sont pas stockées sur le site et lorsque enregistrées elles sont cryptées sur notre base de données.
 
-[[TypePaiement]]
-== 4.10.3 – Les différents types de paiement
+Le client dispose de plusieurs types de paiements pour passer commande : 
 
 * Carte bancaire (Visa, MasterCard, etc.)
 * Portefeuilles électroniques (PayPal)
