@@ -439,3 +439,21 @@ L'administrateur sur la console d'administration.
 2. Mettre à jour la quantité disponible via le restockage rapide.
 | Le produit redevient commandable et l’indication “EN RUPTURE DE STOCK” disparaît.
 |===
+
+== 4. Conclusion et validation
+
+La phase de tests de recette menée sur le site **Arcania V2** a permis de vérifier la conformité fonctionnelle et technique du site par rapport au backlog produit et aux exigences du Cahier des Charges Fonctionnel et Technique.
+
+Tous les tests réalisés sur les fonctionnalités principales — navigation, catalogue, gestion des produits, panier, commandes, compte utilisateur, mode sombre et administration — ont été concluants et correspondent aux critères d’acceptation définis dans les User Stories.
+
+Les points clés validés sont les suivants :
+
+* La navigation est fluide et responsive sur tous les types d’écrans.  
+* Le catalogue et les fiches produits affichent correctement toutes les informations nécessaires.  
+* Le panier et le processus de commande fonctionnent correctement avec la sélection du mode de livraison et du mode de paiement.  
+* Les utilisateurs peuvent gérer leur compte, modifier leurs informations, activer le mode sombre et évaluer les produits.  
+* Les administrateurs peuvent ajouter, modifier, supprimer des produits et gérer les stocks efficacement.  
+* La conformité RGPD est respectée avec les pages d’information et le consentement explicite à la création de compte.
+
+En conclusion, **le site Arcania V2 peut être considéré comme validé fonctionnellement et prêt à être livré**. Ce cahier de recette constitue un référentiel clair pour la maîtrise d’ouvrage (MOA) et la maîtrise d’œuvre (MOE) afin de garantir la qualité, la traçabilité et la conformité des fonctionnalités avant mise en production.
+
