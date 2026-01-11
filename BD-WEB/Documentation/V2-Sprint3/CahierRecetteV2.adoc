@@ -371,18 +371,27 @@ L'administrateur sur la console d'administration.
 | L’utilisateur peut se connecter et gérer son compte.
 
 | TC013
+| Modification d'un compte utilisateur
+| Client
+| 1. Se connecter et accéder à l’espace personnel. 
+2. Cliquer sur "Modifier le profil" ou "Modifier mes informations personnelles" +
+3. Modifier une ou plusieurs informations. +
+4. Enregistrer les modifications.
+| L’utilisateur peut se connecter et gérer son compte.
+
+| TC014
 | Activation du mode sombre
 | Client
 | Dans l’espace personnel, activer le mode sombre.
 | L’interface passe en mode sombre avec fond bleu foncé, texte clair et logo adapté.
 
-| TC014
+| TC015
 | Notation d’un produit
 | Client
 | 1. Noter un produit acheté sur une échelle de 0 à 5.
 | La note est enregistrée et visible sur la fiche produit.
 
-| TC015
+| TC016
 | Supprimer un compte utilisateur
 | Client
 | 1. Être connecté sur un compte. +
@@ -396,7 +405,7 @@ L'administrateur sur la console d'administration.
 |===
 | ID | Description | Rôle | Étapes | Résultat Attendu
 
-| TC016
+| TC017
 | Ajout d’un nouveau produit
 | Admin
 | 1. Se connecter en tant qu’admin. +
@@ -406,7 +415,7 @@ L'administrateur sur la console d'administration.
 5. Enregistrer le produit.
 | Le produit apparaît dans le catalogue et peut être visualisé par les clients.
 
-| TC017
+| TC018
 | Modification d’un produit existant
 | Admin
 | 1. Se connecter en tant qu’admin. +
@@ -415,7 +424,7 @@ L'administrateur sur la console d'administration.
 4. Enregistrer les modifications.
 | Les modifications sont prises en compte et visibles dans le catalogue.
 
-| TC018
+| TC019
 | Suppression d’un produit
 | Admin
 | 1. Se connecter en tant qu’admin. +
@@ -423,7 +432,7 @@ L'administrateur sur la console d'administration.
 3. Cliquer sur "Supprimer" et confirmer. +
 | Le produit est retiré du catalogue et n’est plus visible par les clients.
 
-| TC019
+| TC020
 | Gestion des stocks
 | Admin
 | 1. Accéder au produit en rupture de stock. +
