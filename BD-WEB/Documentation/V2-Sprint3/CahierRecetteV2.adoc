@@ -373,7 +373,7 @@ L'administrateur sur la console d'administration.
 | TC013
 | Modification d'un compte utilisateur
 | Client
-| 1. Se connecter et accéder à l’espace personnel. 
+| 1. Se connecter et accéder à l’espace personnel. +
 2. Cliquer sur "Modifier le profil" ou "Modifier mes informations personnelles" +
 3. Modifier une ou plusieurs informations. +
 4. Enregistrer les modifications.
