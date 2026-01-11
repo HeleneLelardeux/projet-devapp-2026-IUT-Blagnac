@@ -265,7 +265,7 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 | 11/01 
 | Release V2 (noté) 
-| 
+| link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/ReleaseV2[Release v2 (finale)]
 |
 |===
 
@@ -273,7 +273,7 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 
 === 5.3 Informations complémentaires
 
-- Version courante : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/ReleaseV1[Release v1]
+- Version courante : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/ReleaseV2[Release v2 (finale)]
 - Lien vers la doc technique (sprint 1) : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/V0-Sprint1/DocTechniqueV0.adoc[Doc Tech V0]
 - Lien vers la doc utilisateur (sprint 1) : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/V0-Sprint1/DocUtil-V0.adoc[Doc Util V0]
 - Liste des (ou lien vers les) User Stories (ToDo/En cours/Fait) (link:https://github.com/orgs/IUT-Blagnac/projects/351/views/4[Roadmap des sprints])
