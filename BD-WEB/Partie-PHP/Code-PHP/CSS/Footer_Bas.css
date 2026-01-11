@@ -1,0 +1,14 @@
+/* Pour que le footer reste en bas */
+html {
+    min-height: 100% !important;
+    position: relative !important;
+}
+
+body {
+    min-height: 100vh !important;
+}
+
+footer.footer-bloc {
+    position: sticky !important;
+    top: 100vh !important;
+}

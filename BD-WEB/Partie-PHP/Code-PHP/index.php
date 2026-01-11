@@ -62,12 +62,12 @@
             <a href="Catalogue.php">Voir tout le catalogue →</a>
         </div>
     <?php
-            // Préparer la requête SQL pour récupérer les 6 produits les mieux notés avec le nom de la catégorie
+            // Préparer la requête SQL pour récupérer les 9 produits les mieux notés avec le nom de la catégorie
             $sql = "SELECT p.*, c.libelleCate,(SELECT COUNT(*) FROM AVIS WHERE idProduit = p.idProduit) AS nbAvis
-                    FROM PRODUIT p
-                    LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
-                    ORDER BY p.noteMoyenne DESC
-                    LIMIT 6";
+                FROM PRODUIT p
+                LEFT JOIN CATEGORIE c ON p.idCategorie = c.idCategorie
+                ORDER BY p.noteMoyenne DESC, nbAvis DESC
+                LIMIT 9";
 
             $pdostat = $conn->prepare($sql);
             $pdostat->execute();
@@ -107,16 +107,19 @@
                 $stockProduit = $ligne['stockProduit'];
                 
                 // Calcul des étoiles de la note moyenne
+                $noteAffichee = number_format($noteMoyenne, 1, ',', '');
+
                 $stars = '';
                 for ($i = 1; $i <= 5; $i++) {
-                    if ($i <= $noteMoyenne) {
-                        if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
-                            $stars .= '<span class="star-half">★</span>';
-                        } else {
-                            $stars .= '<span class="star">★</span>';
-                        }
+                    if ($i <= floor($noteMoyenne)) {
+                        // Étoile pleine
+                        $stars .= '<span class="star star-full">★</span>';
+                    } elseif ($i == floor($noteMoyenne) + 1 && ($noteMoyenne - floor($noteMoyenne)) >= 0.5) {
+                        // Demi-étoile
+                        $stars .= '<span class="star star-half">★</span>';
                     } else {
-                        $stars .= '<span class="star-empty">★</span>';
+                        // Étoile vide
+                        $stars .= '<span class="star star-empty">★</span>';
                     }
                 }
 
@@ -132,8 +135,9 @@
                     <p class="product-price">' . $prixProduit . ' €</p>
                     <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
                     <p class="product-description">' . $descriptionProduit . '</p>
+                    <p>Note : ' . $noteAffichee . '/5</p>
                     <div class="product-rating">
-                        ' . $stars . ' (' . ($nbAvis) . ' avis)
+                        ' . $stars . '<span class="product-avis">(' . ($nbAvis) . ' avis)</span>
                     </div>
                     ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
                         ? ''
@@ -152,8 +156,17 @@
             </div>';
         ?>
     </section>
-</body>
 
 <?php include 'include/footer.php'; ?>
 
+    <!-- Dark mode script -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var stored = null;
+        try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+        var isDark = stored === 'true';
+        document.body.classList.toggle('dark', isDark);
+    });
+    </script>
+</body>
 </html>

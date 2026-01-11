@@ -32,7 +32,6 @@ html, body {
   padding: 0;
   font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
   color: var(--gray-900);
-  background: linear-gradient(180deg, var(--blue-50), var(--white));
   min-height: 100%;
 }
 
@@ -307,3 +306,265 @@ input:focus {
 
   .login-header .logo { width: 76px; }
 }
+
+/* Section photo de profil */
+.profil-photo-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+.profil-photo {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #333;
+}
+
+.btn-change-photo {
+    width: fit-content;
+    padding: 0.75rem 1.5rem;
+    background: #333;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+.btn-change-photo:hover {
+    background: #555;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+    max-width: 100%;
+}
+
+.photo-choice {
+    position: relative;
+    border: 2px solid #ddd;
+    padding: 3px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: block;
+    transition: border-color 0.3s;
+}
+
+.photo-choice:hover {
+    border-color: #999;
+}
+
+.photo-choice.active {
+    border-color: #333;
+    background: #f0f0f0;
+}
+
+.photo-choice input[type="radio"] {
+    display: none;
+}
+
+.photo-choice img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    border-radius: 4px;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-choice .check {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: #333;
+    color: #fff;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+.flash-success {
+    color: #2d7a3d;
+    font-weight: 600;
+    margin: 0;
+}
+
+#photo-picker {
+    margin-top: 1rem;
+    width: 100%;
+}
+
+#photo-picker .btn-submit {
+    margin-top: 1rem;
+}
+
+/* Layout formulaire + photo côte à côte */
+.profil-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 2rem;
+    align-items: start;
+}
+
+/* Grille 2 colonnes pour le formulaire */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profil-wrapper {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .photo-grid {
+        grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+        gap: 0.4rem;
+    }
+    
+    .profil-photo {
+        width: 75px;
+        height: 75px;
+    }
+    
+    .btn-change-photo {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .photo-grid {
+        grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+        gap: 0.3rem;
+    }
+    
+    .profil-photo {
+        width: 65px;
+        height: 65px;
+    }
+    
+    .photo-choice {
+        padding: 2px;
+    }
+    
+    .photo-choice .check {
+        width: 14px;
+        height: 14px;
+        font-size: 9px;
+    }
+}
+
+/* Mode sombre */
+body.dark {
+    background: #18222B;
+    color: #e6eef6;
+}
+
+body.dark .login-card {
+    background: #1a2332;
+    border-color: #334155;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+body.dark .login-header {
+    background: linear-gradient(135deg, #1e3a5f, #2563eb);
+}
+
+body.dark .form-tabs {
+    background: #0f1720;
+}
+
+body.dark .tab-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #93c5fd;
+}
+
+body.dark .tab-btn:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+body.dark .form-content,
+body.dark .login-footer {
+    background: #1a2332;
+}
+
+body.dark .form-group label {
+    color: #cbd5e1;
+}
+
+body.dark .form-group input,
+body.dark .form-group select,
+body.dark .form-group textarea {
+    background: #2d3a52;
+    border-color: #445577;
+    color: #e6eef6;
+}
+
+body.dark .form-group input::placeholder,
+body.dark .form-group textarea::placeholder {
+    color: #64748b;
+}
+
+body.dark .form-group input:focus,
+body.dark .form-group select:focus,
+body.dark .form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+
+body.dark .btn-primary,
+body.dark .btn-submit {
+    background: #2563eb;
+    color: #fff;
+}
+
+body.dark .btn-primary:hover,
+body.dark .btn-submit:hover {
+    background: #1d4ed8;
+}
+
+body.dark .msg {
+    color: #fca5a5;
+}
+
+body.dark .msg.success {
+    color: #86efac;
+}
+
+body.dark .profil-form {
+    background: #1a2332;
+}
+
+body.dark .profil-photo-section {
+    background: #1a2332;
+}
+

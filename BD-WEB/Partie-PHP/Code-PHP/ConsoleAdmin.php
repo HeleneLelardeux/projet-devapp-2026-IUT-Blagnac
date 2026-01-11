@@ -2,10 +2,15 @@
 session_start();
 include 'include/connect.inc.php';
 
-// A retirer plus tard, c'est pour supprimer le cookie
 if (isset($_POST['logout'])) {
     session_destroy();
     header("Location: index.php");
+    exit();
+}
+
+// Vérifier si l'utilisateur est connecté et administrateur
+if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['role'] !== 'administrateur') {
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'administrateur."));
     exit();
 }
 
@@ -30,6 +35,18 @@ if (isset($_POST['logout'])) {
 	
 	<!-- CSS de cette page -->
 	<link rel="stylesheet" href="CSS/compte.css">
+	<link rel="stylesheet" href="CSS/ConsoleAdmin.css">
+	
+	<script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        // Ajouter la classe immédiatement au chargement
+        document.documentElement.setAttribute('data-dark-mode', 'true');
+      }
+    })();
+    </script>
 
 </head>
 <body>
@@ -61,7 +78,22 @@ if (isset($_POST['logout'])) {
                     exit();
                 }
                 ?>
-                <!-- A retirer plus tard, c'est pour supprimer le cookie -->
+
+                
+                <!-- Toggle Mode Sombre -->
+                <div class="dark-toggle-container">
+                    <div class="dark-toggle-title">Mode Sombre</div>
+                    <div class="dark-toggle-row">
+                        <label class="dark-toggle" title="Activer le mode sombre">
+                            <input type="checkbox" id="darkModeCheckbox">
+                            <span class="switch">
+                                <span class="knob"></span>
+                                <span class="state-label state-off">OFF</span>
+                                <span class="state-label state-on">ON</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
                  
             </div>
 
@@ -76,6 +108,7 @@ if (isset($_POST['logout'])) {
                         <h2 class="section-title">Produits</h2>
                     </div>
                     <div class="settings-list">
+                        <!-- Produits -->
                         <div class="settings-item">
                             <h3>Gestion des produits</h3>
                             <a href="gestionProduit.php" class="section-link">Gestion des produits</a>
@@ -84,6 +117,17 @@ if (isset($_POST['logout'])) {
                         <div class="settings-item">
                             <h3>Ajouter un produit</h3>
                             <a href="ajouterProduit.php" class="section-link">Ajouter un produit</a>
+                        </div>
+
+                        <!-- Packs -->
+                        <div class="settings-item">
+                            <h3>Gestion des packs</h3>
+                            <a href="gestionPack.php" class="section-link">Gestion des packs</a>
+                        </div>
+
+                        <div class="settings-item">
+                            <h3>Ajouter un pack</h3>
+                            <a href="ajouterPack.php" class="section-link">Ajouter un pack</a>
                         </div>
                     </div>
                 </div>
@@ -136,6 +180,36 @@ if (isset($_POST['logout'])) {
             </div>
         </div>
     </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var checkbox = document.getElementById('darkModeCheckbox');
+        if (!checkbox) return;
+
+        // Lecture de la préférence (string 'true' ou 'false')
+        var stored = null;
+        try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+        var isDark = stored === 'true';
+
+        // Initialiser la case à cocher et l'attribut data-dark-mode
+        checkbox.checked = isDark;
+        if (isDark) {
+            document.documentElement.setAttribute('data-dark-mode', 'true');
+        }
+
+        // Gestionnaire de changement : basculer l'attribut data-dark-mode et persister
+        checkbox.addEventListener('change', function() {
+            var on = checkbox.checked;
+            if (on) {
+                document.documentElement.setAttribute('data-dark-mode', 'true');
+            } else {
+                document.documentElement.removeAttribute('data-dark-mode');
+            }
+            try { localStorage.setItem('darkMode', on); } catch (e) { /* ignorer */ }
+        });
+    });
+    </script>
+
 </body>
 
 <link rel="stylesheet" href="CSS/footer.css">

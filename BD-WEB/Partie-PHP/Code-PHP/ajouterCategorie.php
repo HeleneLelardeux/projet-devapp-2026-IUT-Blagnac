@@ -3,7 +3,7 @@ session_start();
 require_once './include/connect.inc.php';
 
 if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['role'] !== 'administrateur') {
-    header("Location: FormConnexion.php");
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'administrateur."));
     exit();
 }
 
@@ -109,6 +109,19 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ajouter une Catégorie</title>
+    <!-- CSS pour les formulaires -->
+    <link rel="stylesheet" href="CSS/fonctionAdmin.css">
+    
+    <script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    </script>
+    
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }

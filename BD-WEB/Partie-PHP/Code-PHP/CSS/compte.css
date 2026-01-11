@@ -23,19 +23,25 @@
     padding: 1.5rem;
     text-align: center;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    /* on utilisera margin-top:auto sur le conteneur du toggle pour le coller en bas */
+    min-height: 310px;
 }
 
 .profile-avatar {
-    width: 6rem;
-    height: 6rem;
-    background: #fbbf24;
-    border-radius: 50%;
-    margin: 0 auto 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 3rem;
-    color: white;
+    margin-bottom: 1.5rem;
+}
+
+.profile-photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #333;
 }
 
 .profile-name {
@@ -188,8 +194,339 @@
     font-weight: bold;
 }
 
+/* small horizontal gap when the logout button sits next to other inline controls */
+.btn-logout {
+    margin-top: 1rem;
+    vertical-align: middle;
+}
+
 /* SVG Icons (inline) */
 svg {
     width: 1.5rem;
     height: 1.5rem;
+}
+
+/* Dark mode toggle compact : plus petit, collé en bas et animé au clic */
+.dark-toggle-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column; /* titre au-dessus du toggle */
+    align-items: center;
+    justify-content: center;
+    margin-top: auto; /* pousse le toggle tout en bas de la carte */
+    padding-bottom: 6px;
+}
+
+/* layout row for switch + state label */
+.dark-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dark-toggle-title {
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+    color: #111827;
+    font-weight: 600;
+}
+
+.dark-toggle-state {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #111827;
+    user-select: none;
+}
+
+.dark-toggle {
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+}
+
+.dark-toggle input { /* cache la checkbox native mais conserve l'interaction */
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.dark-toggle .switch {
+    width: 100px; /* compact */
+    height: 44px;
+    background: linear-gradient(180deg, #000 0%, #0b0b0b 100%);
+    border-radius: 999px;
+    border: 6px solid #ffffff;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 -6px 10px rgba(255,255,255,0.02);
+    display: block;
+    position: relative;
+    transition: background 0.15s ease;
+}
+
+.dark-toggle .switch .knob {
+    width: 1.60rem;
+    height: 1.60rem;
+    background: #ffffff;
+    border-radius: 50%;
+    position: absolute;
+    top: 0.2rem; /* remontée de la boule */
+    right: 0.65rem; /* position par défaut à droite */
+    box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.06);
+    transition: left 0.22s cubic-bezier(.2,.9,.3,1), right 0.22s cubic-bezier(.2,.9,.3,1), background 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+
+/* labels inside the switch, next to the knob */
+.dark-toggle .switch .state-label {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    font-weight: 700;
+    pointer-events: none;
+    color: rgba(255,255,255,0.95);
+    transition: opacity 0.15s ease, transform 0.18s cubic-bezier(.2,.9,.3,1), color 0.12s ease;
+}
+
+/* labels positioned opposite the knob: OFF appears opposite knob when unchecked, ON appears opposite when checked */
+.dark-toggle .switch .state-off {
+    left: 10px; /* OFF on the left side by default (when knob is on right) */
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+}
+.dark-toggle .switch .state-on {
+    right: 10px; /* ON on the right side by default (hidden until checked) */
+    transform: translateY(-50%) translateX(0);
+    opacity: 0;
+    color: #111;
+}
+
+/* When unchecked (knob on right): show OFF on left; when checked (knob on left): show ON on right */
+.dark-toggle input:not(:checked) + .switch .state-off { opacity: 1; transform: translateY(-50%) translateX(0); }
+.dark-toggle input:not(:checked) + .switch .state-on { opacity: 0; transform: translateY(-50%) translateX(6px); }
+.dark-toggle input:checked + .switch .state-off { opacity: 0; transform: translateY(-50%) translateX(-8px); }
+.dark-toggle input:checked + .switch .state-on { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+/* ensure state label isn't overlapped on small sizes */
+@media (max-width: 768px) {
+    .dark-toggle .switch .state-label { right: 10px; font-size: 0.84rem; }
+}
+
+
+
+/* État coché : ovale et boule deviennent sombres mais conservent le même style (bord et disque intérieur adapté) */
+.dark-toggle input:checked + .switch {
+    background: #ffffff;
+    border-color: #000;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 -6px 10px rgba(255,255,255,0.02);
+}
+
+.dark-toggle input:checked + .switch .knob {
+    left: 6px;
+    right: auto;
+    background: #000000; /* boule noire quand coché */
+    box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.02);
+}
+
+.dark-toggle input:checked + .switch .knob::before {
+    background: rgba(255,255,255,0.03);
+}
+
+.dark-toggle input:not(:checked) + .switch .knob {
+    right: 6px;
+    left: auto;
+}
+
+@media (max-width: 768px) {
+    .dark-toggle .switch { width: 88px; height: 40px; }
+    .dark-toggle .switch .knob { width: 32px; height: 32px; right: 6px; top: 0px; }
+    .dark-toggle-state { font-size: 0.9rem; }
+    .dark-toggle-row { gap: 0.5rem; }
+}
+
+/* Dark theme overrides when body has .dark */
+body.dark {
+    background: #18222B;
+    color: #e6eef6;
+}
+
+body.dark .profile-card,
+body.dark .account-section {
+    background: #0f1720;
+    color: #e6eef6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+body.dark .profile-photo {
+    border-color: #e6eef6;
+}
+
+body.dark .section-link,
+body.dark .btn-edit-profile {
+    color: #93c5fd;
+}
+
+body.dark .section-content,
+body.dark .profile-email,
+body.dark .section-title {
+    color: #cbd5e1;
+}
+
+/* adjust switch appearance for dark class so contrast is maintained */
+body.dark .dark-toggle .switch {
+    background: linear-gradient(180deg, #000 0%, #0b0b0b 100%);
+    border-color: #000;
+}
+
+body.dark .dark-toggle input:checked + .switch {
+    background: #ffffff;
+}
+
+/* Keep logout button red even in dark mode */
+body.dark .btn-logout {
+    color: #dc2626 !important;
+}
+
+body.dark .order-card {
+    background-color: #18222B;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+body.dark .montant-total {
+    color: #cbd5e1;
+}
+
+body.dark .btn-avis {
+    color: #b0b0b0;
+}
+
+body.dark .dark-toggle-title {
+    color: #e6eef6;
+}
+
+/* Bouton supprimer le compte */
+.btn-delete-account {
+    background-color: #dc3545;
+    color: white;
+    margin-top: 10px;
+    padding: 12px 24px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    border: 2px solid #c82333 !important;
+    border-radius: 6px !important;
+    cursor: pointer;
+    width: 70%;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(220, 53, 69, 0.3);
+}
+
+.btn-delete-account:hover {
+    background-color: #bb2d3b;
+    box-shadow: 0 6px 12px rgba(220, 53, 69, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Modal de confirmation */
+.modal-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.modal-content h2 {
+    color: #dc3545;
+    margin-bottom: 15px;
+}
+
+.modal-content p {
+    margin: 10px 0;
+    color: #333;
+}
+
+.modal-content ul {
+    margin-left: 0px;
+    color: #333;
+    list-style-position: inside;
+    padding: 0;
+}
+
+.modal-content ul li {
+    margin: 8px 0;
+    display: list-item;
+}
+
+.btn-cancel-modal {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-cancel-modal:hover {
+    background-color: #5a6268;
+}
+
+.btn-confirm-delete {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-confirm-delete:hover:not(:disabled) {
+    background-color: #c82333;
+}
+
+.btn-confirm-delete:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Mode sombre */
+body.dark .modal-overlay {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+body.dark .modal-content {
+    background: #0f1720;
+    color: #e6eef6;
+}
+
+body.dark .modal-content h2 {
+    color: #ff6b6b;
+}
+
+body.dark .modal-content p,
+body.dark .modal-content ul li,
+body.dark label {
+    color: #cbd5e1;
+}
+
+body.dark .btn-delete-account {
+    background-color: #dc3545;
+}
+
+body.dark .btn-delete-account:hover {
+    background-color: #c82333;
 }

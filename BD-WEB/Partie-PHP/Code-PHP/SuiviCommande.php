@@ -4,9 +4,8 @@ include 'include/connect.inc.php'; // Connexion à la base de données
 
 // Vérification de la connexion et du rôle
 if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["role"] !== "acheteur") {
-  $_SESSION['redirect_after_login'] = basename(__FILE__);
-  header("Location: FormConnexion.php?msgErreur=" . urlencode("Veuillez vous connecter."));
-  exit(); 
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'acheteur."));
+    exit();
 }
 
 // Récupérer l'identifiant du client connecté
@@ -23,7 +22,7 @@ $client = $stmtClient->fetch(PDO::FETCH_ASSOC);
 $idClient = $client ? $client['idClient'] : null;
 
 // -------------------------
-// ������ AJOUT : FILTRE STATUT
+//  AJOUT : FILTRE STATUT
 // -------------------------
 $filtre = isset($_GET['filtre']) ? $_GET['filtre'] : '';
 $conditionFiltre = "";
@@ -74,6 +73,15 @@ function safe($value) {
   <link rel="stylesheet" href="CSS/header.css">
   <link rel="stylesheet" href="CSS/suivicommande.css">
   <link rel="stylesheet" href="CSS/footer.css">
+  <script>
+  (function() {
+    var stored = null;
+    try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+    if (stored === 'true') {
+      document.documentElement.className = 'dark';
+    }
+  })();
+  </script>
 </head>
 <body style="margin:0; display:flex; flex-direction:column; min-height:100vh;">
 
@@ -81,7 +89,7 @@ function safe($value) {
     <?php include 'include/header.php'; ?>
     <h1>Suivi des commandes</h1>
 
-    <!-- ������ AJOUT : MENU FILTRE -->
+    <!-- AJOUT : MENU FILTRE -->
     <div class="filtre-container">
         <form method="GET">
             <label for="filtre">Filtrer par statut :</label>
@@ -97,46 +105,84 @@ function safe($value) {
 <?php if (!empty($commandes)): ?>
   <div class="commandes-container">
     <?php foreach ($commandes as $commande): ?>
-      <?php if (strtolower(trim($commande['statutCommande'])) === 'a payé') continue; ?>
-      <div class="commande-card">
-        <div class="commande-header">
-          <h3>Commande</h3>
-            <?php
-            $statutLivraison = strtolower(trim($commande['statutLivraison']));
-            $classStatut = '';
-            if (strpos($statutLivraison, 'préparation') !== false || strpos($statutLivraison, 'preparation') !== false) {
-              $classStatut = 'livraison-preparation';
-            } elseif (strpos($statutLivraison, 'livraison') !== false || strpos($statutLivraison, 'expediee') !== false || strpos($statutLivraison, 'expédié') !== false || strpos($statutLivraison, 'expedie') !== false) {
-              $classStatut = 'livraison-expediee';
-            } elseif (strpos($statutLivraison, 'livrée') !== false || strpos($statutLivraison, 'livree') !== false || strpos($statutLivraison, 'livré') !== false || strpos($statutLivraison, 'livre') !== false) {
-              $classStatut = 'livraison-livree';
+        <?php if (strtolower(trim($commande['statutCommande'])) === 'a payé') continue; ?>
+        <div class="commande-card" style="cursor:pointer;" onclick="toggleRecap('recap-<?= $commande['idCommande'] ?>')">
+          <div class="commande-header">
+             <h3>Commande #<?= safe($commande['idCommande']) ?></h3>
+              <?php
+              $statutLivraison = strtolower(trim($commande['statutLivraison']));
+              $classStatut = '';
+              if (strpos($statutLivraison, 'préparation') !== false || strpos($statutLivraison, 'preparation') !== false) {
+                $classStatut = 'livraison-preparation';
+              } elseif (strpos($statutLivraison, 'livraison') !== false || strpos($statutLivraison, 'expediee') !== false || strpos($statutLivraison, 'expédié') !== false || strpos($statutLivraison, 'expedie') !== false) {
+                $classStatut = 'livraison-expediee';
+              } elseif (strpos($statutLivraison, 'livrée') !== false || strpos($statutLivraison, 'livree') !== false || strpos($statutLivraison, 'livré') !== false || strpos($statutLivraison, 'livre') !== false) {
+                $classStatut = 'livraison-livree';
+              }
+              ?>
+              <span class="statut <?= $classStatut ?>"><?= safe($commande['statutLivraison']) ?></span>
+          </div>
+
+          <div class="commande-body">
+            <p><strong>Date :</strong> <?= safe($commande['dateCommande']) ?></p>
+            <p><strong>Mode de livraison :</strong> <?= safe($commande['modeLivraison']) ?></p>
+            <p><strong>Transporteur :</strong> <?= safe($commande['transporteur']) ?></p>
+            <?php if ($classStatut !== 'livraison-preparation'): ?>
+              <p><strong>Date expédition :</strong> <?= safe($commande['dateExpedition']) ?></p>
+            <?php endif; ?>
+            <p><strong>Livraison prévue :</strong> <?= safe($commande['dateLivraisonPrevue']) ?></p>
+            <p><strong>Livraison réelle :</strong> <?= safe($commande['dateLivraisonReelle']) ?></p>
+          </div>
+
+          <div class="commande-footer">
+            <p><strong>Montant HT :</strong> <?= safe($commande['montantHT']) ?> €</p>
+            <p><strong>TVA :</strong> <?= safe($commande['montantTVA']) ?> € (<?= safe($commande['tauxTVA']) ?>)</p>
+            <p><strong>Total :</strong> <span class="total"><?= safe($commande['montantTotal']) ?> €</span></p>
+            <p><strong>Remise :</strong> <?= safe($commande['remise']) ?> €</p>
+            <p><strong>Paiement :</strong> <?= safe($commande['typePaiement']) ?> (<?= safe($commande['montantPaiement']) ?> €)</p>
+            <p><strong>Date paiement :</strong> <?= safe($commande['datePaiement']) ?></p>
+          </div>
+        </div>
+        <section id="recap-<?= $commande['idCommande'] ?>" class="commande-recap" style="display:none; margin-bottom:24px; width:100%; margin-left:auto; margin-right:auto; box-sizing:border-box; background:#faf8f4; border-radius:12px; box-shadow:0 2px 12px #0001; padding:18px;">
+          <h4 style="margin-top:0;margin-bottom:18px;font-size:1.15em;font-weight:600;color:#212121;">Récapitulatif de la commande #<?= safe($commande['idCommande']) ?></h4>
+          <?php
+          // Récupérer les lignes de commande pour cette commande
+          $sqlLignes = "SELECT lc.*, p.libelleProduit, p.photoProduit FROM LIGNE_COMMANDE lc INNER JOIN PRODUIT p ON lc.idProduit = p.idProduit WHERE lc.idCommande = :idCommande";
+          $stmtLignes = $conn->prepare($sqlLignes);
+          $stmtLignes->execute([':idCommande' => $commande['idCommande']]);
+          $lignes = $stmtLignes->fetchAll(PDO::FETCH_ASSOC);
+          foreach ($lignes as $ligne):
+            $nomProduit = htmlspecialchars($ligne['libelleProduit']);
+            // Comparer le prix unitaire de la ligne de commande avec celui du produit (prix catalogue)
+            $sqlPrixProduit = "SELECT prixProduit FROM PRODUIT WHERE idProduit = :idProduit";
+            $stmtPrixProduit = $conn->prepare($sqlPrixProduit);
+            $stmtPrixProduit->execute([':idProduit' => $ligne['idProduit']]);
+            $prixCatalogue = $stmtPrixProduit->fetchColumn();
+            if ($prixCatalogue !== false && $ligne['prixUnitaire'] < $prixCatalogue) {
+              $nomProduit .= ' <span style="color:#888;font-size:0.95em;">(Via un pack)</span>';
             }
-            ?>
-            <span class="statut <?= $classStatut ?>"><?= safe($commande['statutLivraison']) ?></span>
-        </div>
-
-        <div class="commande-body">
-          <p><strong>Date :</strong> <?= safe($commande['dateCommande']) ?></p>
-          <p><strong>Mode de livraison :</strong> <?= safe($commande['modeLivraison']) ?></p>
-          <p><strong>Transporteur :</strong> <?= safe($commande['transporteur']) ?></p>
-          <?php if ($classStatut !== 'livraison-preparation'): ?>
-            <p><strong>Date expédition :</strong> <?= safe($commande['dateExpedition']) ?></p>
-          <?php endif; ?>
-          <p><strong>Livraison prévue :</strong> <?= safe($commande['dateLivraisonPrevue']) ?></p>
-          <p><strong>Livraison réelle :</strong> <?= safe($commande['dateLivraisonReelle']) ?></p>
-        </div>
-
-        <div class="commande-footer">
-          <p><strong>Montant HT :</strong> <?= safe($commande['montantHT']) ?> €</p>
-          <p><strong>TVA :</strong> <?= safe($commande['montantTVA']) ?> € (<?= safe($commande['tauxTVA']) ?>)</p>
-          <p><strong>Total :</strong> <span class="total"><?= safe($commande['montantTotal']) ?> €</span></p>
-          <p><strong>Remise :</strong> <?= safe($commande['remise']) ?> €</p>
-          <p><strong>Paiement :</strong> <?= safe($commande['typePaiement']) ?> (<?= safe($commande['montantPaiement']) ?> €)</p>
-          <p><strong>Date paiement :</strong> <?= safe($commande['datePaiement']) ?></p>
-        </div>
-      </div>
+          ?>
+            <div class="recap-item" style="display:flex;align-items:center;gap:16px;margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:8px;">
+              <img src="<?= htmlspecialchars($ligne['photoProduit']) ?>" alt="<?= htmlspecialchars($ligne['libelleProduit']) ?>" style="width:60px;height:60px;object-fit:cover;border-radius:8px;box-shadow:0 2px 8px #0002;border:1px solid #000;">
+              <div style="flex:1;">
+                <div style="font-weight:600;"><?= $nomProduit ?></div>
+                <div style="font-size:0.95em;color:#888;">Quantité : <?= $ligne['quantite'] ?></div>
+              </div>
+              <div style="font-weight:500;">Prix unitaire : <?= number_format($ligne['prixUnitaire'], 2, ',', ' ') ?> €</div>
+              <div style="font-weight:500;">Total : <?= number_format($ligne['sousTotal'], 2, ',', ' ') ?> €</div>
+            </div>
+          <?php endforeach; ?>
+        </section>
     <?php endforeach; ?>
   </div>
+<script>
+function toggleRecap(id) {
+  var el = document.getElementById(id);
+  if (el) {
+    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+  }
+}
+</script>
 
 
 <?php else: ?>

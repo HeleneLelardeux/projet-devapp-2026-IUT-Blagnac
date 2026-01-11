@@ -1,0 +1,105 @@
+html, body {
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh !important;
+}
+
+/* Le footer se colle en bas */
+footer.footer-bloc,
+body > footer.footer-bloc {
+    margin-top: auto !important;
+}
+
+/* CSS du mode sombre */
+body.dark {
+    background: #18222B;
+    color: #e6eef6;
+}
+
+body.dark .page-content {
+    background: #18222B;
+}
+
+body.dark .groupement-section {
+    background-color: #949494;
+}
+
+body.dark .groupement-link {
+    color: #e6eef6;
+}
+
+body.dark .groupement-link:hover {
+    color: #93c5fd;
+}
+
+body.dark .filters-section {
+    background: #0f1720;
+    color: #e6eef6;
+}
+
+body.dark .filters-form label {
+    color: #cbd5e1;
+}
+
+body.dark .filters-form select,
+body.dark .filters-form input {
+    background: #1e293b;
+    color: #e6eef6;
+    border-color: #334155;
+}
+
+body.dark .dropdown-toggle {
+    background: #1e293b;
+    color: #e6eef6;
+    border-color: #334155;
+}
+
+body.dark .dropdown-menu {
+    background: #2d3a52;
+    border-color: #445577;
+}
+
+body.dark .dropdown-menu a,
+body.dark .dropdown-menu label {
+    color: #e6eef6;
+    background: #2d3a52;
+}
+
+body.dark .dropdown-menu a:hover,
+body.dark .dropdown-menu label:hover {
+    background: #334155;
+    color: #fff;
+}
+
+body.dark .product-card {
+    background: #0f1720;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+body.dark .product-name {
+    color: #e6eef6;
+}
+
+body.dark .product-price {
+    color: #93c5fd;
+}
+
+body.dark .product-category,
+body.dark .product-description {
+    color: #94a3b8;
+}
+
+body.dark .btn-details {
+    background: #1e3a5f;
+    color: #e6eef6;
+}
+
+body.dark .btn-details:hover {
+    background: #2563eb;
+}

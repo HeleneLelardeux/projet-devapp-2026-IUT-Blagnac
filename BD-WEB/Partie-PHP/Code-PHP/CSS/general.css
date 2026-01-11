@@ -6,7 +6,7 @@
 
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: #eff2fa;
+    background-color: #c7d5fd;
     color: #1f2937;
 }
 
@@ -37,4 +37,14 @@ footer {
 
 .btn-remove:hover {
     color: #dc3545;
+}
+
+/* Mode sombre - Panier */
+body.dark .btn-cart {
+    background: #2d3a52;
+    color: #e6eef6;
+}
+
+body.dark .btn-cart:hover {
+    background: #2563eb;
 }

@@ -4,16 +4,32 @@ require_once './include/connect.inc.php';
 
 // Vérifier si l'utilisateur est connecté et administrateur
 if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['role'] !== 'administrateur') {
-    header("Location: FormConnexion.php");
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'administrateur."));
     exit();
 }
 
 $message = '';
 $erreur = '';
 
+// Fonction pour nettoyer les noms de fichiers
+function sanitizeFileName($string) {
+    $string = trim($string);
+    // Mettre les majuscules à chaque mot
+    $string = ucwords(strtolower($string));
+    // Remplacer les espaces et caractères spéciaux par des underscores (sauf accents)
+    $string = preg_replace('/[^a-zA-ZÀ-ÿ0-9\-_\s]/u', '_', $string);
+    $string = preg_replace('/\s+/', '_', $string);
+    $string = preg_replace('/_+/', '_', $string);
+    return $string;
+}
+
 // Récupérer les catégories
 try {
-    $sqlCategories = "SELECT idCategorie, libelleCate FROM CATEGORIE ORDER BY libelleCate";
+    $sqlCategories = "SELECT c.idCategorie, c.libelleCate, c.idCategorieParent, cp.libelleCate AS libelleCateParent 
+                      FROM CATEGORIE c 
+                      LEFT JOIN CATEGORIE cp ON c.idCategorieParent = cp.idCategorie
+                      WHERE c.idCategorieParent IS NOT NULL 
+                      ORDER BY c.libelleCate";
     $stmtCategories = $conn->query($sqlCategories);
     $categories = $stmtCategories->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
@@ -42,45 +58,132 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])) {
     $poidsProduit = floatval($_POST['poidsProduit']);
     $tailleProduit = trim($_POST['tailleProduit']);
     $regionOrigine = trim($_POST['regionOrigine']);
-    $photoProduit = trim($_POST['photoProduit']);
     $idCategorie = intval($_POST['idCategorie']);
     $idRegroupement = isset($_POST['idRegroupement']) ? intval($_POST['idRegroupement']) : 0;
 
     if (empty($libelleProduit) || empty($descriptionProduit) || $prixProduit <= 0 || $idCategorie <= 0 || $idRegroupement <= 0) {
         $erreur = "Veuillez remplir tous les champs obligatoires correctement.";
     } else {
+        
+        // Initialiser le chemin de la photo (garder l'ancienne par défaut)
+        $photoProduit = '';
+        
+        // Récupérer l'ancienne photo du produit
         try {
-            $sql = "UPDATE PRODUIT SET 
-                    libelleProduit = :libelleProduit,
-                    descriptionProduit = :descriptionProduit,
-                    prixProduit = :prixProduit,
-                    stockProduit = :stockProduit,
-                    poidsProduit = :poidsProduit,
-                    tailleProduit = :tailleProduit,
-                    regionOrigine = :regionOrigine,
-                    photoProduit = :photoProduit,
-                    idCategorie = :idCategorie,
-                    idRegroupement = :idRegroupement
-                    WHERE idProduit = :idProduit";
-            
-            $stmt = $conn->prepare($sql);
-            $stmt->execute([
-                ':libelleProduit' => $libelleProduit,
-                ':descriptionProduit' => $descriptionProduit,
-                ':prixProduit' => $prixProduit,
-                ':stockProduit' => $stockProduit,
-                ':poidsProduit' => $poidsProduit,
-                ':tailleProduit' => $tailleProduit,
-                ':regionOrigine' => $regionOrigine,
-                ':photoProduit' => $photoProduit,
-                ':idCategorie' => $idCategorie,
-                ':idProduit' => $idProduit,
-                ':idRegroupement' => $idRegroupement
-            ]);
-            
-            $message = "Produit modifié avec succès !";
+            $sqlCheck = "SELECT photoProduit FROM PRODUIT WHERE idProduit = :idProduit";
+            $stmtCheck = $conn->prepare($sqlCheck);
+            $stmtCheck->execute([':idProduit' => $idProduit]);
+            $produitCheck = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+            if ($produitCheck) {
+                $photoProduit = $produitCheck['photoProduit'];
+            }
         } catch (PDOException $e) {
-            $erreur = "Erreur lors de la modification du produit : " . htmlspecialchars($e->getMessage());
+            // Continuer même s'il y a une erreur
+        }
+        
+        // Vérifier s'il y a un nouvel upload
+        if (isset($_FILES['photoProduit']) && $_FILES['photoProduit']['error'] !== UPLOAD_ERR_NO_FILE) {
+            
+            if ($_FILES['photoProduit']['error'] !== UPLOAD_ERR_OK) {
+                $erreur = "Erreur lors du téléchargement du fichier.";
+            } else {
+                
+                $file = $_FILES['photoProduit'];
+                
+                // Vérifier le type de fichier
+                $fileType = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                $mimeType = mime_content_type($file['tmp_name']);
+                
+                if ($fileType !== 'jpg' && $fileType !== 'jpeg') {
+                    $erreur = "Seuls les fichiers JPG sont autorisés.";
+                } elseif ($mimeType !== 'image/jpeg') {
+                    $erreur = "Le fichier n'est pas une image JPG valide.";
+                } elseif ($file['size'] > 5000000) { // 5MB max
+                    $erreur = "L'image est trop volumineuse (maximum 5MB).";
+                } else {
+                    
+                    try {
+                        // Récupérer les informations de la catégorie
+                        $sqlCat = "SELECT c.libelleCate, c.idCategorieParent, cp.libelleCate AS libelleCateParent 
+                                   FROM CATEGORIE c 
+                                   LEFT JOIN CATEGORIE cp ON c.idCategorieParent = cp.idCategorie
+                                   WHERE c.idCategorie = :idCategorie";
+                        $stmtCat = $conn->prepare($sqlCat);
+                        $stmtCat->execute([':idCategorie' => $idCategorie]);
+                        $categorieInfo = $stmtCat->fetch(PDO::FETCH_ASSOC);
+                        
+                        if (!$categorieInfo) {
+                            $erreur = "Catégorie introuvable.";
+                        } else {
+                            
+                            // Créer la structure des dossiers
+                            $nomCatPrincipale = sanitizeFileName($categorieInfo['libelleCateParent']);
+                            $nomSousCategorie = sanitizeFileName($categorieInfo['libelleCate']);
+                            $nomProduit = sanitizeFileName($libelleProduit);
+                            
+                            $dirPath = "images/{$nomCatPrincipale}/{$nomSousCategorie}";
+                            $filePath = "{$dirPath}/{$nomProduit}.jpg";
+
+                            // Créer les répertoires s'ils n'existent pas
+                            if (!is_dir('images')) {
+                                mkdir('images', 0755, true);
+                            }
+                            if (!is_dir('images/' . $nomCatPrincipale)) {
+                                mkdir('images/' . $nomCatPrincipale, 0755, true);
+                            }
+                            if (!is_dir($dirPath)) {
+                                mkdir($dirPath, 0755, true);
+                            }
+
+                            // Uploader le fichier
+                            if (!move_uploaded_file($file['tmp_name'], $filePath)) {
+                                $erreur = "Erreur lors du téléchargement du fichier.";
+                            } else {
+                                $photoProduit = $filePath;
+                            }
+                        }
+                    } catch (PDOException $e) {
+                        $erreur = "Erreur lors de la récupération des catégories : " . htmlspecialchars($e->getMessage());
+                    }
+                }
+            }
+        }
+        
+        // Si pas d'erreur, procéder à la modification
+        if (empty($erreur)) {
+            try {
+                $sql = "UPDATE PRODUIT SET 
+                        libelleProduit = :libelleProduit,
+                        descriptionProduit = :descriptionProduit,
+                        prixProduit = :prixProduit,
+                        stockProduit = :stockProduit,
+                        poidsProduit = :poidsProduit,
+                        tailleProduit = :tailleProduit,
+                        regionOrigine = :regionOrigine,
+                        photoProduit = :photoProduit,
+                        idCategorie = :idCategorie,
+                        idRegroupement = :idRegroupement
+                        WHERE idProduit = :idProduit";
+                
+                $stmt = $conn->prepare($sql);
+                $stmt->execute([
+                    ':libelleProduit' => $libelleProduit,
+                    ':descriptionProduit' => $descriptionProduit,
+                    ':prixProduit' => $prixProduit,
+                    ':stockProduit' => $stockProduit,
+                    ':poidsProduit' => $poidsProduit,
+                    ':tailleProduit' => $tailleProduit,
+                    ':regionOrigine' => $regionOrigine,
+                    ':photoProduit' => $photoProduit,
+                    ':idCategorie' => $idCategorie,
+                    ':idProduit' => $idProduit,
+                    ':idRegroupement' => $idRegroupement
+                ]);
+                
+                $message = "Produit modifié avec succès !";
+            } catch (PDOException $e) {
+                $erreur = "Erreur lors de la modification du produit : " . htmlspecialchars($e->getMessage());
+            }
         }
     }
 }
@@ -134,6 +237,19 @@ if (isset($_GET['idProduit'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifier un Produit</title>
+    <!-- CSS pour les formulaires -->
+    <link rel="stylesheet" href="CSS/fonctionAdmin.css">
+    
+    <script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    </script>
+    
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
@@ -152,9 +268,10 @@ if (isset($_GET['idProduit'])) {
         .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .form-group { margin-bottom: 20px; }
         label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
-        input[type="text"], input[type="number"], textarea, select {
+        input[type="text"], input[type="number"], input[type="file"], textarea, select {
             width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;
         }
+        input[type="file"] { padding: 5px; }
         textarea { resize: vertical; min-height: 100px; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         button {
@@ -181,7 +298,7 @@ if (isset($_GET['idProduit'])) {
             <div class="message error"><?= htmlspecialchars($erreur) ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="">
+        <form method="POST" action="" enctype="multipart/form-data">
             <input type="hidden" name="idProduit" value="<?= $idProduit ?>">
 
             <div class="form-group">
@@ -230,22 +347,31 @@ if (isset($_GET['idProduit'])) {
             </div>
 
             <div class="form-group">
-                <label for="photoProduit">Photo (URL ou nom du fichier)</label>
-                <input type="text" id="photoProduit" name="photoProduit" 
-                    value="<?= $photoProduit ?>">
+                <label for="photoProduit">Photo (JPG) <span class="required">*</span></label>
+                <?php if (!empty($photoProduit)): ?>
+                    <p style="margin-bottom: 10px; padding: 10px; background-color: #f0f0f0; border-radius: 4px; color: #333;">
+                        <strong>Chemin actuel :</strong> <code><?= htmlspecialchars($photoProduit) ?></code>
+                    </p>
+                    <p style="margin-bottom: 10px; font-size: 13px; color: #666;">Sélectionnez une nouvelle image pour la remplacer, ou laissez vide pour garder la même.</p>
+                <?php else: ?>
+                    <p style="margin-bottom: 10px; color: #999; font-size: 13px;"><em>Aucune image assignée pour le moment</em></p>
+                <?php endif; ?>
+                <input type="file" id="photoProduit" name="photoProduit" accept=".jpg,.jpeg">
             </div>
 
-            <div class="form-group">
-                <label for="idCategorie">Catégorie <span class="required">*</span></label>
-                <select id="idCategorie" name="idCategorie" required>
-                    <option value="">-- Sélectionner --</option>
-                    <?php foreach ($categories as $cat): ?>
-                        <option value="<?= $cat['idCategorie'] ?>" 
-                            <?= ($idCategorie == $cat['idCategorie']) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($cat['libelleCate']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="form-row">       
+                <div class="form-group">
+                    <label for="idCategorie">Catégorie <span class="required">*</span></label>
+                    <select id="idCategorie" name="idCategorie" required>
+                        <option value="">-- Sélectionner --</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= $cat['idCategorie'] ?>" 
+                                <?= ($idCategorie == $cat['idCategorie']) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($cat['libelleCate']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
 
             <div class="form-row">

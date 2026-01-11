@@ -91,6 +91,25 @@ nav a:hover {
     color: white;
 }
 
+.header-profile-pic {
+    display: flex;
+    align-items: center;
+}
+
+.header-photo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #333;
+    cursor: pointer;
+}
+
+.header-photo:hover {
+    border-color: #555;
+    opacity: 0.8;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     nav {
@@ -102,4 +121,61 @@ nav a:hover {
         width: 100%;
         max-width: 100%;
     }
+
+    .header-photo {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-photo {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+/* Mode sombre */
+body.dark nav a {
+    color: #e6eef6;
+}
+
+body.dark nav a:hover {
+    color: #93c5fd;
+}
+
+body.dark .search-bar input {
+    background: #1e293b;
+    color: #e6eef6;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+body.dark .search-bar input::placeholder {
+    color: #64748b;
+}
+
+body.dark .btn-cart {
+    background: #2d3a52;
+    color: #e6eef6;
+}
+
+body.dark .btn-cart:hover {
+    background: #2563eb;
+    color: #fff;
+}
+
+body.dark .header-photo {
+    border-color: #fff;
+}
+
+body.dark .header-photo:hover {
+    border-color: #e6eef6;
+}
+
+body.dark header {
+    background-color: #0f1720;
+}
+
+body.dark footer {
+    background-color: #0f1720;
 }

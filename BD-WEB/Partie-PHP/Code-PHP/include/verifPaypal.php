@@ -23,6 +23,22 @@ if (!$client) {
 
 $idClient = $client['idClient'];
 
+// Vérifier si le client a déjà utilisé PayPal
+$sqlPaypal = "SELECT COUNT(*) as count FROM PAIEMENT p 
+              JOIN COMMANDE c ON p.idPaiement = c.idPaiement 
+              WHERE c.idClient = :idClient AND p.typePaiement = 'PayPal'";
+$stmtPaypal = $conn->prepare($sqlPaypal);
+$stmtPaypal->execute([':idClient' => $idClient]);
+$paypalResult = $stmtPaypal->fetch(PDO::FETCH_ASSOC);
+$isFirstTimePaypal = $paypalResult['count'] == 0;
+
+// Si ce n'est pas la première fois, rediriger directement vers GestionPanier
+if (!$isFirstTimePaypal) {
+	$_SESSION['paypal_confirme'] = true;
+	header("Location: ../GestionPanier.php");
+	exit;
+}
+
 // Traiter le bouton de confirmation
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_paypal'])) {
 	// Marquer PayPal comme confirmé dans la session
@@ -46,6 +62,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_paypal'])) {
 	<link rel="stylesheet" href="CSS/footer.css">
 	<link rel="stylesheet" href="CSS/verifPaypal.css">
     
+	<script>
+		(function() {
+			if (localStorage.getItem('darkMode') === 'true') {
+				document.documentElement.classList.add('dark');
+			}
+		})();
+	</script>
 </head>
 <body>
 	<?php include 'header.php'; ?>
@@ -69,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_paypal'])) {
 				<form method="POST" action="">
 					<div class="form-buttons">
 						<button type="submit" name="confirm_paypal" class="btn-confirm">Confirmer et continuer</button>
-						<a href="../GestionPanier.php" class="btn-cancel">Annuler</a>
+						<a href="GestionPanier.php" class="btn-cancel">Annuler</a>
 					</div>
 				</form>
 			</div>

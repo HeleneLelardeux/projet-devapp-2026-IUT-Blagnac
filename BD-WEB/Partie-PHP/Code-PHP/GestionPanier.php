@@ -2,6 +2,12 @@
 session_start();
 include 'include/connect.inc.php';
 
+// Vérification de la connexion et du rôle
+if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["role"] !== "acheteur") {
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'acheteur."));
+    exit();
+}
+
 // Initialisation des variables globales ^^'
 $emailUser = isset($_SESSION["nom"]) ? $_SESSION["nom"] : null;
 $idClient = 0;
@@ -113,15 +119,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer_commande'])
 		$pointsUtilisesActuels = isset($_POST['points_utilises']) ? max(0, (int)$_POST['points_utilises']) : 0;
 		$pointsUtilisesActuels = min($pointsUtilisesActuels, $client['pointsFideliteClient']);
 
-		// Les montants
-		$totalHT = 0;
+		// Les montants (les prix sont déjà TTC)
+		$totalTTC = 0;
 		foreach ($_SESSION['panier'] as $item) {
-			$totalHT += $item['quantite'] * $item['prixProduit'];
+			$totalTTC += $item['quantite'] * $item['prixProduit'];
 		}
-		$tvaRate = 0.2;
-		$tvaMontant = $totalHT * $tvaRate;
-		$rabaisPoints = $pointsUtilisesActuels * 0.1;
-		$montantTotal = max(0, $totalHT + $tvaMontant - $rabaisPoints);
+		// TVA incluse dans le prix TTC (20% = TTC / 6)
+		$tvaMontant = $totalTTC / 6;
+		$totalHT = $totalTTC - $tvaMontant;
+		$rabaisPoints = $pointsUtilisesActuels * 0.5;
+		$montantTotal = max(0, $totalTTC - $rabaisPoints);
 
 		$modeLivraison = isset($_POST['livraison']) ? $_POST['livraison'] : 'domicile';
 		$modePaiement = isset($_POST['paiement']) ? $_POST['paiement'] : 'cb';
@@ -320,6 +327,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			echo json_encode(['success' => false, 'message' => 'Données incomplètes']);
 			exit;
 		}
+
+		// Validation côté serveur pour le mode DOMICILE
+		if ($type === 'domicile') {
+			// Numéro : uniquement chiffres, maximum 10
+			if (!preg_match('/^\d{1,10}$/', $num)) {
+				echo json_encode(['success' => false, 'message' => 'Numéro de rue invalide — uniquement des chiffres, maximum 10 caractères.']);
+				exit;
+			}
+
+			// Voie : uniquement lettres (y compris accents) et espaces, maximum 50
+			if (!preg_match('/^[\p{L} ]{1,50}$/u', $voie)) {
+				echo json_encode(['success' => false, 'message' => 'Voie invalide — uniquement des lettres et espaces autorisés, maximum 50 caractères.']);
+				exit;
+			}
+
+			// Complément : optionnel, n'accepte pas les caractères spéciaux
+			if ($complement !== '' && !preg_match('/^[\p{L}0-9\s\-\'\.,]{0,50}$/u', $complement)) {
+				echo json_encode(['success' => false, 'message' => 'Complément invalide — pas de caractères spéciaux. Autorisé : lettres, chiffres, espaces, - , "\' , . , ,']);
+				exit;
+			}
+
+			// Code postal : uniquement chiffres, exactement 5
+			if (!preg_match('/^\d{5}$/', $codePostal)) {
+				echo json_encode(['success' => false, 'message' => 'Code postal invalide — uniquement des chiffres, exactement 5 caractères.']);
+				exit;
+			}
+
+			// Ville : uniquement lettres (y compris accents) et espaces, maximum 50
+			if (!preg_match('/^[\p{L} ]{1,50}$/u', $ville)) {
+				echo json_encode(['success' => false, 'message' => 'Ville invalide — uniquement des lettres et espaces autorisés, maximum 50 caractères.']);
+				exit;
+			}
+		}
+
+		// Validation pour le mode RELAIS
+		if ($type === 'relais') {
+			// Nom du point relais : uniquement lettres, apostrophes, tirets et espaces, max 50
+			if (!preg_match('/^[\p{L}\'\- ]{1,50}$/u', $pointRelais)) {
+				echo json_encode(['success' => false, 'message' => 'Nom du point relais invalide — uniquement des lettres, apostrophes, tirets et espaces autorisés, maximum 50 caractères.']);
+				exit;
+			}
+
+			// Numéro : uniquement chiffres, maximum 10
+			if (!preg_match('/^\d{1,10}$/', $num)) {
+				echo json_encode(['success' => false, 'message' => 'Numéro de rue invalide — uniquement des chiffres, maximum 10 caractères.']);
+				exit;
+			}
+
+			// Voie : uniquement lettres et espaces, maximum 50
+			if (!preg_match('/^[\p{L} ]{1,50}$/u', $voie)) {
+				echo json_encode(['success' => false, 'message' => 'Voie invalide — uniquement des lettres et espaces autorisés, maximum 50 caractères.']);
+				exit;
+			}
+
+			// Code postal : uniquement chiffres, exactement 5
+			if (!preg_match('/^\d{5}$/', $codePostal)) {
+				echo json_encode(['success' => false, 'message' => 'Code postal invalide — uniquement des chiffres, exactement 5 caractères.']);
+				exit;
+			}
+
+			// Ville : uniquement lettres et espaces, maximum 50
+			if (!preg_match('/^[\p{L} ]{1,50}$/u', $ville)) {
+				echo json_encode(['success' => false, 'message' => 'Ville invalide — uniquement des lettres et espaces autorisés, maximum 50 caractères.']);
+				exit;
+			}
+		}
 		
 		try {
 			// Récup idAdresse et incrémenter + 1 (encore)
@@ -450,27 +523,36 @@ if (!isset($_SESSION['panier'])) {
 $emailUser = isset($_SESSION["nom"]) ? $_SESSION["nom"] : null;
 $erreur_commande = null;
 
-$totalHT = 0;
+$totalTTC = 0;
 foreach ($_SESSION['panier'] as $item) {
-	$totalHT += $item['quantite'] * $item['prixProduit'];
+	$totalTTC += $item['quantite'] * $item['prixProduit'];
 }
 
-$tvaRate = 0.2;
-$tvaMontant = $totalHT * $tvaRate;
+// TVA incluse dans le prix TTC (20% = TTC / 5)
+$tvaMontant = $totalTTC / 5;
+$totalHT = $totalTTC - $tvaMontant;
 
 // Livraison: Domicile ou Point Relais
 $livraisonOptions = ['domicile', 'pointrelais'];
 
-$livraisonChoisie = (isset($_POST['livraison']) && in_array($_POST['livraison'], $livraisonOptions)) ? $_POST['livraison'] : 'domicile';
+$livraisonChoisie = (isset($_GET['livraison']) && in_array($_GET['livraison'], $livraisonOptions)) ? $_GET['livraison'] : ((isset($_POST['livraison']) && in_array($_POST['livraison'], $livraisonOptions)) ? $_POST['livraison'] : 'domicile');
 
-// Conversion des points: 1 pt = 0,1 € (d'ailleurs : " ctrl + alt + e = € ")
+// Conversion des points: 1 pt = 0,5 € (d'ailleurs : " ctrl + alt + e = € ")
 $pointsDemandes = isset($_POST['points_utilises']) ? max(0, (int)$_POST['points_utilises']) : 0;
 $pointsUtilises = min($pointsDemandes, $pointsDisponibles);
-$rabaisPoints = $pointsUtilises * 0.1;
+$rabaisPoints = $pointsUtilises * 0.5;
 
-$modePaiement = isset($_POST['paiement']) ? $_POST['paiement'] : 'cb';
+// Déterminer le mode de paiement par défaut
+// Si on vient de verifPaypal.php, sélectionner PayPal
+if (isset($_SESSION['paypal_confirme']) && $_SESSION['paypal_confirme']) {
+	$modePaiement = isset($_POST['paiement']) ? $_POST['paiement'] : 'paypal';
+	// Nettoyer la session après utilisation
+	unset($_SESSION['paypal_confirme']);
+} else {
+	$modePaiement = isset($_POST['paiement']) ? $_POST['paiement'] : 'cb';
+}
 
-$totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
+$totalAPayer = max(0, $totalTTC - $rabaisPoints);
 ?>
 
 <!-- et maintenant la partie HTML -->
@@ -489,7 +571,17 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 	<link rel="stylesheet" href="CSS/index.css">
 	<link rel="stylesheet" href="CSS/produits.css">
 
-<link rel="stylesheet" href="CSS/gestionPanier.css">
+	<link rel="stylesheet" href="CSS/gestionPanier.css">
+	
+	<script>
+	(function() {
+	  var stored = null;
+	  try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+	  if (stored === 'true') {
+	    document.documentElement.classList.add('dark');
+	  }
+	})();
+	</script>
 </head>
 <body>
 	<form method="post" action="" id="checkout-form">
@@ -523,25 +615,25 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Numéro</label>
-											<input type="text" id="dom-num" placeholder="789">
+											<input type="text" id="dom-num" placeholder="789" maxlength="10" pattern="\d{1,10}" inputmode="numeric" title="Uniquement des chiffres, maximum 10 caractères">
 										</div>
 										<div class="form-group">
 											<label>Voie</label>
-											<input type="text" id="dom-voie" placeholder="Rue de la Ruine">
+											<input type="text" id="dom-voie" placeholder="Rue de la Ruine" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ ]{1,50}" title="Uniquement des lettres et espaces autorisés, maximum 50 caractères">
 										</div>
 									</div>
 									<div class="form-group">
 										<label>Complément (optionnel)</label>
-										<input type="text" id="dom-complement" placeholder="Appartement, Étage...">
+										<input type="text" id="dom-complement" placeholder="Appartement, Étage..." maxlength="50">
 									</div>
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Code postal</label>
-											<input type="text" id="dom-codepostal" placeholder="31000">
+											<input type="text" id="dom-codepostal" placeholder="31000" maxlength="5" pattern="\d{5}" inputmode="numeric" title="Uniquement des chiffres, exactement 5 caractères">
 										</div>
 										<div class="form-group">
 											<label>Ville</label>
-											<input type="text" id="dom-ville" placeholder="Toulouse">
+											<input type="text" id="dom-ville" placeholder="Toulouse" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ ]{1,50}" title="Uniquement des lettres et espaces autorisés, maximum 50 caractères">
 										</div>
 									</div>
 									<button type="button" class="btn-ajouter-adresse" data-type="domicile">Ajouter cette adresse</button>
@@ -563,26 +655,26 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 								<div id="form-pointrelais" class="form-adresse" style="display: none;">
 									<div class="form-group">
 										<label>Nom du Point Relais</label>
-										<input type="text" id="pr-pointrelais" placeholder="Relais Colis - Toulouse">
+										<input type="text" id="pr-pointrelais" placeholder="Relais Colis - Toulouse" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ'\- ]{1,50}" title="Uniquement des lettres, apostrophes, tirets et espaces autorisés, maximum 50 caractères">
 									</div>
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Numéro</label>
-											<input type="text" id="pr-num" placeholder="789">
+											<input type="text" id="pr-num" placeholder="789" maxlength="10" pattern="\d{1,10}" inputmode="numeric" title="Uniquement des chiffres, maximum 10 caractères">
 										</div>
 										<div class="form-group">
 											<label>Voie</label>
-											<input type="text" id="pr-voie" placeholder="Rue de la Ruine">
+											<input type="text" id="pr-voie" placeholder="Rue de la Ruine" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ ]{1,50}" title="Uniquement des lettres et espaces autorisés, maximum 50 caractères">
 										</div>
 									</div>
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Code postal</label>
-											<input type="text" id="pr-codepostal" placeholder="31000">
+											<input type="text" id="pr-codepostal" placeholder="31000" maxlength="5" pattern="\d{5}" inputmode="numeric" title="Uniquement des chiffres, exactement 5 caractères">
 										</div>
 										<div class="form-group">
 											<label>Ville</label>
-											<input type="text" id="pr-ville" placeholder="Toulouse">
+											<input type="text" id="pr-ville" placeholder="Toulouse" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ ]{1,50}" title="Uniquement des lettres et espaces autorisés, maximum 50 caractères">
 										</div>
 									</div>
 									<button type="button" class="btn-ajouter-adresse" data-type="relais">Ajouter cette adresse</button>
@@ -615,20 +707,20 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 								<div id="form-carte" class="form-carte">
 									<div class="form-group">
 										<label>Numéro de carte</label>
-										<input type="text" id="carte-numero" name="carte_numero" placeholder="1234 5678 9012 3456" maxlength="19" class="input-carte-numero" required>
+										<input type="text" id="carte-numero" name="carte_numero" placeholder="1234 5678 9012 3456" maxlength="19" class="input-carte-numero">
 									</div>
 									<div class="form-group">
 										<label>Titulaire</label>
-										<input type="text" id="carte-titulaire" name="carte_titulaire" placeholder="Nom Prénom" class="input-carte-titulaire" required>
+										<input type="text" id="carte-titulaire" name="carte_titulaire" placeholder="Nom Prénom" class="input-carte-titulaire">
 									</div>
 									<div class="form-group-row">
 										<div class="form-group">
 											<label>Date d'expiration</label>
-											<input type="text" id="carte-date" name="carte_date" placeholder="MM/YY" maxlength="5" class="input-carte-date" required>
+											<input type="text" id="carte-date" name="carte_date" placeholder="MM/YY" maxlength="5" class="input-carte-date">
 										</div>
 										<div class="form-group">
 											<label>CVV</label>
-											<input type="text" id="carte-cvv" name="carte_cvv" placeholder="123" maxlength="4" class="input-carte-cvv" required>
+											<input type="text" id="carte-cvv" name="carte_cvv" placeholder="123" maxlength="4" class="input-carte-cvv">
 										</div>
 									</div>
 									<button type="button" class="btn-ajouter-carte" id="btn-submit-carte">Ajouter cette carte</button>
@@ -660,10 +752,10 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 					<div class="section-title">Points de fidélité</div>
 					<p class="muted">Disponible: <?php echo $pointsDisponibles; ?> points</p>
 					<div class="points-line">
-					<input class="points-input" type="number" name="points_utilises" id="points-input" min="0" max="<?php echo $pointsDisponibles; ?>" value="<?php echo $pointsDisponibles; ?>">
+					<input class="points-input" type="number" name="points_utilises" id="points-input" min="0" max="<?php echo $pointsDisponibles; ?>" value="0" onkeypress="if(event.key==='Enter'){event.preventDefault(); document.querySelector('.btn-update').click();}">
 						<button type="button" class="btn-update">Mettre à jour le total</button>
 					</div>
-					<p class="muted">1 point = 0,10 € déduit</p>
+					<p class="muted">1 point = 0,50 € déduit</p>
 				</div>
 				<a class="btn-back" href="Panier.php">Retour au panier</a>
 			</div>
@@ -680,20 +772,20 @@ $totalTTC = max(0, $totalHT + $tvaMontant - $rabaisPoints);
 					<?php endforeach; ?>
 				</div>
 				<div class="summary-line">
-					<span>Sous-total</span>
-					<strong id="summary-subtotal"><?php echo number_format($totalHT, 2, ',', ' '); ?> €</strong>
+					<span>Montant TTC</span>
+					<strong id="summary-subtotal"><?php echo number_format($totalTTC, 2, ',', ' '); ?> €</strong>
 				</div>
 				<div class="summary-line">
-					<span>TVA (20%)</span>
+					<span>Dont TVA (20%)</span>
 					<strong id="summary-tva"><?php echo number_format($tvaMontant, 2, ',', ' '); ?> €</strong>
 				</div>
 				<div class="summary-line">
-					<span>Points de réduction</span>
+					<span>Remise</span>
 					<strong id="summary-points">- <?php echo number_format($rabaisPoints, 2, ',', ' '); ?> €</strong>
 				</div>
 				<div class="spacing-separator"></div>
 				<div class="summary-total" id="summary-total">
-					Total à payer : <?php echo number_format($totalTTC, 2, ',', ' '); ?> €
+					Total à payer : <?php echo number_format($totalAPayer, 2, ',', ' '); ?> €
 				</div>
 				<button type="submit" name="confirmer_commande" value="1" class="btn-confirm">Confirmer la commande</button>
 			</div>

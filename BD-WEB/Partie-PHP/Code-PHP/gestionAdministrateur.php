@@ -2,8 +2,9 @@
 session_start();
 require_once './include/connect.inc.php';
 
+// Vérifier si l'utilisateur est connecté et administrateur
 if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['role'] !== 'administrateur') {
-    header("Location: FormConnexion.php");
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'administrateur."));
     exit();
 }
 
@@ -77,48 +78,19 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
     <!-- CSS pour le header -->
     <link rel="stylesheet" href="CSS/header.css">
 
-    <style>
-        .container { max-width: 1200px; margin: 20px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { color: #333; margin-bottom: 10px; }
-        .nav-links { margin-bottom: 20px; }
-        .nav-links a { color: #007bff; text-decoration: none; margin-right: 15px; }
-        .nav-links a:hover { text-decoration: underline; }
-        .message { padding: 10px; margin-bottom: 20px; border-radius: 4px; }
-        .message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .message.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-        .btn-add { background-color: #7FFF00; margin-bottom: 0.5rem; color: white; padding: 0.5rem 2rem; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
-        .btn-add:hover { background-color: #5dc701; }
-        .btn-delete { background-color: #dc3545; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
-        .btn-delete:hover { background-color: #c82333; }
-        .btn-modifier { background-color: #007bff; margin-bottom: 0.5rem; color: white; padding: 0.5rem 1.45rem; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
-        .btn-modifier:hover { background-color: #0069d9; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; table-layout: fixed; }
-        th { background-color: #343a40; color: white; padding: 12px; text-align: left; font-weight: bold; cursor: pointer; user-select: none; }
-        th:nth-child(1) { width: 10%; }
-        th:nth-child(2) { width: 30%; }
-        th:nth-child(3) { width: 20%; }
-        th:nth-child(4) { width: 20%; }
-        th:nth-child(5) { width: 20%; }
-        th a { color: white; text-decoration: none; display: block; width: 100%; }
-        th a:hover { background-color: #495057; }
-        th .sort-arrow { font-size: 12px; margin-left: 5px; }
-        td { padding: 12px; border-bottom: 1px solid #ddd; }
-        tr:hover { background-color: #f8f9fa; }
-        .no-users { text-align: center; padding: 40px; color: #666; }
-        .user-count { color: #666; margin-bottom: 10px; font-style: italic; }
-        .warning-box {
-            background-color: #fff3cd;
-            color: #856404;
-            padding: 15px;
-            border-radius: 4px;
-            border: 1px solid #ffeaa7;
-            margin-bottom: 20px;
-        }
-        .warning-box strong {
-            display: block;
-            margin-bottom: 5px;
-        }
-    </style>
+    <!-- CSS pour la gestion des administrateurs -->
+    <link rel="stylesheet" href="CSS/gestionAdministrateur.css">
+
+    <script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        document.documentElement.setAttribute('data-dark-mode', 'true');
+      }
+    })();
+    </script>
+
 </head>
 <body>
     <?php include 'include/header.php'; ?>
@@ -142,7 +114,9 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
         </div>
 
         <?php if (count($utilisateurs) > 0): ?>
-            <a href="ajouterUtilisateur.php" class="btn-add">Ajouter un administrateur</a>
+            <div class="btn-container">
+                <a href="ajouterAdministrateur.php" class="btn-add">Ajouter un administrateur</a>
+            </div>
             <p class="user-count">Nombre total d'administrateurs : <?= count($utilisateurs) ?></p>
 
             <table>
@@ -163,7 +137,7 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
                             <td><?= htmlspecialchars($user['roleUser']) ?></td>
                             <td><?= htmlspecialchars($user['dateCreationUser']) ?></td>
                             <td>
-                                <a href="modifierUtilisateur.php?idUser=<?= $user['idUser'] ?>"><button type="button" class="btn-modifier">Modifier</button></a>
+                                <a href="modifierAdministrateur.php?idUser=<?= $user['idUser'] ?>"><button type="button" class="btn-modifier">Modifier</button></a>
                                 <form method="POST" action="" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
                                     <input type="hidden" name="idUser" value="<?= $user['idUser'] ?>">
                                     <button type="submit" name="supprimer" class="btn-delete">Supprimer</button>

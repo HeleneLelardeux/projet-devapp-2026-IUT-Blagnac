@@ -122,3 +122,121 @@ footer {
 .btn-cancel:hover {
 	background: #d1d5db;
 }
+
+/* Dark Mode */
+/* Header styles */
+html.dark nav a {
+	color: #e6eef6;
+}
+
+html.dark nav a:hover {
+	color: #93c5fd;
+}
+
+html.dark .search-bar input {
+	background: #1e293b;
+	color: #e6eef6;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .search-bar input::placeholder {
+	color: #64748b;
+}
+
+html.dark .btn-cart {
+	background: #2d3a52;
+	color: #e6eef6;
+}
+
+html.dark .btn-cart:hover {
+	background: #2563eb;
+	color: #fff;
+}
+
+html.dark .header-photo {
+	border-color: #fff;
+}
+
+html.dark .header-photo:hover {
+	border-color: #e6eef6;
+}
+
+html.dark header {
+	background-color: #0f1720;
+}
+
+html.dark footer {
+	background-color: #0f1720;
+}
+
+/* Page content styles */
+html.dark body {
+	background: #18222B;
+	color: #e6eef6;
+}
+
+.dark .paypal-box {
+	background: #0f1720;
+	border-color: #334155;
+	outline-color: #60a5fa;
+}
+
+.dark .paypal-title {
+	color: #e6eef6;
+}
+
+.dark .info-box {
+	background: #1e293b;
+	border-color: #334155;
+	color: #e6eef6;
+}
+
+.dark .info-box strong {
+	color: #60a5fa;
+}
+
+.dark .form-group {
+	margin-bottom: 16px;
+}
+
+.dark .form-group label {
+	display: block;
+	margin-bottom: 6px;
+	color: #cbd5e1;
+	font-weight: 500;
+}
+
+.dark .form-group input {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid #334155;
+	border-radius: 6px;
+	background: #1e293b;
+	color: #e6eef6;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+
+.dark .form-group input:focus {
+	outline: none;
+	border-color: #60a5fa;
+	box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.dark .btn-confirm {
+	background: #2563eb;
+	color: #fff;
+}
+
+.dark .btn-confirm:hover {
+	background: #1d4ed8;
+}
+
+.dark .btn-cancel {
+	background: #475569;
+	color: #fff;
+}
+
+.dark .btn-cancel:hover {
+	background: #334155;
+}

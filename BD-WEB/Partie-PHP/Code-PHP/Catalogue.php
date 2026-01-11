@@ -13,11 +13,6 @@
     <link rel="stylesheet" href="CSS/produits.css">
     <link rel="stylesheet" href="CSS/footer.css">
 
-    <style>
-        html, body { height: 100%; margin: 0; }
-        body { display: flex; flex-direction: column; min-height: 100vh; }
-        .page-content { flex: 1; }
-    </style>
 </head>
 <body>
     <?php include 'include/header.php'; ?>
@@ -93,28 +88,68 @@
         <!-- Section filtres -->
         <section class="filters-section">
             <form method="get" id="filters-form" class="filters-form">
+                <!-- Menu déroulant Catégories avec sous-catégories imbriquées -->
                 <div class="filter-row">
-                    <label for="category">Catégorie</label>
-                    <select name="category" id="category" class="filter-select">
-                        <option value="">Toutes</option>
-                        <?php foreach ($categories as $c): ?>
-                            <option value="<?php echo htmlspecialchars($c['idCategorie']); ?>" <?php echo ($selCategory !== '' && $selCategory == $c['idCategorie']) ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($c['libelleCate']); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="filter-row">
-                    <label for="subcategory">Sous-catégorie</label>
-                    <select name="subcategory" id="subcategory" class="filter-select">
-                        <option value="">Toutes</option>
-                        <?php foreach ($subcategories as $sc): ?>
-                            <option value="<?php echo htmlspecialchars($sc['idCategorie']); ?>" <?php echo ($selSubcategory !== '' && $selSubcategory == $sc['idCategorie']) ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($sc['libelleCate']); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <label>Catégories</label>
+                    <div class="dropdown-menu-categories">
+                        <button type="button" class="dropdown-toggle" id="category-toggle">
+                            <span id="category-label">Toutes les catégories</span>
+                            <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+                                <path d="M1 1L6 6L11 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu" id="category-menu">
+                            <a href="#" class="menu-item" data-category="" data-subcategory="">
+                                <span class="menu-label">Toutes les catégories</span>
+                            </a>
+                            <?php foreach ($categories as $c): ?>
+                                <div class="menu-item-group">
+                                    <a href="#" class="menu-item menu-parent" data-category="<?php echo htmlspecialchars($c['idCategorie']); ?>" data-subcategory="">
+                                        <span class="menu-label"><?php echo htmlspecialchars($c['libelleCate']); ?></span>
+                                        <svg width="6" height="10" viewBox="0 0 6 10" fill="none" class="arrow-icon">
+                                            <path d="M1 1L5 5L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                        </svg>
+                                    </a>
+                                    <?php
+                                    // Récupérer les sous-catégories de cette catégorie
+                                    $subStmt = $conn->prepare("SELECT idCategorie, libelleCate FROM CATEGORIE WHERE idCategorieParent = :parent ORDER BY libelleCate");
+                                    $subStmt->execute([':parent' => $c['idCategorie']]);
+                                    $subs = $subStmt->fetchAll(PDO::FETCH_ASSOC);
+                                    if (!empty($subs)): ?>
+                                        <div class="submenu">
+                                            <?php foreach ($subs as $sub): ?>
+                                                <div class="menu-item-group">
+                                                    <a href="#" class="menu-item menu-subitem" data-category="" data-subcategory="<?php echo htmlspecialchars($sub['idCategorie']); ?>">
+                                                        <span class="menu-label"><?php echo htmlspecialchars($sub['libelleCate']); ?></span>
+                                                        <svg width="6" height="10" viewBox="0 0 6 10" fill="none" class="arrow-icon">
+                                                            <path d="M1 1L5 5L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                                        </svg>
+                                                    </a>
+                                                    <?php
+                                                    // Récupérer les sous-sous-catégories
+                                                    $subsubStmt = $conn->prepare("SELECT idCategorie, libelleCate FROM CATEGORIE WHERE idCategorieParent = :parent ORDER BY libelleCate");
+                                                    $subsubStmt->execute([':parent' => $sub['idCategorie']]);
+                                                    $subsubs = $subsubStmt->fetchAll(PDO::FETCH_ASSOC);
+                                                    if (!empty($subsubs)): ?>
+                                                        <div class="submenu">
+                                                            <?php foreach ($subsubs as $subsub): ?>
+                                                                <a href="#" class="menu-item menu-subsubitem" data-category="" data-subcategory="<?php echo htmlspecialchars($subsub['idCategorie']); ?>">
+                                                                    <span class="menu-label"><?php echo htmlspecialchars($subsub['libelleCate']); ?></span>
+                                                                </a>
+                                                            <?php endforeach; ?>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <!-- Champs cachés pour stocker les valeurs sélectionnées -->
+                    <input type="hidden" name="category" id="category-input" value="<?php echo htmlspecialchars($selCategory); ?>">
+                    <input type="hidden" name="subcategory" id="subcategory-input" value="<?php echo htmlspecialchars($selSubcategory); ?>">
                 </div>
 
                 <div class="filter-row">
@@ -159,15 +194,15 @@
 
                 <div class="filter-row buttons">
                 <div class="filter-row">
-                    <label>Type :</label>
+                    <label class="label-type">Type :</label>
                     <label>
                         <input type="checkbox" name="type_packs" value="1" id="type_packs" <?php if(isset($_GET['type_packs']) && $_GET['type_packs'] == '1') echo 'checked'; ?>>
                         Packs
                     </label>
                 </div>
-                
                 <div class="filter-row buttons">
-                    <button type="submit" class="btn-apply">Appliquer</button>
+                    <!-- Le bouton Appliquer est masqué car la soumission est automatique -->
+                    <button type="submit" class="btn-apply" style="display:none;">Appliquer</button>
                     <a href="Catalogue.php" class="btn-clear">Réinitialiser</a>
                 </div>
             </form>
@@ -175,29 +210,88 @@
 
         <script>
         (function(){
-            const allSubcats = <?php echo json_encode(isset($allSubcategories) ? $allSubcategories : []); ?>;
-            const categorySelect = document.getElementById('category');
-            const subSelect = document.getElementById('subcategory');
-            function clearSubOptions(){
-                subSelect.innerHTML = '<option value="">Toutes</option>';
-            }
-            function populateSubOptions(subs, selectedId){
-                clearSubOptions();
-                subs.forEach(function(s){
-                    var opt = document.createElement('option');
-                    opt.value = s.idCategorie;
-                    opt.textContent = s.libelleCate;
-                    if (selectedId !== '' && String(selectedId) === String(s.idCategorie)) opt.selected = true;
-                    subSelect.appendChild(opt);
+            const categoryToggle = document.getElementById('category-toggle');
+            const categoryMenu = document.getElementById('category-menu');
+            const categoryInput = document.getElementById('category-input');
+            const subcategoryInput = document.getElementById('subcategory-input');
+            const categoryLabel = document.getElementById('category-label');
+            const filtersForm = document.getElementById('filters-form');
+
+            // S'assurer que le menu est bien fermé au départ
+            categoryMenu.classList.remove('active');
+            categoryToggle.classList.remove('active');
+
+            // Ouvrir/Fermer le menu déroulant
+            categoryToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                categoryMenu.classList.toggle('active');
+                categoryToggle.classList.toggle('active');
+            });
+
+            // Fermer le menu quand on clique en dehors
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown-menu-categories')) {
+                    categoryMenu.classList.remove('active');
+                    categoryToggle.classList.remove('active');
+                }
+            });
+
+            // Gérer la sélection des items du menu
+            const menuItems = categoryMenu.querySelectorAll('.menu-item');
+            menuItems.forEach(function(item) {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Récupérer les valeurs
+                    const category = this.getAttribute('data-category') || '';
+                    const subcategory = this.getAttribute('data-subcategory') || '';
+                    
+                    // Mettre à jour les inputs cachés
+                    categoryInput.value = category;
+                    subcategoryInput.value = subcategory;
+                    
+                    // Mettre à jour le label du bouton
+                    const label = this.querySelector('.menu-label').textContent;
+                    categoryLabel.textContent = label;
+                    
+                    // Marquer l'élément comme sélectionné
+                    menuItems.forEach(function(m) {
+                        m.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // Fermer le menu
+                    categoryMenu.classList.remove('active');
+                    categoryToggle.classList.remove('active');
+                    
+                    // Soumettre le formulaire
+                    filtersForm.submit();
                 });
-            }
-            function onCategoryChange(){
-                var cat = categorySelect.value;
-                var filtered = (cat === '') ? allSubcats : allSubcats.filter(function(s){ return String(s.idCategorieParent) === String(cat); });
-                populateSubOptions(filtered, subSelect.value);
-            }
-            categorySelect.addEventListener('change', onCategoryChange);
-            onCategoryChange();
+            });
+
+            // Marquer l'élément sélectionné au chargement de la page
+            const currentCategory = categoryInput.value;
+            const currentSubcategory = subcategoryInput.value;
+            
+            menuItems.forEach(function(item) {
+                const itemCat = item.getAttribute('data-category') || '';
+                const itemSubcat = item.getAttribute('data-subcategory') || '';
+                
+                if ((currentSubcategory && itemSubcat === currentSubcategory) || 
+                    (currentCategory && itemCat === currentCategory && !currentSubcategory)) {
+                    item.classList.add('selected');
+                    const label = item.querySelector('.menu-label').textContent;
+                    categoryLabel.textContent = label;
+                }
+            });
+
+            // Soumission automatique du formulaire à chaque changement de filtre (pour les autres filtres)
+            const otherInputs = filtersForm.querySelectorAll('select, input[type="number"], input[type="checkbox"]');
+            otherInputs.forEach(function(input) {
+                input.addEventListener('change', function() {
+                    filtersForm.submit();
+                });
+            });
         })();
         </script>
 
@@ -221,11 +315,50 @@
 
             // Autres filtres (catégorie, sous-catégorie, région, prix, recherche texte, etc.)
             if ($selSubcategory !== '') {
-                $where[] = "p.idCategorie = :idSubCate";
-                $params[':idSubCate'] = $selSubcategory;
+                // Inclure les produits de la sous-catégorie et de ses sous-sous-catégories
+                $idsSousSous = [];
+                $stmtSousSous = $conn->prepare("SELECT idCategorie FROM CATEGORIE WHERE idCategorieParent = :idSousCat");
+                $stmtSousSous->execute([':idSousCat' => $selSubcategory]);
+                while ($row = $stmtSousSous->fetch(PDO::FETCH_ASSOC)) {
+                    $idsSousSous[] = $row['idCategorie'];
+                }
+                $ids = array_merge([$selSubcategory], $idsSousSous);
+                // construire des placeholders nommés pour l'inclusion
+                $placeholders = [];
+                foreach ($ids as $i => $v) {
+                    $ph = ':idSub_' . $i;
+                    $placeholders[] = $ph;
+                    $params[$ph] = $v;
+                }
+                $in = implode(',', $placeholders);
+                $where[] = "p.idCategorie IN ($in)";
             } elseif ($selCategory !== '') {
-                $where[] = "(c.idCategorie = :idCate OR c.idCategorieParent = :idCate)";
-                $params[':idCate'] = $selCategory;
+                // Inclure les produits de la catégorie principale, de ses sous-catégories et de leurs sous-sous-catégories
+                $idsSous = [];
+                $stmtSous = $conn->prepare("SELECT idCategorie FROM CATEGORIE WHERE idCategorieParent = :idCat");
+                $stmtSous->execute([':idCat' => $selCategory]);
+                while ($row = $stmtSous->fetch(PDO::FETCH_ASSOC)) {
+                    $idsSous[] = $row['idCategorie'];
+                }
+                $idsSousSous = [];
+                if (count($idsSous) > 0) {
+                    $inSous = implode(',', array_fill(0, count($idsSous), '?'));
+                    $stmtSousSous = $conn->prepare("SELECT idCategorie FROM CATEGORIE WHERE idCategorieParent IN ($inSous)");
+                    $stmtSousSous->execute($idsSous);
+                    while ($row = $stmtSousSous->fetch(PDO::FETCH_ASSOC)) {
+                        $idsSousSous[] = $row['idCategorie'];
+                    }
+                }
+                $ids = array_merge([$selCategory], $idsSous, $idsSousSous);
+                // utiliser des placeholders nommés pour l'IN afin de rester en paramètres nommés
+                $placeholders = [];
+                foreach ($ids as $i => $v) {
+                    $ph = ':idCat_' . $i;
+                    $placeholders[] = $ph;
+                    $params[$ph] = $v;
+                }
+                $in = implode(',', $placeholders);
+                $where[] = "(c.idCategorie IN ($in))";
             }
 
             if ($selRegion !== '') {
@@ -275,7 +408,7 @@
                 $nbAffiche = $nbPacks;
                 $mot = 'pack' . ($nbAffiche > 1 ? 's' : '');
             }
-            echo '<section class="products-section" id="catalogue"><h2>Catalogue (' . $nbAffiche . ' ' . $mot . ')</h2>';
+            echo '<section class="products-section" id="catalogue"><h2>Catalogue (' . $nbAffiche . ' ' . $mot . ')</h2><br>';
 
             if (empty($results) && (!isset($_GET['type_packs']) || $_GET['type_packs'] != '1')) {
                 echo '<div class="products-empty" style="padding:20px;text-align:center;">
@@ -312,14 +445,23 @@
                     $noteMoyenne = $ligne['noteMoyenne'];
                     $stockProduit = $ligne['stockProduit'];
 
+                    // Calcul des étoiles de la note moyenne
+                    $noteAffichee = number_format($noteMoyenne, 1, ',', '');
+
                     $stars = '';
                     for ($i = 1; $i <= 5; $i++) {
-                        if ($i <= $noteMoyenne) {
-                            $stars .= ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) ? '<span class="star-half">★</span>' : '<span class="star">★</span>';
+                        if ($i <= floor($noteMoyenne)) {
+                            // Étoile pleine
+                            $stars .= '<span class="star star-full">★</span>';
+                        } elseif ($i == floor($noteMoyenne) + 1 && ($noteMoyenne - floor($noteMoyenne)) >= 0.5) {
+                            // Demi-étoile
+                            $stars .= '<span class="star star-half">★</span>';
                         } else {
-                            $stars .= '<span class="star-empty">★</span>';
+                            // Étoile vide
+                            $stars .= '<span class="star star-empty">★</span>';
                         }
                     }
+
                     // Afficher les produits si la checkbox des packs n'est PAS cochée (paramètre absent ou différent de '1')
                     if (!isset($_GET['type_packs']) || $_GET['type_packs'] != '1') {
                         echo '
@@ -333,8 +475,9 @@
                                 <p class="product-price">' . $prixProduit . ' €</p>
                                 <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
                                 <p class="product-description">' . $descriptionProduit . '</p>
+                                <p>Note : ' . $noteAffichee . '/5</p>
                                 <div class="product-rating">
-                                    ' . $stars . ' (' . ($nbAvis) . ' avis)
+                                    ' . $stars . '<span class="product-avis">(' . ($nbAvis) . ' avis)</span>
                                 </div>
                                 ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
                                     ? ''
@@ -400,5 +543,18 @@
     </div>
 
     <?php include 'include/footer.php'; ?>
+
+    <!-- Dark mode script -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var stored = null;
+        try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+        var isDark = stored === 'true';
+        document.body.classList.toggle('dark', isDark);
+    });
+    </script>
 </body>
+    
+    <!-- CSS catalogue chargé en dernier pour surcharger les autres styles -->
+    <link rel="stylesheet" href="CSS/catalogue.css">
 </html>

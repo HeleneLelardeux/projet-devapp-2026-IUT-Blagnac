@@ -4,32 +4,47 @@ require_once './include/connect.inc.php';
 
 // Vérifier si l'utilisateur est connecté et administrateur
 if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['role'] !== 'administrateur') {
-    header("Location: FormConnexion.php");
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'administrateur."));
     exit();
 }
 
 $message = '';
 $erreur = '';
 
-// Récupérer les catégories
+// Récupérer les catégories (excluire les catégories principales)
 try {
-    $sqlCategories = "SELECT idCategorie, libelleCate FROM CATEGORIE ORDER BY libelleCate";
+    $sqlCategories = "SELECT c.idCategorie, c.libelleCate, cp.libelleCate as categorieParente 
+                      FROM CATEGORIE c
+                      LEFT JOIN CATEGORIE cp ON c.idCategorieParent = cp.idCategorie
+                      WHERE c.idCategorieParent IS NOT NULL 
+                      ORDER BY c.libelleCate";
     $stmtCategories = $conn->query($sqlCategories);
     $categories = $stmtCategories->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     $erreur = "Erreur lors de la récupération des catégories : " . htmlspecialchars($e->getMessage());
 }
 
-// Récupérer les regroupements (pour le champ Regroupement du formulaire)
+// Récupérer les regroupements
 $regroupements = [];
 try {
     $sqlRegroup = "SELECT idRegroupement, libelleRegroup FROM REGROUPEMENT ORDER BY libelleRegroup";
     $stmtRegroup = $conn->query($sqlRegroup);
     $regroupements = $stmtRegroup->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    // Ne pas écraser les autres erreurs, ajouter un message mais continuer
     $erreur = $erreur ? $erreur . ' ' : '';
     $erreur .= "Erreur lors de la récupération des regroupements : " . htmlspecialchars($e->getMessage());
+}
+
+// Fonction pour nettoyer les noms de fichiers
+function cleanFileName($string) {
+    $string = trim($string);
+    // Mettre les majuscules à chaque mot
+    $string = ucwords(strtolower($string));
+    // Remplacer les espaces et caractères spéciaux par des underscores (sauf accents)
+    $string = preg_replace('/[^a-zA-ZÀ-ÿ0-9\-_\s]/u', '_', $string);
+    $string = preg_replace('/\s+/', '_', $string);
+    $string = preg_replace('/_+/', '_', $string);
+    return $string;
 }
 
 // Traitement du formulaire
@@ -43,47 +58,106 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
     $poidsProduit = floatval($_POST['poidsProduit']);
     $tailleProduit = trim($_POST['tailleProduit']);
     $regionOrigine = trim($_POST['regionOrigine']);
-    $photoProduit = trim($_POST['photoProduit']);
     $idCategorie = intval($_POST['idCategorie']);
-    // Protéger l'accès au champ idRegroupement (évite le warning si non envoyé)
     $idRegroupement = isset($_POST['idRegroupement']) ? intval($_POST['idRegroupement']) : 0;
 
     // Validation minimale
     if (empty($libelleProduit) || empty($descriptionProduit) || $prixProduit <= 0 || $idCategorie <= 0 || $idRegroupement <= 0) {
         $erreur = "Veuillez remplir tous les champs obligatoires correctement.";
+    } 
+    // Vérifier l'upload de fichier
+    elseif (!isset($_FILES['photoProduit']) || $_FILES['photoProduit']['error'] !== UPLOAD_ERR_OK) {
+        $erreur = "Veuillez sélectionner une image JPG valide.";
     } else {
-        try {
-            // Récupérer le prochain ID PRODUIT
-            $sqlMaxId = "SELECT COALESCE(MAX(idProduit), 0) + 1 AS nextId FROM PRODUIT";
-            $nextId = $conn->query($sqlMaxId)->fetch(PDO::FETCH_ASSOC)['nextId'];
+        
+        $file = $_FILES['photoProduit'];
+        
+        // Vérifier le type de fichier
+        $fileType = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $mimeType = mime_content_type($file['tmp_name']);
+        
+        if ($fileType !== 'jpg' && $fileType !== 'jpeg') {
+            $erreur = "Seuls les fichiers JPG sont autorisés.";
+        } elseif ($mimeType !== 'image/jpeg') {
+            $erreur = "Le fichier n'est pas une image JPG valide.";
+        } elseif ($file['size'] > 5000000) { // 5MB max
+            $erreur = "L'image est trop volumineuse (maximum 5MB).";
+        } else {
             
-            // Requête d'insertion
-            $sql = "INSERT INTO PRODUIT (idProduit, libelleProduit, descriptionProduit, prixProduit, stockProduit, poidsProduit, tailleProduit, regionOrigine, photoProduit, noteMoyenne, idCategorie, idRegroupement) 
-                VALUES (:idProduit, :libelleProduit, :descriptionProduit, :prixProduit, :stockProduit, :poidsProduit, :tailleProduit, :regionOrigine, :photoProduit, :noteMoyenne, :idCategorie, :idRegroupement)";
+            try {
+                // Récupérer les informations de catégorie
+                $sqlCatInfo = "SELECT c.libelleCate as sousCategorie, cp.libelleCate as categorieParente 
+                               FROM CATEGORIE c
+                               LEFT JOIN CATEGORIE cp ON c.idCategorieParent = cp.idCategorie
+                               WHERE c.idCategorie = :idCategorie";
+                $stmtCatInfo = $conn->prepare($sqlCatInfo);
+                $stmtCatInfo->execute([':idCategorie' => $idCategorie]);
+                $catInfo = $stmtCatInfo->fetch(PDO::FETCH_ASSOC);
+                
+                if (!$catInfo) {
+                    throw new Exception("Catégorie introuvable.");
+                }
+                
+                // Nettoyer les noms pour le chemin
+                $categorieParenteClean = cleanFileName($catInfo['categorieParente']);
+                $sousCategorieClean = cleanFileName($catInfo['sousCategorie']);
+                $produitClean = cleanFileName($libelleProduit);
+                
+                // Créer le chemin complet
+                $baseDir = 'images';
+                $fullPath = $baseDir . '/' . $categorieParenteClean . '/' . $sousCategorieClean;
+                
+                // Créer les dossiers si nécessaire
+                if (!file_exists($fullPath)) {
+                    if (!mkdir($fullPath, 0755, true)) {
+                        throw new Exception("Impossible de créer le dossier : " . $fullPath);
+                    }
+                }
+                
+                // Nom final du fichier
+                $fileName = $produitClean . '.jpg';
+                $finalPath = $fullPath . '/' . $fileName;
+                $relativePath = $fullPath . '/' . $fileName; // Chemin à enregistrer en BD
+                
+                // Déplacer le fichier uploadé
+                if (!move_uploaded_file($file['tmp_name'], $finalPath)) {
+                    throw new Exception("Erreur lors de l'upload de l'image.");
+                }
+                
+                // Récupérer le prochain ID PRODUIT
+                $sqlMaxId = "SELECT COALESCE(MAX(idProduit), 0) + 1 AS nextId FROM PRODUIT";
+                $nextId = $conn->query($sqlMaxId)->fetch(PDO::FETCH_ASSOC)['nextId'];
+                
+                // Requête d'insertion
+                $sql = "INSERT INTO PRODUIT (idProduit, libelleProduit, descriptionProduit, prixProduit, stockProduit, poidsProduit, tailleProduit, regionOrigine, photoProduit, noteMoyenne, idCategorie, idRegroupement) 
+                    VALUES (:idProduit, :libelleProduit, :descriptionProduit, :prixProduit, :stockProduit, :poidsProduit, :tailleProduit, :regionOrigine, :photoProduit, :noteMoyenne, :idCategorie, :idRegroupement)";
 
-            $stmt = $conn->prepare($sql);
-            $stmt->execute([
-                ':idProduit' => $nextId,
-                ':libelleProduit' => $libelleProduit,
-                ':descriptionProduit' => $descriptionProduit,
-                ':prixProduit' => $prixProduit,
-                ':stockProduit' => $stockProduit,
-                ':poidsProduit' => $poidsProduit,
-                ':tailleProduit' => $tailleProduit,
-                ':regionOrigine' => $regionOrigine,
-                ':photoProduit' => $photoProduit,
-                ':noteMoyenne' => 0, // Valeur par défaut
-                ':idCategorie' => $idCategorie,
-                ':idRegroupement' => $idRegroupement
-            ]);
+                $stmt = $conn->prepare($sql);
+                $stmt->execute([
+                    ':idProduit' => $nextId,
+                    ':libelleProduit' => $libelleProduit,
+                    ':descriptionProduit' => $descriptionProduit,
+                    ':prixProduit' => $prixProduit,
+                    ':stockProduit' => $stockProduit,
+                    ':poidsProduit' => $poidsProduit,
+                    ':tailleProduit' => $tailleProduit,
+                    ':regionOrigine' => $regionOrigine,
+                    ':photoProduit' => $relativePath, // Chemin relatif enregistré
+                    ':noteMoyenne' => 0,
+                    ':idCategorie' => $idCategorie,
+                    ':idRegroupement' => $idRegroupement
+                ]);
 
-            $message = "Produit ajouté avec succès !";
+                $message = "Produit ajouté avec succès ! Image enregistrée dans : " . htmlspecialchars($relativePath);
 
-            // Réinitialiser le formulaire
-            $_POST = array();
+                // Réinitialiser le formulaire
+                $_POST = array();
 
-        } catch (PDOException $e) {
-            $erreur = "Erreur lors de l'ajout du produit : " . htmlspecialchars($e->getMessage());
+            } catch (PDOException $e) {
+                $erreur = "Erreur lors de l'ajout du produit : " . htmlspecialchars($e->getMessage());
+            } catch (Exception $e) {
+                $erreur = $e->getMessage();
+            }
         }
     }
 }
@@ -94,6 +168,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ajouter un Produit</title>
+    <!-- CSS pour les formulaires -->
+    <link rel="stylesheet" href="CSS/fonctionAdmin.css">
+    
+    <script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+    </script>
+    
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
@@ -112,7 +199,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
         .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .form-group { margin-bottom: 20px; }
         label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
-        input[type="text"], input[type="number"], textarea, select {
+        input[type="text"], input[type="number"], input[type="file"], textarea, select {
             width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;
         }
         textarea { resize: vertical; min-height: 100px; }
@@ -123,6 +210,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
         }
         button:hover { background-color: #218838; }
         .required { color: red; }
+        .file-info {
+            font-size: 12px; color: #666; margin-top: 5px;
+        }
     </style>
 </head>
 <body>
@@ -141,7 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
             <div class="message error"><?= htmlspecialchars($erreur) ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="">
+        <form method="POST" action="" enctype="multipart/form-data">
 
             <div class="form-group">
                 <label for="libelleProduit">Nom du produit <span class="required">*</span></label>
@@ -189,9 +279,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter'])) {
             </div>
 
             <div class="form-group">
-                <label for="photoProduit">Photo (URL ou nom du fichier)</label>
-                <input type="text" id="photoProduit" name="photoProduit" 
-                    value="<?= isset($_POST['photoProduit']) ? htmlspecialchars($_POST['photoProduit']) : '' ?>">
+                <label for="photoProduit">Photo du produit (JPG uniquement) <span class="required">*</span></label>
+                <input type="file" id="photoProduit" name="photoProduit" accept=".jpg,.jpeg,image/jpeg" required>
+                <div class="file-info">Format JPG uniquement - Taille maximale : 5MB</div>
             </div>
 
             <div class="form-row">

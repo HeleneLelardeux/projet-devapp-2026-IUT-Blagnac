@@ -21,7 +21,7 @@ if (isset($_POST['Envoi'])) {
             $_SESSION["role"] = $user['roleUser'];
 
             if (!empty($_POST['SeSouvenir'])) {
-                setcookie("CookieArcania", $user['emailUser'], time() + 5 * 60);
+                setcookie("CookieArcania", $user['emailUser'], time() + 60 * 60, "/");
             }
 
             // Synchronisation du panier session vers la base si panier non vide
@@ -70,6 +70,13 @@ if (isset($_POST['Envoi'])) {
                 header("Location: ConsoleAdmin.php");
                 exit();
             }
+            
+            // Redirection personnalisée si le paramètre 'redirect' est présent
+            if (!empty($_POST['redirect']) && $_POST['redirect'] === 'gestionPanier') {
+                header("Location: GestionPanier.php");
+                exit();
+            }
+            
             // Redirection personnalisée si une page était demandée avant connexion
             if (!empty($_SESSION['redirect_after_login'])) {
                 $redirect = $_SESSION['redirect_after_login'];

@@ -2,7 +2,6 @@
 
 main {
     font-family: Arial, sans-serif;
-    background-color: #f9f9f9;
     color: #333;
     margin: 3rem;
 }
@@ -69,4 +68,74 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+}
+
+/* bouton supprimer en danger */
+.btn-delete {
+    background-color: #d9534f;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    margin: 2px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.btn-delete:hover {
+    background-color: #c9302c;
+}
+
+/* CSS du mode sombre */
+body.dark {
+    background-color: #18222B;
+    color: #e6eef6;
+}
+
+body.dark main {
+    background-color: #18222B;
+    color: #e6eef6;
+}
+
+body.dark main h1, body.dark main h2 {
+    color: #e6eef6;
+}
+
+body.dark table {
+    background-color: #0f1720;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+body.dark table th, body.dark table td {
+    border: 1px solid #334155;
+    color: #e6eef6;
+}
+
+body.dark table th {
+    background-color: #1e293b;
+}
+
+body.dark main input[type="text"] {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    color: #e6eef6;
+}
+
+body.dark main input[type="text"]::placeholder {
+    color: #94a3b8;
+}
+
+body.dark main button {
+    background-color: #2563eb;
+    color: #fff;
+}
+
+body.dark main button:hover {
+    background-color: #1d4ed8;
+}
+
+body.dark .btn-delete {
+    background-color: #dc2626;
+}
+
+body.dark .btn-delete:hover {
+    background-color: #b91c1c;
 }

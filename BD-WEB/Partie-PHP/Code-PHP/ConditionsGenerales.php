@@ -1,13 +1,14 @@
 <?php
 session_start();
-
+$isModal = isset($_GET['modal']) && $_GET['modal'] === '1';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conditions Générales – Arcania</title>
+    <title>Arcania - Conditions Générales</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 	
 	<!-- CSS pour le header -->
 	<link rel="stylesheet" href="CSS/header.css">
@@ -21,7 +22,7 @@ session_start();
 </head>
 <body>
 
-<?php include 'include/header.php'; ?>
+<?php if (!$isModal) include 'include/header.php'; ?>
 
 <main class="container">
 
@@ -45,8 +46,8 @@ session_start();
         <div class="info-box">
             <p>
                 <strong>Arcania</strong><br>
-                123 Rue des Cristaux<br>
-                75001 Paris, France<br>
+                1 Rue des Cristaux<br>
+                31000 Toulouse, France<br>
                 Email : <a href="mailto:contact@arcania.fr">contact@arcania.fr</a>
             </p>
         </div>
@@ -153,13 +154,22 @@ session_start();
     </section>
 
     <div class="footer-text">
-        <p><strong>Dernière mise à jour :</strong> 19 Décembre 2025</p>
+        <p><strong>Dernière mise à jour :</strong> 06 Janvier 2026</p>
         <p><strong>Numéro de licence :</strong> L-2024-001-MAG (Licence fictive pour produits magiques)</p>
     </div>
 
 </main>
 
-<?php include 'include/footer.php'; ?>
+<?php if (!$isModal) include 'include/footer.php'; ?>
 
+    <!-- Script du mode sombre -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var stored = null;
+        try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+        var isDark = stored === 'true';
+        document.body.classList.toggle('dark', isDark);
+    });
+    </script>
 </body>
 </html>

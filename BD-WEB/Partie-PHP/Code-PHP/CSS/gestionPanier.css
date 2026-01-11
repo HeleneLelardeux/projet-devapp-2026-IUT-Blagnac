@@ -1,3 +1,28 @@
+/* Styles du body et html pour que le footer soit en bas */
+html, body {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+body {
+	margin: 0;
+	padding: 0;
+}
+
+body > * {
+	width: 100%;
+}
+
+body > .checkout-container {
+	flex: 1;
+}
+
+body > footer,
+body > .footer-bloc {
+	margin-top: auto;
+}
+
 /* Conteneur principal */
 .checkout-container {
 	max-width: 1100px;
@@ -14,6 +39,12 @@
 	grid-template-columns: 1fr 1fr;
 	gap: 24px;
 	position: relative;
+}
+
+/* Mode sombre */
+.dark body {
+	background: #18222B;
+	color: #e6eef6;
 }
 
 /* Séparateur bleu au milieu entre les deux checkout */
@@ -235,7 +266,7 @@
 
 /* Affichage de la carte existante */
 .carte-info {
-	background: #1f2937;
+	background: linear-gradient(135deg, #1f2937, #24424D);
 	color: #ffffff;
 	padding: 16px;
 	border-radius: 8px;
@@ -429,23 +460,6 @@
 	margin-bottom: 0;
 }
 
-.btn-ajouter-adresse {
-	width: 100%;
-	padding: 10px;
-	background: #7FFF00;
-	color: white;
-	border: none;
-	border-radius: 4px;
-	font-weight: 600;
-	cursor: pointer;
-	font-size: 13px;
-	transition: background 0.3s ease;
-}
-
-.btn-ajouter-adresse:hover {
-	background: #5dc701;
-}
-
 /* Section PayPal */
 .paypal-section {
 	margin: 0;
@@ -622,5 +636,251 @@
 
 .btn-ajouter-adresse:hover {
 	background: #5dc701;
+}
+
+/* Dark Mode Styles */
+.dark body {
+	background: #18222B;
+	color: #e6eef6;
+}
+
+.dark .checkout-column {
+	background: #0f1720;
+	border-color: #334155;
+	outline-color: #60a5fa;
+}
+
+.dark .checkout-title {
+	color: #e6eef6;
+}
+
+.dark .section-title,
+.dark .checkout-section-title {
+	color: #e6eef6;
+}
+
+.dark .option-line {
+	border-color: #334155;
+	background: #1e293b;
+	color: #e6eef6;
+}
+
+.dark .option-line:hover {
+	border-color: #60a5fa;
+}
+
+.dark .points-input {
+	background: #1e293b;
+	color: #e6eef6;
+	border-color: #334155;
+}
+
+.dark .btn-update {
+	background: #2563eb;
+	color: #fff;
+}
+
+.dark .btn-update:hover {
+	background: #1d4ed8;
+}
+
+.dark .summary-line {
+	color: #e6eef6;
+}
+
+.dark .summary-total {
+	color: #e6eef6;
+}
+
+.dark .btn-confirm {
+	background: #2563eb;
+	color: #fff;
+}
+
+.dark .btn-confirm:hover {
+	background: #1d4ed8;
+}
+
+.dark .btn-back {
+	background: #475569;
+	color: #fff;
+}
+
+.dark .btn-back:hover {
+	background: #334155;
+}
+
+.dark .muted {
+	color: #cbd5e1;
+}
+
+.dark .items-mini {
+	border-color: #334155;
+}
+
+.dark .items-mini-row {
+	color: #e6eef6;
+}
+
+.dark .carte-section {
+	background: #1e293b;
+	color: #e6eef6;
+}
+
+.dark .carte-info {
+	background: linear-gradient(135deg, #6d071a, #FF2400);
+	color: #000000;
+	border-color: #d1d5db;
+}
+
+.dark .carte-info * {
+	color: #000000;
+}
+
+.dark .form-carte {
+	background: #1e293b;
+	border-color: #334155;
+}
+
+.dark .form-carte .form-group label {
+	color: #cbd5e1;
+}
+
+.dark .form-carte .form-group input {
+	background: #0f1720;
+	color: #e6eef6;
+	border-color: #334155;
+}
+
+.dark .form-carte .form-group input:focus {
+	border-color: #60a5fa;
+	box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.dark .btn-ajouter-carte {
+	background: #2563eb;
+	color: #fff;
+}
+
+.dark .btn-ajouter-carte:hover {
+	background: #1d4ed8;
+}
+
+.dark .domicile-section {
+	background: #1e293b;
+	color: #e6eef6;
+}
+
+.dark .adresse-info {
+	background: #1e293b;
+	color: #e6eef6;
+	border-color: #60a5fa;
+}
+
+.dark .adresse-voie {
+	color: #e6eef6;
+}
+
+.dark .adresse-complement {
+	color: #cbd5e1;
+}
+
+.dark .adresse-details {
+	color: #cbd5e1;
+}
+
+.dark .form-adresse {
+	background: #1e293b;
+	border-color: #334155;
+}
+
+.dark .form-adresse label {
+	color: #cbd5e1;
+}
+
+.dark .form-adresse input {
+	background: #0f1720;
+	color: #e6eef6;
+	border-color: #334155;
+}
+
+.dark .form-adresse input:focus {
+	border-color: #60a5fa;
+	box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.dark .btn-ajouter-adresse {
+	background: #2563eb;
+	color: #fff;
+}
+
+.dark .btn-ajouter-adresse:hover {
+	background: #1d4ed8;
+}
+
+.dark .pointrelais-section {
+	background: #1e293b;
+	color: #e6eef6;
+}
+
+.dark .form-pointrelais {
+	background: #1e293b;
+	border-color: #334155;
+}
+
+.dark .form-pointrelais .form-group label {
+	color: #cbd5e1;
+}
+
+.dark .form-pointrelais .form-group input {
+	background: #0f1720;
+	color: #e6eef6;
+	border-color: #334155;
+}
+
+.dark .form-pointrelais .form-group input:focus {
+	border-color: #60a5fa;
+	box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.dark .btn-ajouter-pointrelais {
+	background: #2563eb;
+	color: #fff;
+}
+
+.dark .btn-ajouter-pointrelais:hover {
+	background: #1d4ed8;
+}
+
+.dark .pointrelais-display {
+	background: #1e293b;
+	border-color: #334155;
+}
+
+.dark .pointrelais-display .selected-address {
+	background: #0f1720;
+	border-color: #60a5fa;
+	color: #e6eef6;
+}
+
+.dark .pointrelais-display .selected-address p {
+	color: #e6eef6;
+}
+
+.dark .separator-black {
+	background: #60a5fa;
+}
+
+.dark .paypal-section {
+	background: #1e293b;
+	color: #e6eef6;
+}
+
+.dark .paypal-email {
+	color: #e6eef6;
+}
+
+.dark .paypal-message {
+	color: #cbd5e1;
 }
 

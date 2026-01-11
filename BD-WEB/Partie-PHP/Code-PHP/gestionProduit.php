@@ -4,7 +4,7 @@ require_once './include/connect.inc.php';
 
 // Vérifier si l'utilisateur est connecté et est administrateur
 if (!isset($_SESSION['acces']) || $_SESSION['acces'] !== 'oui' || $_SESSION['role'] !== 'administrateur') {
-    header("Location: FormConnexion.php");
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'administrateur."));
     exit();
 }
 
@@ -133,14 +133,26 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
     <!-- CSS pour la gestion des produits -->
     <link rel="stylesheet" href="CSS/gestionProduit.css">
     
+    <script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        document.documentElement.setAttribute('data-dark-mode', 'true');
+      }
+    })();
+    </script>
+    
 </head>
 <body>
     <?php include 'include/header.php'; ?>
 
     <div class="container">
         <h1>Gestion des produits</h1>
-        <div class="nav-links">
+        
+        <div class="nav-links" style="display: flex; justify-content: space-between;">
             <a href="ConsoleAdmin.php">← Retour à la console</a>
+            <a href="gestionPack.php">Gestion des packs →</a>
         </div>
 
         <?php if ($message): ?>
@@ -152,7 +164,7 @@ function getSortArrow($column, $currentOrderBy, $currentOrderDir) {
         <?php endif; ?>
 
         <div class="warning-box">
-            <strong>Attention !</strong>
+            <strong>⚠️ Attention !</strong>
             La suppression d'un produit est définitive et ne peut pas être annulée. Assurez-vous que le produit n'est pas lié à des commandes ou d'autres données avant de le supprimer.
         </div>
 

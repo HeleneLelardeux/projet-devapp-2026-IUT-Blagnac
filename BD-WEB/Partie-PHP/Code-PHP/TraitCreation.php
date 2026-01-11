@@ -12,10 +12,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $identifiant  = trim($_POST['reg-email']);
     $motDePasse   = $_POST['reg-password'];
     $confirmMdp   = $_POST['reg-confirm'];
+    $acceptTerms = isset($_POST['reg-terms']) && $_POST['reg-terms'] === 'on';
+
+    // Vérifier si les conditions d'utilisation sont acceptées
+    if (!$acceptTerms) {
+        $_SESSION['form_data'] = [
+            'reg-fullname' => $nom,
+            'reg-username' => $prenom,
+            'reg-email' => $identifiant
+        ];
+        $_SESSION['form_error'] = 'terms_not_accepted';
+        header("Location: FormConnexion.php");
+        exit();
+    }
 
     // Vérif du mdp
     if ($motDePasse !== $confirmMdp) {
-        header("Location: FormConnexion.php?msgErreur=Les mots de passe ne correspondent pas");
+        // Stocker les données en session pour les récupérer dans le formulaire
+        $_SESSION['form_data'] = [
+            'reg-fullname' => $nom,
+            'reg-username' => $prenom,
+            'reg-email' => $identifiant
+        ];
+        $_SESSION['form_error'] = 'mdp_mismatch';
+        header("Location: FormConnexion.php");
         
         exit();
     }
@@ -49,12 +69,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $stmt->execute([':idUser' => $nextId, ':mdpUser' => $hashMdp, ':emailUser' => $identifiant, ':roleUser' => 'acheteur']);
 
-        $sqlClient = "INSERT INTO CLIENT (idClient, NomClient, PrenomClient, idUser) VALUES (:idClient, :nom, :prenom, :idUser)";
+        $sqlClient = "INSERT INTO CLIENT (idClient, NomClient, PrenomClient, photo_profil, idUser) VALUES (:idClient, :nom, :prenom, 0, :idUser)";
         $stmtClient = $conn->prepare($sqlClient);
         $stmtClient->execute([':idClient' => $nextId, ':nom' => $nom, ':prenom' => $prenom, ':idUser' => $nextId]);
 
         // Commit transaction
         $conn->commit();
+
+        // Connecter l'utilisateur automatiquement
+        $_SESSION["nom"] = $identifiant;
+        $_SESSION["acces"] = "oui";
+        $_SESSION["role"] = "acheteur";
 
         // Redirection après succès
         header("Location: index.php?msg=Compte créé avec succès");

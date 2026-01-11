@@ -20,12 +20,30 @@ paiementRadios.forEach(radio => {
 		if (this.value === 'cb') {
 			carteSection.style.display = 'block';
 			paypalSection.style.display = 'none';
+			// Ajouter required aux champs de la carte
+			if (formCarte) {
+				formCarte.querySelectorAll('input[data-required="true"]').forEach(input => {
+					input.setAttribute('required', 'required');
+				});
+			}
 		} else if (this.value === 'paypal') {
 			carteSection.style.display = 'none';
 			paypalSection.style.display = 'block';
+			// Enlever required des champs de la carte
+			if (formCarte) {
+				formCarte.querySelectorAll('input[required]').forEach(input => {
+					input.removeAttribute('required');
+				});
+			}
 		} else {
 			carteSection.style.display = 'none';
 			paypalSection.style.display = 'none';
+			// Enlever required des champs de la carte
+			if (formCarte) {
+				formCarte.querySelectorAll('input[required]').forEach(input => {
+					input.removeAttribute('required');
+				});
+			}
 		}
 	});
 });
@@ -48,6 +66,12 @@ if (formPointRelais) {
 		input.removeAttribute('required');
 	});
 }
+if (formCarte) {
+	formCarte.querySelectorAll('input[required]').forEach(input => {
+		input.dataset.required = 'true';
+		input.removeAttribute('required');
+	});
+}
 
 if (formDomicile && formDomicile.style.display !== 'none' && formDomicile.style.display !== '') {
 	formDomicile.querySelectorAll('input[data-required="true"]').forEach(input => {
@@ -55,6 +79,14 @@ if (formDomicile && formDomicile.style.display !== 'none' && formDomicile.style.
 	});
 } else if (formPointRelais && formPointRelais.style.display !== 'none' && formPointRelais.style.display !== '') {
 	formPointRelais.querySelectorAll('input[data-required="true"]').forEach(input => {
+		input.setAttribute('required', 'required');
+	});
+}
+
+// Mettre required sur la carte si le paiement par CB est sélectionné au chargement
+const cbRadio = document.querySelector('input[name="paiement"][value="cb"]');
+if (cbRadio && cbRadio.checked && formCarte) {
+	formCarte.querySelectorAll('input[data-required="true"]').forEach(input => {
 		input.setAttribute('required', 'required');
 	});
 }
@@ -160,8 +192,8 @@ document.querySelectorAll('.btn-ajouter-adresse').forEach(btn => {
 			const data = await response.json();
 			
 			if (data.success) {
-				alert('Adresse ajoutée avec succès. Rafraîchissez la page pour voir les modifications.');
-				location.reload();
+				const livraisonValue = type === 'relais' ? 'pointrelais' : 'domicile';
+				location.href = '?livraison=' + livraisonValue;
 			} else {
 				alert('Erreur: ' + data.message);
 			}
@@ -246,17 +278,42 @@ if (paypalRadio) {
 
 // Gestion des points de fidélité avec mise à jour au submit du formulaire
 const pointsInput = document.getElementById('points-input');
-const maxPoints = parseInt(pointsInput.max) || 0;
+const maxPointsDisponibles = parseInt(pointsInput.max) || 0;
 const btnUpdate = document.querySelector('.btn-update');
+
+// Calculer le maximum de points utilisables pour que le total reste >= 100€
+// Formule : TotalTTC - (points * 0.5) >= 100
+// points * 0.5 <= TotalTTC - 100
+// points <= (TotalTTC - 100) / 0.5
+function calculateMaxUsablePoints() {
+	const subtotalText = document.getElementById('summary-subtotal').textContent;
+	const subtotal = parseFloat(subtotalText.replace(/\s/g, '').replace(',', '.'));
+	
+	if (subtotal <= 100) {
+		return 0; // Pas de points si le total est déjà <= 100€
+	}
+	
+	const maxPoints = Math.floor((subtotal - 100) / 0.5);
+	return maxPoints;
+}
 
 if (form && pointsInput) {
 	// Validation au changement de valeur
 	pointsInput.addEventListener('change', function() {
 		const inputPoints = parseInt(this.value) || 0;
+		const maxUsable = calculateMaxUsablePoints();
+		const maxDisponibles = maxPointsDisponibles;
 		
-		if (inputPoints > maxPoints) {
-			alert('Vous ne pouvez pas utiliser ' + inputPoints + ' points car vous n\'en avez que ' + maxPoints + ' disponibles.');
-			this.value = maxPoints;
+		// Le vrai maximum est le minimum entre les points disponibles et les points utilisables
+		const trueMax = Math.min(maxDisponibles, maxUsable);
+		
+		if (inputPoints > trueMax) {
+			if (maxUsable < maxDisponibles) {
+				alert('Vous ne pouvez utiliser que ' + trueMax + ' points maximum pour garder un total à payer ≥ 100€.');
+			} else {
+				alert('Vous ne pouvez pas utiliser ' + inputPoints + ' points car vous n\'en avez que ' + maxDisponibles + ' disponibles.');
+			}
+			this.value = trueMax;
 		}
 	});
 
@@ -265,13 +322,27 @@ if (form && pointsInput) {
 		btnUpdate.addEventListener('click', function(e) {
 			e.preventDefault();
 			
-			// Calculer la réduction en euros (1 point = 0,1 €)
 			const inputPoints = parseInt(pointsInput.value) || 0;
-			const pointsUtilises = Math.min(Math.max(0, inputPoints), maxPoints);
-			const reduction = pointsUtilises * 0.1;
-
-			// Mettre à jour l'input avec la valeur validée
-			pointsInput.value = pointsUtilises;
+			const maxUsable = calculateMaxUsablePoints();
+			const maxDisponibles = maxPointsDisponibles;
+			
+			// Le vrai maximum est le minimum entre les points disponibles et les points utilisables
+			const trueMax = Math.min(maxDisponibles, maxUsable);
+			
+			// Valider et corriger si nécessaire
+			let pointsUtilises = inputPoints;
+			if (inputPoints > trueMax) {
+				if (maxUsable < maxDisponibles) {
+					alert('Vous ne pouvez utiliser que ' + trueMax + ' points maximum pour cette commande.');
+				} else {
+					alert('Vous ne pouvez pas utiliser ' + inputPoints + ' points car vous n\'en avez que ' + maxDisponibles + ' disponibles.');
+				}
+				pointsUtilises = trueMax;
+				pointsInput.value = trueMax;
+			}
+			
+			// Calculer la réduction en euros (1 point = 0,5 €)
+			const reduction = pointsUtilises * 0.5;
 
 			// Mettre à jour le résumé de réduction
 			const summaryPoints = document.getElementById('summary-points');
@@ -286,7 +357,7 @@ if (form && pointsInput) {
 			// Extraire les nombres en supprimant les espaces et en remplaçant les virgules
 			const subtotal = parseFloat(subtotalText.replace(/\s/g, '').replace(',', '.'));
 			const tva = parseFloat(tvaText.replace(/\s/g, '').replace(',', '.'));
-			const total = Math.max(0, subtotal + tva - reduction);
+			const total = Math.max(0, subtotal - reduction);
 
 			// Mettre à jour le total avec formatage français (espaces pour milliers)
 			const summaryTotal = document.getElementById('summary-total');

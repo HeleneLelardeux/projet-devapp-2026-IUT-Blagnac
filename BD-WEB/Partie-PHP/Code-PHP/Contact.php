@@ -1,10 +1,19 @@
-<?php session_start(); ?>
+<?php 
+session_start();
+
+// Rediriger les administrateurs vers la connexion
+if (isset($_SESSION['acces']) && $_SESSION['acces'] === 'oui' && isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'acheteur."));
+    exit();
+}
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact - Arcania</title>
+    <title>Arcania - Contact</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <!-- CSS général -->
@@ -63,8 +72,8 @@
                         <div class="contact-details">
                             <p class="contact-label">Adresse</p>
                             <p class="contact-value">
-                                123 Rue des Cristaux<br>
-                                75001 Paris, France
+                                1 Rue des Cristaux<br>
+                                31000 Toulouse, France
                             </p>
                         </div>
                     </div>
@@ -126,10 +135,19 @@
             </div>
         </div>
     </div>
+
+    <link rel="stylesheet" href="CSS/footer.css">
+    </br>
+    <?php include 'include/footer.php'; ?>
+
+    <!-- Dark mode script -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var stored = null;
+        try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+        var isDark = stored === 'true';
+        document.body.classList.toggle('dark', isDark);
+    });
+    </script>
 </body>
-
-<link rel="stylesheet" href="CSS/footer.css">
-</br>
-<?php include 'include/footer.php'; ?>
-
 </html>

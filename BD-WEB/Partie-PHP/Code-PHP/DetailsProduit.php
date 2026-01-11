@@ -2,6 +2,143 @@
 session_start();
 include 'include/connect.inc.php'; // Inclure le fichier de connexion à la base de données
 
+// Fonction pour valider et uploader l'image d'avis
+function uploadImageAvis($idClient, $idProduit) {
+    // Créer le dossier s'il n'existe pas
+    $uploadDir = 'images/Arcania_Avis';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+    
+    // Si aucun fichier n'a été uploadé, retourner null
+    if (!isset($_FILES['photoAvis']) || $_FILES['photoAvis']['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    
+    $file = $_FILES['photoAvis'];
+    $maxSize = 2 * 1024 * 1024; // 2 MB
+    $allowedTypes = ['image/jpeg'];
+    $allowedExtensions = ['jpg', 'jpeg'];
+    
+    // Validation du fichier
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return false;
+    }
+    
+    if ($file['size'] > $maxSize) {
+        return false;
+    }
+    
+    if (!in_array($file['type'], $allowedTypes)) {
+        return false;
+    }
+    
+    $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($fileExt, $allowedExtensions)) {
+        return false;
+    }
+    
+    // Générer le nom du fichier : idClient+IMG+idProduit.jpg
+    $filename = $idClient . 'IMG' . $idProduit . '.jpg';
+    $filepath = $uploadDir . '/' . $filename;
+    
+    // Supprimer l'ancienne image si elle existe
+    if (file_exists($filepath)) {
+        unlink($filepath);
+    }
+    
+    // Déplacer le fichier
+    if (move_uploaded_file($file['tmp_name'], $filepath)) {
+        return $filename;
+    }
+    
+    return false;
+}
+
+// Traitement du POST pour la suppression d'avis
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['idProduit']) && isset($_POST['supprimer_avis'])) {
+    $idProduit = (int)$_GET['idProduit'];
+    
+    // Récupérer l'idClient
+    if (isset($_SESSION['nom'])) {
+        $emailUser = $_SESSION['nom'];
+        $sqlIdClient = "SELECT idClient FROM CLIENT WHERE idUser = (SELECT idUser FROM UTILISATEUR WHERE emailUser = :emailUser)";
+        $stmtIdClient = $conn->prepare($sqlIdClient);
+        $stmtIdClient->execute([':emailUser' => $emailUser]);
+        $resultIdClient = $stmtIdClient->fetch(PDO::FETCH_ASSOC);
+        
+        if ($resultIdClient) {
+            $idClient = $resultIdClient['idClient'];
+            
+            try {
+                // Supprimer l'image si elle existe
+                $filename = $idClient . 'IMG' . $idProduit . '.jpg';
+                $filepath = 'images/Arcania_Avis/' . $filename;
+                if (file_exists($filepath)) {
+                    unlink($filepath);
+                }
+                
+                // Supprimer l'avis
+                $sqlDeleteAvis = "DELETE FROM AVIS WHERE idProduit = :idProduit AND idClient = :idClient";
+                $stmtDeleteAvis = $conn->prepare($sqlDeleteAvis);
+                $stmtDeleteAvis->execute([':idProduit' => $idProduit, ':idClient' => $idClient]);
+                
+                // Appel de la procédure pour mettre à jour la note moyenne
+                $sqlUpdateMoyenne = "CALL UpdateNoteMoyenne(:idProduit)";
+                $stmtUpdateMoyenne = $conn->prepare($sqlUpdateMoyenne);
+                $stmtUpdateMoyenne->execute([':idProduit' => $idProduit]);
+                
+                // Redirection HTTP pour éviter la boucle infinie
+                header("Location: DetailsProduit.php?idProduit=" . $idProduit);
+                exit;
+            } catch (Exception $e) {
+                // Erreur capturée, on continue l'affichage de la page
+            }
+        }
+    }
+}
+
+// Traitement du POST pour la suppression d'avis par un administrateur
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['idProduit']) && isset($_POST['supprimer_avis_admin']) && isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+    $idProduit = (int)$_GET['idProduit'];
+    $idAvis = isset($_POST['idAvis']) ? (int)$_POST['idAvis'] : 0;
+    
+    if ($idAvis > 0) {
+        try {
+            // Récupérer les informations de l'avis pour supprimer l'image
+            $sqlGetAvis = "SELECT idClient FROM AVIS WHERE idAvis = :idAvis";
+            $stmtGetAvis = $conn->prepare($sqlGetAvis);
+            $stmtGetAvis->execute([':idAvis' => $idAvis]);
+            $avisInfo = $stmtGetAvis->fetch(PDO::FETCH_ASSOC);
+            
+            if ($avisInfo) {
+                // Supprimer l'image si elle existe
+                $filename = $avisInfo['idClient'] . 'IMG' . $idProduit . '.jpg';
+                $filepath = 'images/Arcania_Avis/' . $filename;
+                if (file_exists($filepath)) {
+                    unlink($filepath);
+                }
+                
+                // Supprimer l'avis
+                $sqlDeleteAvis = "DELETE FROM AVIS WHERE idAvis = :idAvis";
+                $stmtDeleteAvis = $conn->prepare($sqlDeleteAvis);
+                $stmtDeleteAvis->execute([':idAvis' => $idAvis]);
+                
+                // Appel de la procédure pour mettre à jour la note moyenne
+                $sqlUpdateMoyenne = "CALL UpdateNoteMoyenne(:idProduit)";
+                $stmtUpdateMoyenne = $conn->prepare($sqlUpdateMoyenne);
+                $stmtUpdateMoyenne->execute([':idProduit' => $idProduit]);
+            }
+            
+            // Redirection HTTP pour éviter la boucle infinie
+            header("Location: DetailsProduit.php?idProduit=" . $idProduit);
+            exit;
+        } catch (Exception $e) {
+            // Erreur capturée, on continue l'affichage de la page
+        }
+    }
+}
+
 // Traitement du POST pour l'ajout ou la modification d'avis
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['idProduit'])) {
     if (isset($_POST['ajouter_avis']) || isset($_POST['modifier_avis'])) {
@@ -20,39 +157,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['idProduit'])) {
             if ($resultIdClient) {
                 $idClient = $resultIdClient['idClient'];
                 
-                // Validation
-                if ($note >= 0 && $note <= 5 && !empty($commentaire)) {
-                    try {
-                        // Vérifier si l'avis existe déjà
-                        $sqlCheckAvis = "SELECT idAvis FROM AVIS WHERE idProduit = :idProduit AND idClient = :idClient";
-                        $stmtCheckAvis = $conn->prepare($sqlCheckAvis);
-                        $stmtCheckAvis->execute([':idProduit' => $idProduit, ':idClient' => $idClient]);
-                        $existingAvis = $stmtCheckAvis->fetch(PDO::FETCH_ASSOC);
-                        
-                        if ($existingAvis) {
-                            // Mettre à jour l'avis existant
-                            $idAvis = $existingAvis['idAvis'];
-                            $sqlUpdateAvis = "UPDATE AVIS SET note = :note, commentaire = :commentaire, dateAvis = CURDATE() WHERE idAvis = :idAvis";
-                            $stmtUpdateAvis = $conn->prepare($sqlUpdateAvis);
-                            $stmtUpdateAvis->execute([':note' => $note, ':commentaire' => $commentaire, ':idAvis' => $idAvis]);
-                        } else {
-                            // Insérer un nouvel avis
-                            $sqlMaxAvis = "SELECT MAX(idAvis) as maxId FROM AVIS";
-                            $stmtMaxAvis = $conn->prepare($sqlMaxAvis);
-                            $stmtMaxAvis->execute();
-                            $resultMaxAvis = $stmtMaxAvis->fetch(PDO::FETCH_ASSOC);
-                            $idAvis = ($resultMaxAvis['maxId'] ?? 0) + 1;
+                // Vérifier si le client a une commande "A payé" contenant ce produit
+                $sqlCheckPayedOrder = "SELECT COUNT(*) as count FROM LIGNE_COMMANDE lc 
+                                       JOIN COMMANDE c ON lc.idCommande = c.idCommande 
+                                       WHERE c.idClient = :idClient AND lc.idProduit = :idProduit 
+                                       AND LOWER(TRIM(c.statutCommande)) = 'a payé'";
+                $stmtCheckPayedOrder = $conn->prepare($sqlCheckPayedOrder);
+                $stmtCheckPayedOrder->execute([':idClient' => $idClient, ':idProduit' => $idProduit]);
+                $resultPayedOrder = $stmtCheckPayedOrder->fetch(PDO::FETCH_ASSOC);
+                
+                // Autoriser l'avis seulement si la commande n'est pas "A payé"
+                if ($resultPayedOrder['count'] == 0) {
+                    // Validation
+                    if ($note >= 0 && $note <= 5 && !empty($commentaire)) {
+                        try {
+                            // Traiter l'upload de l'image
+                            $imageUpload = uploadImageAvis($idClient, $idProduit);
+                            if ($imageUpload === false) {
+                                // Erreur lors de l'upload, on continue sans image
+                                $imageUpload = null;
+                            }
                             
-                            $sqlInsertAvis = "INSERT INTO AVIS (idAvis, note, commentaire, dateAvis, idProduit, idClient) VALUES (:idAvis, :note, :commentaire, CURDATE(), :idProduit, :idClient)";
-                            $stmtInsertAvis = $conn->prepare($sqlInsertAvis);
-                            $stmtInsertAvis->execute([':idAvis' => $idAvis, ':note' => $note, ':commentaire' => $commentaire, ':idProduit' => $idProduit, ':idClient' => $idClient]);
+                            // Vérifier si l'avis existe déjà
+                            $sqlCheckAvis = "SELECT idAvis FROM AVIS WHERE idProduit = :idProduit AND idClient = :idClient";
+                            $stmtCheckAvis = $conn->prepare($sqlCheckAvis);
+                            $stmtCheckAvis->execute([':idProduit' => $idProduit, ':idClient' => $idClient]);
+                            $existingAvis = $stmtCheckAvis->fetch(PDO::FETCH_ASSOC);
+                            
+                            if ($existingAvis) {
+                                // Mettre à jour l'avis existant
+                                $idAvis = $existingAvis['idAvis'];
+                                $sqlUpdateAvis = "UPDATE AVIS SET note = :note, commentaire = :commentaire, dateAvis = CURDATE() WHERE idAvis = :idAvis";
+                                $stmtUpdateAvis = $conn->prepare($sqlUpdateAvis);
+                                $stmtUpdateAvis->execute([':note' => $note, ':commentaire' => $commentaire, ':idAvis' => $idAvis]);
+                            } else {
+                                // Insérer un nouvel avis
+                                $sqlMaxAvis = "SELECT MAX(idAvis) as maxId FROM AVIS";
+                                $stmtMaxAvis = $conn->prepare($sqlMaxAvis);
+                                $stmtMaxAvis->execute();
+                                $resultMaxAvis = $stmtMaxAvis->fetch(PDO::FETCH_ASSOC);
+                                $idAvis = ($resultMaxAvis['maxId'] ?? 0) + 1;
+                                
+                                $sqlInsertAvis = "INSERT INTO AVIS (idAvis, note, commentaire, dateAvis, idProduit, idClient) VALUES (:idAvis, :note, :commentaire, CURDATE(), :idProduit, :idClient)";
+                                $stmtInsertAvis = $conn->prepare($sqlInsertAvis);
+                                $stmtInsertAvis->execute([':idAvis' => $idAvis, ':note' => $note, ':commentaire' => $commentaire, ':idProduit' => $idProduit, ':idClient' => $idClient]);
+                            }
+                            
+                            // Appel de la procédure pour mettre à jour la note moyenne
+                            $sqlUpdateMoyenne = "CALL UpdateNoteMoyenne(:idProduit)";
+                            $stmtUpdateMoyenne = $conn->prepare($sqlUpdateMoyenne);
+                            $stmtUpdateMoyenne->execute([':idProduit' => $idProduit]);
+                            
+                            // Redirection HTTP pour éviter la boucle infinie
+                            header("Location: DetailsProduit.php?idProduit=" . $idProduit);
+                            exit;
+                        } catch (Exception $e) {
+                            // Erreur capturée, on continue l'affichage de la page
                         }
-                        
-                        // Redirection HTTP pour éviter la boucle infinie
-                        header("Location: DetailsProduit.php?idProduit=" . $idProduit);
-                        exit;
-                    } catch (Exception $e) {
-                        // Erreur capturée, on continue l'affichage de la page
                     }
                 }
             }
@@ -60,9 +221,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['idProduit'])) {
     }
 }
 
+// Traitement du POST pour ajouter/modifier une réponse (admin seulement)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajouter_reponse']) && isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+    $idAvis = isset($_POST['idAvis']) ? (int)$_POST['idAvis'] : 0;
+    $reponse = isset($_POST['reponse']) ? trim($_POST['reponse']) : '';
+    $idProduit = isset($_GET['idProduit']) ? (int)$_GET['idProduit'] : 0;
+    
+    if ($idAvis > 0 && !empty($reponse)) {
+        try {
+            // Mettre à jour la réponse (INSERT or UPDATE)
+            $sqlUpdateReponse = "UPDATE AVIS SET reponse = :reponse, dateReponse = NOW() WHERE idAvis = :idAvis";
+            $stmtUpdateReponse = $conn->prepare($sqlUpdateReponse);
+            $stmtUpdateReponse->execute([':reponse' => $reponse, ':idAvis' => $idAvis]);
+            
+            header("Location: DetailsProduit.php?idProduit=" . $idProduit);
+            exit;
+        } catch (Exception $e) {
+            // Erreur capturée
+        }
+    }
+}
+
+// Traitement du POST pour supprimer une réponse (admin seulement)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['supprimer_reponse']) && isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+    $idAvis = isset($_POST['idAvis']) ? (int)$_POST['idAvis'] : 0;
+    $idProduit = isset($_GET['idProduit']) ? (int)$_GET['idProduit'] : 0;
+    
+    if ($idAvis > 0) {
+        try {
+            $sqlDeleteReponse = "UPDATE AVIS SET reponse = NULL, dateReponse = NULL WHERE idAvis = :idAvis";
+            $stmtDeleteReponse = $conn->prepare($sqlDeleteReponse);
+            $stmtDeleteReponse->execute([':idAvis' => $idAvis]);
+            
+            header("Location: DetailsProduit.php?idProduit=" . $idProduit);
+            exit;
+        } catch (Exception $e) {
+            // Erreur capturée
+        }
+    }
+}
+
 // Vérifier si l'ID du produit est passé dans l'URL
 if (isset($_GET['idProduit'])) {
     $idProduit = $_GET['idProduit'];
+    // Historique de consultation : stocker l'ID du produit et l'heure dans la session
+    if (!isset($_SESSION['historique_produits'])) {
+        $_SESSION['historique_produits'] = [];
+    }
+    // On évite les doublons consécutifs
+    if (empty($_SESSION['historique_produits']) || end($_SESSION['historique_produits'])['id'] != $idProduit) {
+        $_SESSION['historique_produits'][] = [
+            'id' => $idProduit,
+            'time' => time()
+        ];
+    }
 
     // Requête pour récupérer les détails du produit et le nombre d'avis
     $sql = "SELECT p.*, 
@@ -90,17 +302,24 @@ if (isset($_GET['idProduit'])) {
         $photoProduit = htmlspecialchars($ligne['photoProduit']);
         $noteMoyenne = $ligne['noteMoyenne'];
         $nombreAvis = $ligne['nombreAvis']; // Récupérer le nombre d'avis
-        $sousCategorieProduit = isset($ligne['sousLibelleCate']) ? $ligne['sousLibelleCate'] : '';
-        // Conserver une version brute (non échappée) pour la logique/les comparaisons
-        if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] !== null && $ligne['parentLibelleCate'] !== '') {
-            $categorieProduitRaw = $ligne['parentLibelleCate'];
-        } else {
-            // Si pas de parent, utiliser la catégorie courante
-            $categorieProduitRaw = $sousCategorieProduit;
+
+        // Récupérer toute la hiérarchie de catégories
+        $idCategorieCourante = $ligne['idCategorie'];
+        $categoriesHierarchy = [];
+        $sqlCat = "SELECT idCategorie, libelleCate, idCategorieParent FROM CATEGORIE WHERE idCategorie = :idCategorie";
+        while ($idCategorieCourante) {
+            $stmtCat = $conn->prepare($sqlCat);
+            $stmtCat->execute([':idCategorie' => $idCategorieCourante]);
+            $cat = $stmtCat->fetch(PDO::FETCH_ASSOC);
+            if ($cat) {
+                array_unshift($categoriesHierarchy, htmlspecialchars($cat['libelleCate']));
+                $idCategorieCourante = $cat['idCategorieParent'];
+            } else {
+                break;
+            }
         }
-        // Version échappée pour l'affichage dans le HTML
-        $categorieProduit = htmlspecialchars($categorieProduitRaw);
-        $sousCategorieProduit = htmlspecialchars($sousCategorieProduit);
+        $categoriesHierarchyStr = implode(' > ', $categoriesHierarchy);
+
         $tailleProduit = htmlspecialchars($ligne['tailleProduit']);
         $poidsProduit = htmlspecialchars($ligne['poidsProduit']);
         $provenanceProduit = htmlspecialchars($ligne['regionOrigine']);
@@ -113,6 +332,7 @@ if (isset($_GET['idProduit'])) {
 
 // Vérifier si le client a déjà commandé ce produit
 $aCommandeProduit = false;
+$commandeAPaye = false;
 $avisExistant = null;
 if (isset($_SESSION['nom'])) {
     $emailUser = $_SESSION['nom'];
@@ -126,11 +346,17 @@ if (isset($_SESSION['nom'])) {
     if ($resultIdClient) {
         $idClient = $resultIdClient['idClient'];
         
-        // Vérifier si ce client a une commande contenant ce produit
-        $sqlVerifProduit = "SELECT COUNT(*) as count FROM LIGNE_COMMANDE lc JOIN COMMANDE c ON lc.idCommande = c.idCommande WHERE c.idClient = :idClient AND lc.idProduit = :idProduit";
+        // Vérifier si ce client a une commande payée (autres que "A payé") contenant ce produit
+        $sqlVerifProduit = "SELECT COUNT(*) as count FROM LIGNE_COMMANDE lc JOIN COMMANDE c ON lc.idCommande = c.idCommande WHERE c.idClient = :idClient AND lc.idProduit = :idProduit AND LOWER(TRIM(c.statutCommande)) != 'a payé'";
         $stmtVerifProduit = $conn->prepare($sqlVerifProduit);
         $stmtVerifProduit->execute([':idClient' => $idClient, ':idProduit' => $idProduit]);
         $resultVerif = $stmtVerifProduit->fetch(PDO::FETCH_ASSOC);
+        
+        // Vérifier si le client a une commande "A payé" contenant ce produit
+        $sqlVerifPayedOrder = "SELECT COUNT(*) as count FROM LIGNE_COMMANDE lc JOIN COMMANDE c ON lc.idCommande = c.idCommande WHERE c.idClient = :idClient AND lc.idProduit = :idProduit AND LOWER(TRIM(c.statutCommande)) = 'a payé'";
+        $stmtVerifPayedOrder = $conn->prepare($sqlVerifPayedOrder);
+        $stmtVerifPayedOrder->execute([':idClient' => $idClient, ':idProduit' => $idProduit]);
+        $resultPayedOrder = $stmtVerifPayedOrder->fetch(PDO::FETCH_ASSOC);
         
         if ($resultVerif['count'] > 0) {
             $aCommandeProduit = true;
@@ -141,9 +367,16 @@ if (isset($_SESSION['nom'])) {
             $stmtAvisExistant->execute([':idProduit' => $idProduit, ':idClient' => $idClient]);
             $avisExistant = $stmtAvisExistant->fetch(PDO::FETCH_ASSOC);
         }
+        
+        // Vérifier si la commande est "A payé"
+        if ($resultPayedOrder['count'] > 0) {
+            $commandeAPaye = true;
+        }
     }
-} else {
-    // Si l'ID n'est pas défini dans l'URL
+}
+
+// Si l'ID du produit n'est pas passé dans l'URL
+if (!isset($_GET['idProduit'])) {
     echo "<p>Produit non défini.</p>";
     exit;
 }
@@ -166,6 +399,19 @@ if (isset($_SESSION['nom'])) {
     <!-- CSS pour les détails -->
     <link rel="stylesheet" href="CSS/detailsProd.css">
     
+    <!-- CSS pour les avis -->
+    <link rel="stylesheet" href="CSS/DetailsAvis.css">
+    
+    <script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        document.documentElement.className = 'dark';
+      }
+    })();
+    </script>
+
     <style>
         html {
             scroll-behavior: smooth;
@@ -190,27 +436,32 @@ if (isset($_SESSION['nom'])) {
             <div class="product-info">
                 <div class="product-header">
                     <h1><?php echo $libelleProduit; ?></h1>
-                    <p class="product-category"><?php echo $categorieProduit; ?> - <?php echo $sousCategorieProduit; ?></p>
+                    <p class="product-category"><?php echo $categoriesHierarchyStr; ?></p>
                 </div>
 
                 <div class="price-section">
-                    <p class="price">Prix unitaire : <span id="unit-price"><?php echo number_format($prixUnitaire, 2, ',', ' '); ?></span> €</p>
+                    <p class="price">Prix unitaire : <span id="unit-price"><?php echo number_format($prixUnitaire, 2, ',', ' '); ?></span> € <span style="font-size: 0.9em; color: #666;">(TTC)</span></p>
                     <p class="stock-status <?php echo ($stockProduit > 0) ? 'in-stock' : 'out-of-stock'; ?>">
                         <?php echo ($stockProduit > 0) ? 'En stock' : 'Rupture de stock'; ?>
                     </p>
                 </div>
 
+                <?php $noteAffichee = number_format($noteMoyenne, 1, ',', '');?>
+                <p>Note : <?php echo $noteAffichee; ?>/5</p>
                 <div class="product-rating">
                     <?php
+                    // Calcul des étoiles de la note moyenne
+
                     for ($i = 1; $i <= 5; $i++) {
-                        if ($i <= $noteMoyenne) {
-                            if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
-                               echo '<span class="star-half">★</span>';
-                            } else {
-                                echo '<span class="star">★</span>';
-                            }
+                        if ($i <= floor($noteMoyenne)) {
+                            // Étoile pleine
+                            echo '<span class="star star-full">★</span>';
+                        } elseif ($i == floor($noteMoyenne) + 1 && ($noteMoyenne - floor($noteMoyenne)) >= 0.5) {
+                            // Demi-étoile
+                            echo '<span class="star star-half">★</span>';
                         } else {
-                            echo '<span class="star-empty">★</span>';
+                            // Étoile vide
+                            echo '<span class="star star-empty">★</span>';
                         }
                     }
                     ?>
@@ -241,7 +492,7 @@ if (isset($_SESSION['nom'])) {
                 </div>
 
                 <!-- Visible que pour "Potions et Élixirs" -->
-                <?php if (isset($categorieProduitRaw) && $categorieProduitRaw === 'Potions & Élixirs') { ?>
+                <?php if (isset($ligne['parentLibelleCate']) && $ligne['parentLibelleCate'] === 'Potions & Élixirs') { ?>
                     <div class="variants-section"> 
                         <h3>Variantes disponibles:</h3>
                         <div class="variant-option">
@@ -353,16 +604,19 @@ if (isset($_SESSION['nom'])) {
                         $stockProduit = $produitSimilaire['stockProduit'];
 
                         // Calcul des étoiles de la note moyenne
+                        $noteAffichee = number_format($noteMoyenne, 1, ',', '');
+
                         $stars = '';
                         for ($i = 1; $i <= 5; $i++) {
-                            if ($i <= $noteMoyenne) {
-                                if ($i - 0.5 <= $noteMoyenne && $noteMoyenne < $i) {
-                                    $stars .= '<span class="star-half">★</span>';
-                                } else {
-                                    $stars .= '<span class="star">★</span>';
-                                }
+                            if ($i <= floor($noteMoyenne)) {
+                                // Étoile pleine
+                                $stars .= '<span class="star star-full">★</span>';
+                            } elseif ($i == floor($noteMoyenne) + 1 && ($noteMoyenne - floor($noteMoyenne)) >= 0.5) {
+                                // Demi-étoile
+                                $stars .= '<span class="star star-half">★</span>';
                             } else {
-                                $stars .= '<span class="star-empty">★</span>';
+                                // Étoile vide
+                                $stars .= '<span class="star star-empty">★</span>';
                             }
                         }
 
@@ -377,13 +631,19 @@ if (isset($_SESSION['nom'])) {
                             <p class="product-price">' . $prixProduit . ' €</p>
                             <p class="product-category">Catégorie : ' . $categorieProduit . '</p>
                             <p class="product-description">' . $descriptionProduit . '</p>
+                            <p>Note : ' . $noteAffichee . '/5</p>
                             <div class="product-rating">
                                 ' . $stars . ' (' . ($nbAvis) . ' avis)
                             </div>
                             ' . ((isset($_SESSION["role"]) && $_SESSION["role"] === "administrateur")
                                 ? ''
                                 : ($stockProduit > 0 
-                                    ? '<a href="#buy" class="btn-buy" data-id="' . $idProduitSim . '">Acheter</a>' 
+                                    ? '<form method="post" action="Panier.php" style="display:inline;margin:0;padding:0;">
+                                        <input type="hidden" name="action" value="ajouter">
+                                        <input type="hidden" name="idProduit" value="' . $idProduitSim . '">
+                                        <input type="hidden" name="quantite" value="1">
+                                        <button type="submit" class="btn-buy">Acheter</button>
+                                    </form>' 
                                     : '<button class="btn-buy btn-unavailable" disabled>Indisponible</button>')) . '
                             <a href="DetailsProduit.php?idProduit=' . $idProduitSim . '" class="btn-details">Détails</a>
                         </div>';
@@ -401,7 +661,7 @@ if (isset($_SESSION['nom'])) {
         <div class="reviews-section">
             <h3 id="avis-section">Avis Clients</h3>
             
-            <?php if ($aCommandeProduit): ?>
+            <?php if ($aCommandeProduit && !$commandeAPaye): ?>
                 <div class="review-form" style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
                     <?php if ($avisExistant): ?>
                         <h4 style="margin-top: 0;">Modifier votre avis</h4>
@@ -409,7 +669,7 @@ if (isset($_SESSION['nom'])) {
                         <h4 style="margin-top: 0;">Ajouter votre avis</h4>
                     <?php endif; ?>
                     </br>
-                    <form method="POST" action="">
+                    <form method="POST" action="" enctype="multipart/form-data">
                         <div style="margin-bottom: 15px;">
                             <label for="note" style="display: block; margin-bottom: 8px; font-weight: 500;">Note:</label>
                             <select id="note" name="note" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
@@ -425,15 +685,30 @@ if (isset($_SESSION['nom'])) {
                         
                         <div style="margin-bottom: 15px;">
                             <label for="commentaire" style="display: block; margin-bottom: 8px; font-weight: 500;">Commentaire:</label>
-                            <textarea id="commentaire" name="commentaire" required placeholder="Partagez votre avis..." style="width: 100%; min-height: 120px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"><?php echo $avisExistant ? htmlspecialchars($avisExistant['commentaire']) : ''; ?></textarea>
+                            <textarea id="commentaire" name="commentaire" required placeholder="Partagez votre avis..." maxlength="384" style="width: 100%; min-height: 120px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"><?php echo $avisExistant ? htmlspecialchars($avisExistant['commentaire']) : ''; ?></textarea>
+                            <small style="color: #666; display: block; margin-top: 5px;">Maximum 384 caractères</small>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <label for="photoAvis" style="display: block; margin-bottom: 8px; font-weight: 500;">Ajouter une image (optionnel) :</label>
+                            <input type="file" id="photoAvis" name="photoAvis" accept=".jpg,.jpeg" style="display: block; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <small style="color: #666; display: block; margin-top: 5px;">Format: JPG/JPEG | Taille max: 2 MB</small>
                         </div>
                         
                         <?php if ($avisExistant): ?>
-                            <button type="submit" name="modifier_avis" class="btn-details">Mettre à jour mon avis</button>
+                            <div class="avis-buttons-container">
+                                <button type="submit" name="modifier_avis" class="btn-details btn-update">Mettre à jour mon avis</button>
+                                <button type="submit" name="supprimer_avis" class="btn-details btn-delete">Supprimer l'avis</button>
+                            </div>
                         <?php else: ?>
                             <button type="submit" name="ajouter_avis" class="btn-details">Publier mon avis</button>
                         <?php endif; ?>
                     </form>
+                </div>
+            <?php elseif ($commandeAPaye): ?>
+                <div class="alert-message" style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 30px; border-left: 4px solid #ffc107;">
+                    <p style="margin: 0; color: #856404;"><strong>Commande en attente de paiement</strong></p>
+                    <p style="margin: 8px 0 0 0; color: #856404;">Vous ne pouvez pas ajouter d'avis pour ce produit tant que votre commande n'est pas payée. Veuillez financer votre commande pour pouvoir partager votre avis.</p>
                 </div>
             <?php endif; ?>
             
@@ -456,28 +731,112 @@ if (isset($_SESSION['nom'])) {
                         $commentaireAvis = htmlspecialchars($avis['commentaire']);
                         $dateAvis = date("d/m/Y", strtotime($avis['dateAvis']));
                         $NomClient = htmlspecialchars($avis['NomClient']);
+                        $idClientAvis = $avis['idClient'];
+                        
+                        // Déterminer l'image à afficher
+                        $filenameImage = $idClientAvis . 'IMG' . $idProduit . '.jpg';
+                        $filepathImage = 'images/Arcania_Avis/' . $filenameImage;
+                        $imageExists = file_exists($filepathImage);
 
-                        echo '<div class="review-item">';
-                        echo '<div class="review-header">';
+                        echo '<div class="review-item" style="display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 15px; margin-left:0.5%; margin-right:0.5%;">';
+                        
+                        // Header avec nom et date
+                        echo '<div class="review-header" style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;">';
                         echo '<span class="review-client-name">' . $NomClient . '</span>';
                         echo '<span class="review-date">' . $dateAvis . '</span>';
                         echo '</div>';
+                        
+                        // Contenu à gauche
+                        echo '<div style="grid-column: 1; display: flex; flex-direction: column;">';
                         echo '<div class="review-rating">';
                         // Affichage des étoiles en fonction de la note
+                        
                         for ($i = 1; $i <= 5; $i++) {
-                            if ($i <= $noteAvis) {
-                                if ($i - 0.5 <= $noteAvis && $noteAvis < $i) {
-                                echo '<span class="star-half">★</span>';
-                                } else {
-                                    echo '<span class="star">★</span>';
-                                }
+                            if ($i <= floor($noteAvis)) {
+                                // Étoile pleine
+                                echo '<span class="star star-full">★</span>';
+                            } elseif ($i == floor($noteAvis) + 1 && ($noteAvis - floor($noteAvis)) >= 0.5) {
+                                // Demi-étoile
+                                echo '<span class="star star-half">★</span>';
                             } else {
-                                echo '<span class="star-empty">★</span>';
+                                // Étoile vide
+                                echo '<span class="star star-empty">★</span>';
                             }
                         }
                         echo '</div><br>';
-                        echo '<p class="review-comment">' . $commentaireAvis . '</p>';
-                        echo '</div>';
+                        echo '<p class="review-comment" style="margin-top: 8px;">' . $commentaireAvis . '</p>';
+                        
+                        // Afficher la réponse si elle existe
+                        if (!empty($avis['reponse'])) {
+                            echo '<div class="review-response" style="margin-top: 15px; padding: 12px; background-color: #f5f5f5; border-left: 3px solid #667eea; border-radius: 4px;">';
+                            echo '<div style="flex: 1;">';
+                            echo '<p style="margin: 0 0 8px 0; font-weight: 500; color: #667eea;" class="vendor-response-title">Réponse du vendeur :</p>';
+                            echo '<p style="margin: 0; color: #374151;" class="vendor-response-text">' . htmlspecialchars($avis['reponse']) . '</p>';
+                            if (!empty($avis['dateReponse'])) {
+                                echo '<p style="margin: 8px 0 0 0; font-size: 0.875rem; color: #9ca3af;">' . date("d/m/Y", strtotime($avis['dateReponse'])) . '</p>';
+                            }
+                            echo '</div>';
+                            
+                            // Boutons modifier et supprimer la réponse pour admin (en dessous à gauche)
+                            if (isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+                                echo '<div style="display: flex; gap: 8px; margin-top: 12px;">';
+                                echo '<button type="button" class="btn-modifier-reponse" data-id-avis="' . $avis['idAvis'] . '" style="background-color: #28a745; color: white; padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem;">Modifier</button>';
+                                echo '<form method="POST" action="" style="display: inline; margin: 0;">';
+                                echo '<input type="hidden" name="idAvis" value="' . $avis['idAvis'] . '">';
+                                echo '<button type="submit" name="supprimer_reponse" class="btn-delete" style="background-color: #dc3545; color: white; padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem;">Supprimer</button>';
+                                echo '</form>';
+                                echo '</div>';
+                            }
+                            echo '</div>';
+                            
+                            // Formulaire caché pour modifier la réponse
+                            if (isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+                                echo '<form method="POST" action="" id="form-modifier-reponse-' . $avis['idAvis'] . '" style="display: none; margin-top: 15px; padding: 15px; background: #f9f9f9; border-radius: 8px;">';
+                                echo '<label style="display: block; margin-bottom: 10px; font-weight: 500;">Modifier votre réponse :</label>';
+                                echo '<textarea name="reponse" required placeholder="Votre réponse..." maxlength="384" style="width: 100%; min-height: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">' . htmlspecialchars($avis['reponse']) . '</textarea>';
+                                echo '<small style="color: #666; display: block; margin-top: 5px;">Maximum 384 caractères</small>';
+                                echo '<input type="hidden" name="idAvis" value="' . $avis['idAvis'] . '">';
+                                echo '<button type="submit" name="ajouter_reponse" class="btn-details" style="margin-top: 10px; background-color: #28a745; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer;">Mettre à jour la réponse</button>';
+                                echo '</form>';
+                            }
+                        } else if (isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+                            // Bouton répondre si pas de réponse
+                            echo '<button type="button" class="btn-repondre" data-id-avis="' . $avis['idAvis'] . '" style="margin-top: 15px; background-color: #667eea; color: white; padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; width: fit-content;">Répondre</button>';
+                            
+                            // Formulaire caché pour ajouter une réponse
+                            echo '<form method="POST" action="" id="form-reponse-' . $avis['idAvis'] . '" style="display: none; margin-top: 15px; padding: 15px; background: #f9f9f9; border-radius: 8px;">';
+                            echo '<label style="display: block; margin-bottom: 10px; font-weight: 500;">Ajouter votre réponse :</label>';
+                            echo '<textarea name="reponse" required placeholder="Votre réponse..." maxlength="384" style="width: 100%; min-height: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"></textarea>';
+                            echo '<small style="color: #666; display: block; margin-top: 5px;">Maximum 384 caractères</small>';
+                            echo '<input type="hidden" name="idAvis" value="' . $avis['idAvis'] . '">';
+                            echo '<button type="submit" name="ajouter_reponse" class="btn-details" style="margin-top: 10px; background-color: #667eea; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer;">Envoyer la réponse</button>';
+                            echo '</form>';
+                        }
+                        // Bouton pour afficher l'image si elle existe
+                        if ($imageExists) {
+                            echo '<button type="button" class="btn-toggle-image" data-review-id="' . $avis['idAvis'] . '">Voir l\'image ↓</button>';
+                        }
+                        
+                        echo '</div>'; // Fermeture du contenu gauche
+                        
+                        // Bouton de suppression pour les administrateurs (en bas à droite)
+                        if (isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+                            echo '<form method="POST" action="" style="grid-column: 2; grid-row: 2; align-self: flex-end; margin: 0;">';
+                            echo '<input type="hidden" name="idAvis" value="' . $avis['idAvis'] . '">';
+                            echo '<button type="submit" name="supprimer_avis_admin" class="btn-delete" style="background-color: #dc3545; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; white-space: nowrap;">Supprimer l\'avis</button>';
+                            echo '</form>';
+                        }
+                        
+                        echo '</div>'; // Fermeture du review-item
+                        
+                        // Modal caché pour afficher l'image en plein écran
+                        if ($imageExists) {
+                            echo '<div class="image-modal" data-review-id="' . $avis['idAvis'] . '">';
+                            echo '  <div class="image-modal-content">';
+                            echo '    <img src="' . htmlspecialchars($filepathImage) . '" alt="Avis de ' . $NomClient . '">';
+                            echo '  </div>';
+                            echo '</div>';
+                        }
                     }
                 } else {
                     echo '<p>Aucun avis pour ce produit.</p>';
@@ -487,6 +846,60 @@ if (isset($_SESSION['nom'])) {
         </div>
     </div>
     <script>
+        // Gestion du modal pour afficher l'image en plein écran
+        document.querySelectorAll('.btn-toggle-image').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const reviewId = this.getAttribute('data-review-id');
+                const modal = document.querySelector('.image-modal[data-review-id="' + reviewId + '"]');
+                
+                if (modal) {
+                    modal.classList.add('active');
+                }
+            });
+        });
+        
+        // Fermer le modal en cliquant sur le backdrop (arrière-plan)
+        document.querySelectorAll('.image-modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+        
+        // Gestion du bouton "Répondre"
+        document.querySelectorAll('.btn-repondre').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idAvis = this.getAttribute('data-id-avis');
+                const form = document.getElementById('form-reponse-' + idAvis);
+                if (form) {
+                    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+                }
+            });
+        });
+        
+        // Gestion du bouton "Modifier" (réponse)
+        document.querySelectorAll('.btn-modifier-reponse').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idAvis = this.getAttribute('data-id-avis');
+                const form = document.getElementById('form-modifier-reponse-' + idAvis);
+                if (form) {
+                    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+                }
+            });
+        });
+
+        
+        
+        // Fermer le modal en appuyant sur Échap
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.image-modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+        
         // Éléments DOM
         const quantiteInput = document.querySelector('.quantity-input');
         const totalSpan = document.querySelector('.total-price');

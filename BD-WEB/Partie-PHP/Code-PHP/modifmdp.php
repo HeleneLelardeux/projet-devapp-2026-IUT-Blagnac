@@ -2,6 +2,12 @@
 session_start();
 require_once './include/connect.inc.php';
 
+// Vérification de la connexion et du rôle
+if (!isset($_SESSION["acces"]) || $_SESSION["acces"] !== "oui" || $_SESSION["role"] !== "acheteur") {
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'acheteur."));
+    exit();
+}
+
 // Vérifier si l'utilisateur est connecté
 if (empty($_SESSION["nom"])) {
     header("Location: FormConnexion.php?msgErreur=" . urlencode("Vous devez être connecté pour modifier votre mot de passe."));
@@ -79,7 +85,7 @@ if (isset($_POST['modifier'])) {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Modifier mot de passe</title>
+    <title>Arcania - Modifier mot de passe</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="CSS/general.css">
     <link rel="stylesheet" href="CSS/header.css">
@@ -120,10 +126,26 @@ if (isset($_POST['modifier'])) {
     </div>
 </section>
 
-
-</body>
-
+<!-- Dark mode script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var stored = null;
+    try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+    var isDark = stored === 'true';
+    document.body.classList.toggle('dark', isDark);
+});
+</script>
 
 <?php include 'include/footer.php'; ?>
+</body>
 
+<!-- Dark mode script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var stored = null;
+    try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+    var isDark = stored === 'true';
+    document.body.classList.toggle('dark', isDark);
+});
+</script>
 </html>

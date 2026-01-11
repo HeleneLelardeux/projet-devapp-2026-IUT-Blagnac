@@ -50,3 +50,33 @@
     .footer-bloc { padding: 18px 0 !important; }
     .footer-bloc .footer-inner { padding: 0 12px; }
 }
+
+/* CSS du mode sombre */
+html.dark .footer-bloc,
+body.dark .footer-bloc {
+    background: #0f1720 !important;
+    color: #e0e0e0 !important;
+}
+
+html.dark .footer-bloc p,
+body.dark .footer-bloc p {
+    color: #c0c0c0 !important;
+}
+
+html.dark .footer-bloc a,
+body.dark .footer-bloc a {
+    color: #7cbfda !important;
+}
+
+html.dark .footer-bloc a:hover,
+body.dark .footer-bloc a:hover {
+    color: #5aa3c4 !important;
+}
+
+body.dark header {
+    background-color: #0f1720;
+}
+
+body.dark footer {
+    background-color: #0f1720;
+}

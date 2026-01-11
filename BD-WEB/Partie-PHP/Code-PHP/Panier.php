@@ -4,6 +4,12 @@ session_start();
 // Assurez-vous que ce chemin est correct
 include 'include/connect.inc.php';
 
+// Rediriger les administrateurs vers la connexion
+if (isset($_SESSION['acces']) && $_SESSION['acces'] === 'oui' && isset($_SESSION['role']) && $_SESSION['role'] === 'administrateur') {
+    header("Location: FormConnexion.php?msgErreur=" . urlencode("Accès refusé. Veuillez vous connecter en tant qu'acheteur."));
+    exit();
+}
+
 // Initialisation connexion utilisateur et commande courante
 $idClient = null;
 if (isset($_SESSION['nom'])) {
@@ -23,6 +29,70 @@ if ($utilisateurConnecte) {
     if ($commande) {
         $idCommande = $commande['idCommande'];
     }
+}
+
+// Synchroniser le panier avec la BD si l'utilisateur est connecté et que le panier est vide
+if (!isset($_SESSION['panier'])) {
+    $_SESSION['panier'] = array();
+}
+
+// Si le panier est vide et que l'utilisateur a une commande "A payé", charger les articles depuis la BD
+if (empty($_SESSION['panier']) && $utilisateurConnecte && $idCommande) {
+    try {
+        $sqlLignes = "SELECT lc.idProduit, lc.quantite, lc.prixUnitaire, p.libelleProduit, p.photoProduit, p.idCategorie FROM LIGNE_COMMANDE lc INNER JOIN PRODUIT p ON lc.idProduit = p.idProduit WHERE lc.idCommande = :idCommande";
+        $stmtLignes = $conn->prepare($sqlLignes);
+        $stmtLignes->execute([':idCommande' => $idCommande]);
+        $lignes = $stmtLignes->fetchAll(PDO::FETCH_ASSOC);
+        
+        foreach ($lignes as $ligne) {
+            $idProduit = $ligne['idProduit'];
+            // Déterminer la variante basée sur le prix (pour les Potions & Élixirs)
+            $variant = 'standard';
+            try {
+                $sqlCat = "SELECT c2.libelleCate AS racine FROM CATEGORIE c1 LEFT JOIN CATEGORIE c2 ON c1.idCategorieParent = c2.idCategorie WHERE c1.idCategorie = :idCategorie";
+                $stmtCat = $conn->prepare($sqlCat);
+                $stmtCat->execute([':idCategorie' => $ligne['idCategorie']]);
+                $rowCat = $stmtCat->fetch(PDO::FETCH_ASSOC);
+                $categorieRacine = $rowCat && $rowCat['racine'] ? $rowCat['racine'] : '';
+                
+                if (!$categorieRacine) {
+                    $sqlCat2 = "SELECT libelleCate FROM CATEGORIE WHERE idCategorie = :idCategorie";
+                    $stmtCat2 = $conn->prepare($sqlCat2);
+                    $stmtCat2->execute([':idCategorie' => $ligne['idCategorie']]);
+                    $rowCat2 = $stmtCat2->fetch(PDO::FETCH_ASSOC);
+                    $categorieRacine = $rowCat2 ? $rowCat2['libelleCate'] : '';
+                }
+                
+                if ($categorieRacine === 'Potions & Élixirs') {
+                    // Récupérer le prix de base pour déterminer la variante
+                    $sqlPrixBase = "SELECT prixProduit FROM PRODUIT WHERE idProduit = :idProduit";
+                    $stmtPrixBase = $conn->prepare($sqlPrixBase);
+                    $stmtPrixBase->execute([':idProduit' => $idProduit]);
+                    $rowPrixBase = $stmtPrixBase->fetch(PDO::FETCH_ASSOC);
+                    $prixBase = $rowPrixBase ? $rowPrixBase['prixProduit'] : 0;
+                    
+                    $prixDeluxe = round($prixBase * 1.20, 2);
+                    $prixPremium = round($prixBase * 1.10, 2);
+                    
+                    if (abs($ligne['prixUnitaire'] - $prixDeluxe) < 0.01) {
+                        $variant = 'deluxe';
+                    } elseif (abs($ligne['prixUnitaire'] - $prixPremium) < 0.01) {
+                        $variant = 'premium';
+                    }
+                }
+            } catch (PDOException $e) {}
+            
+            $panierKey = $idProduit . '|' . $variant;
+            $_SESSION['panier'][$panierKey] = [
+                'idProduit' => $idProduit,
+                'quantite' => $ligne['quantite'],
+                'libelleProduit' => $ligne['libelleProduit'],
+                'prixProduit' => $ligne['prixUnitaire'],
+                'photoProduit' => $ligne['photoProduit'],
+                'variant' => $variant
+            ];
+        }
+    } catch (PDOException $e) {}
 }
 
 // Gestion du bouton "Vider le panier"
@@ -130,6 +200,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'modifier_quantite_pack' && 
         }
         // Mise à jour en base si connecté
         if (isset($utilisateurConnecte) && $utilisateurConnecte && isset($idCommande) && $idCommande && isset($_SESSION['panier'][$packKey]['idProduitParent']) && isset($_SESSION['panier'][$packKey]['idProduitEnfant'])) {
+            // On veut la quantité totale de chaque produit (parent et enfant) dans tous les packs du panier
             $idProduitParent = $_SESSION['panier'][$packKey]['idProduitParent'];
             $idProduitEnfant = $_SESSION['panier'][$packKey]['idProduitEnfant'];
             // Prix remisé -5%
@@ -151,57 +222,73 @@ if (isset($_POST['action']) && $_POST['action'] === 'modifier_quantite_pack' && 
                     $prixEnfant = round($rowPrixEnfant['prixProduit'] * 0.95, 2);
                 }
             } catch (PDOException $e) {}
-            if ($nouvelleQuantite > 0) {
-                // Update quantité et sousTotal pour les deux lignes
+            // Calculer la quantité totale de chaque produit dans tous les packs du panier
+            $quantiteTotaleParent = 0;
+            $quantiteTotaleEnfant = 0;
+            foreach ($_SESSION['panier'] as $item) {
+                if (isset($item['idProduitParent']) && $item['idProduitParent'] == $idProduitParent) {
+                    $quantiteTotaleParent += $item['quantite'];
+                }
+                if (isset($item['idProduitEnfant']) && $item['idProduitEnfant'] == $idProduitParent) {
+                    $quantiteTotaleParent += $item['quantite'];
+                }
+                if (isset($item['idProduitParent']) && $item['idProduitParent'] == $idProduitEnfant) {
+                    $quantiteTotaleEnfant += $item['quantite'];
+                }
+                if (isset($item['idProduitEnfant']) && $item['idProduitEnfant'] == $idProduitEnfant) {
+                    $quantiteTotaleEnfant += $item['quantite'];
+                }
+            }
+            // Mettre à jour la ligne de commande pour le parent
+            if ($quantiteTotaleParent > 0) {
                 $sqlUpdateParent = "UPDATE LIGNE_COMMANDE SET quantite = :quantite, sousTotal = :sousTotal WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
                 $conn->prepare($sqlUpdateParent)->execute([
-                    ':quantite' => $nouvelleQuantite,
-                    ':sousTotal' => $prixParent * $nouvelleQuantite,
+                    ':quantite' => $quantiteTotaleParent,
+                    ':sousTotal' => $prixParent * $quantiteTotaleParent,
                     ':idCommande' => $idCommande,
                     ':idProduit' => $idProduitParent,
                     ':prixUnitaire' => $prixParent
                 ]);
-                $sqlUpdateEnfant = "UPDATE LIGNE_COMMANDE SET quantite = :quantite, sousTotal = :sousTotal WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
-                $conn->prepare($sqlUpdateEnfant)->execute([
-                    ':quantite' => $nouvelleQuantite,
-                    ':sousTotal' => $prixEnfant * $nouvelleQuantite,
-                    ':idCommande' => $idCommande,
-                    ':idProduit' => $idProduitEnfant,
-                    ':prixUnitaire' => $prixEnfant
-                ]);
             } else {
-                // Suppression des deux lignes si quantité 0
                 $sqlDeleteParent = "DELETE FROM LIGNE_COMMANDE WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
                 $conn->prepare($sqlDeleteParent)->execute([
                     ':idCommande' => $idCommande,
                     ':idProduit' => $idProduitParent,
                     ':prixUnitaire' => $prixParent
                 ]);
+            }
+            // Mettre à jour la ligne de commande pour l'enfant
+            if ($quantiteTotaleEnfant > 0) {
+                $sqlUpdateEnfant = "UPDATE LIGNE_COMMANDE SET quantite = :quantite, sousTotal = :sousTotal WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
+                $conn->prepare($sqlUpdateEnfant)->execute([
+                    ':quantite' => $quantiteTotaleEnfant,
+                    ':sousTotal' => $prixEnfant * $quantiteTotaleEnfant,
+                    ':idCommande' => $idCommande,
+                    ':idProduit' => $idProduitEnfant,
+                    ':prixUnitaire' => $prixEnfant
+                ]);
+            } else {
                 $sqlDeleteEnfant = "DELETE FROM LIGNE_COMMANDE WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
                 $conn->prepare($sqlDeleteEnfant)->execute([
                     ':idCommande' => $idCommande,
                     ':idProduit' => $idProduitEnfant,
                     ':prixUnitaire' => $prixEnfant
                 ]);
-                // Après suppression des lignes du pack, vérifier si la commande est vide et la supprimer si besoin
-                $sqlCheckLignes = "SELECT COUNT(*) AS nb FROM LIGNE_COMMANDE WHERE idCommande = :idCommande";
-                $stmtCheckLignes = $conn->prepare($sqlCheckLignes);
-                $stmtCheckLignes->execute([':idCommande' => $idCommande]);
-                $rowCheck = $stmtCheckLignes->fetch(PDO::FETCH_ASSOC);
-                if ($rowCheck && intval($rowCheck['nb']) === 0) {
-                    $sqlDeleteCommande = "DELETE FROM COMMANDE WHERE idCommande = :idCommande";
-                    $stmtDeleteCommande = $conn->prepare($sqlDeleteCommande);
-                    $stmtDeleteCommande->execute([':idCommande' => $idCommande]);
-                }
+            }
+            // Après suppression éventuelle, vérifier si la commande est vide et la supprimer si besoin
+            $sqlCheckLignes = "SELECT COUNT(*) AS nb FROM LIGNE_COMMANDE WHERE idCommande = :idCommande";
+            $stmtCheckLignes = $conn->prepare($sqlCheckLignes);
+            $stmtCheckLignes->execute([':idCommande' => $idCommande]);
+            $rowCheck = $stmtCheckLignes->fetch(PDO::FETCH_ASSOC);
+            if ($rowCheck && intval($rowCheck['nb']) === 0) {
+                $sqlDeleteCommande = "DELETE FROM COMMANDE WHERE idCommande = :idCommande";
+                $stmtDeleteCommande = $conn->prepare($sqlDeleteCommande);
+                $stmtDeleteCommande->execute([':idCommande' => $idCommande]);
             }
         }
     }
     header('Location: Panier.php');
     exit;
-}
-
-if (!isset($_SESSION['panier'])) {
-    $_SESSION['panier'] = array(); 
 }
 
 
@@ -311,31 +398,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $prixEnfant = round($rowPrixEnfant['prixProduit'] * 0.95, 2);
                 }
             } catch (PDOException $e) {}
-            // Générer les idLigneCommande
-            $sqlMax = "SELECT MAX(idLigneCommande) AS maxId FROM LIGNE_COMMANDE";
-            $stmtMax = $conn->query($sqlMax);
-            $rowMax = $stmtMax->fetch(PDO::FETCH_ASSOC);
-            $nextId = ($rowMax && $rowMax['maxId']) ? $rowMax['maxId'] + 1 : 1;
-            // Ligne pour le produit parent
-            $sqlInsertLigneParent = "INSERT INTO LIGNE_COMMANDE (idLigneCommande, idCommande, idProduit, quantite, prixUnitaire, sousTotal) VALUES (:idLigneCommande, :idCommande, :idProduit, :quantite, :prixUnitaire, :sousTotal)";
-            $conn->prepare($sqlInsertLigneParent)->execute([
-                ':idLigneCommande' => $nextId,
-                ':idCommande' => $idCommande,
-                ':idProduit' => $idProduitParent,
-                ':quantite' => $quantite,
-                ':prixUnitaire' => $prixParent,
-                ':sousTotal' => $prixParent * $quantite
-            ]);
-            // Ligne pour le produit enfant
-            $sqlInsertLigneEnfant = "INSERT INTO LIGNE_COMMANDE (idLigneCommande, idCommande, idProduit, quantite, prixUnitaire, sousTotal) VALUES (:idLigneCommande, :idCommande, :idProduit, :quantite, :prixUnitaire, :sousTotal)";
-            $conn->prepare($sqlInsertLigneEnfant)->execute([
-                ':idLigneCommande' => $nextId + 1,
-                ':idCommande' => $idCommande,
-                ':idProduit' => $idProduitEnfant,
-                ':quantite' => $quantite,
-                ':prixUnitaire' => $prixEnfant,
-                ':sousTotal' => $prixEnfant * $quantite
-            ]);
+            // Pour chaque produit du pack (parent et enfant), fusionner la ligne si elle existe déjà dans la commande
+            $produitsPack = [
+                [
+                    'idProduit' => $idProduitParent,
+                    'prixUnitaire' => $prixParent,
+                    'quantite' => $quantite
+                ],
+                [
+                    'idProduit' => $idProduitEnfant,
+                    'prixUnitaire' => $prixEnfant,
+                    'quantite' => $quantite
+                ]
+            ];
+            foreach ($produitsPack as $prod) {
+                // Chercher si une ligne existe déjà pour ce produit/prix dans la commande
+                $sqlLigne = "SELECT idLigneCommande, quantite FROM LIGNE_COMMANDE WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
+                $stmtLigne = $conn->prepare($sqlLigne);
+                $stmtLigne->execute([
+                    ':idCommande' => $idCommande,
+                    ':idProduit' => $prod['idProduit'],
+                    ':prixUnitaire' => $prod['prixUnitaire']
+                ]);
+                $ligne = $stmtLigne->fetch(PDO::FETCH_ASSOC);
+                if ($ligne) {
+                    // Mettre à jour la quantité et le sousTotal
+                    $nouvelleQuantite = $ligne['quantite'] + $prod['quantite'];
+                    $nouveauSousTotal = $prod['prixUnitaire'] * $nouvelleQuantite;
+                    $sqlUpdate = "UPDATE LIGNE_COMMANDE SET quantite = :quantite, sousTotal = :sousTotal WHERE idLigneCommande = :idLigneCommande";
+                    $conn->prepare($sqlUpdate)->execute([
+                        ':quantite' => $nouvelleQuantite,
+                        ':sousTotal' => $nouveauSousTotal,
+                        ':idLigneCommande' => $ligne['idLigneCommande']
+                    ]);
+                } else {
+                    // Insérer une nouvelle ligne
+                    $sqlMax = "SELECT MAX(idLigneCommande) AS maxId FROM LIGNE_COMMANDE";
+                    $stmtMax = $conn->query($sqlMax);
+                    $rowMax = $stmtMax->fetch(PDO::FETCH_ASSOC);
+                    $nextId = ($rowMax && $rowMax['maxId']) ? $rowMax['maxId'] + 1 : 1;
+                    $sqlInsert = "INSERT INTO LIGNE_COMMANDE (idLigneCommande, idCommande, idProduit, quantite, prixUnitaire, sousTotal) VALUES (:idLigneCommande, :idCommande, :idProduit, :quantite, :prixUnitaire, :sousTotal)";
+                    $conn->prepare($sqlInsert)->execute([
+                        ':idLigneCommande' => $nextId,
+                        ':idCommande' => $idCommande,
+                        ':idProduit' => $prod['idProduit'],
+                        ':quantite' => $prod['quantite'],
+                        ':prixUnitaire' => $prod['prixUnitaire'],
+                        ':sousTotal' => $prod['prixUnitaire'] * $prod['quantite']
+                    ]);
+                }
+            }
         }
         header('Location: Panier.php');
         exit;
@@ -541,14 +653,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             break;
 
         case 'supprimer':
-            if ($idProduit > 0 && $idCommande) {
                 $panierKey = $idProduit . '|' . (isset($_POST['variant']) ? $_POST['variant'] : 'standard');
                 $prixUnitaire = isset($_SESSION['panier'][$panierKey]) ? $_SESSION['panier'][$panierKey]['prixProduit'] : null;
                 if (array_key_exists($panierKey, $_SESSION['panier'])) {
                     unset($_SESSION['panier'][$panierKey]);
                 }
-                // Suppression effective de la ligne de commande en base (cibler la bonne ligne)
-                if ($prixUnitaire !== null) {
+                // Si connecté, suppression en base
+                if ($utilisateurConnecte && $idCommande && $prixUnitaire !== null) {
                     $sqlDeleteLigne = "DELETE FROM LIGNE_COMMANDE WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
                     $stmtDelete = $conn->prepare($sqlDeleteLigne);
                     $stmtDelete->execute([
@@ -556,51 +667,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         ':idProduit' => $idProduit,
                         ':prixUnitaire' => $prixUnitaire
                     ]);
+                    // Si le panier est vide après suppression, supprimer la commande
+                    if (empty($_SESSION['panier'])) {
+                        $sqlDeleteCommande = "DELETE FROM COMMANDE WHERE idCommande = :idCommande";
+                        $stmtDeleteCommande = $conn->prepare($sqlDeleteCommande);
+                        $stmtDeleteCommande->execute([':idCommande' => $idCommande]);
+                    }
                 }
-                // Si le panier est vide après suppression, supprimer la commande
-                if (empty($_SESSION['panier'])) {
-                    $sqlDeleteCommande = "DELETE FROM COMMANDE WHERE idCommande = :idCommande";
-                    $stmtDeleteCommande = $conn->prepare($sqlDeleteCommande);
-                    $stmtDeleteCommande->execute([':idCommande' => $idCommande]);
-                }
-            }
-            header('Location: Panier.php');
-            exit;
-            break;
+                header('Location: Panier.php');
+                exit;
+                break;
 
         case 'modifier_quantite':
             $nouvelleQuantite = isset($_POST['quantite']) ? intval($_POST['quantite']) : 1;
-            if ($idProduit > 0 && $idCommande) {
-                $panierKey = $idProduit . '|' . (isset($_POST['variant']) ? $_POST['variant'] : 'standard');
-                $prixUnitaire = isset($_SESSION['panier'][$panierKey]) ? $_SESSION['panier'][$panierKey]['prixProduit'] : null;
-                if (array_key_exists($panierKey, $_SESSION['panier'])) {
-                    if ($nouvelleQuantite > 0) {
-                        $_SESSION['panier'][$panierKey]['quantite'] = $nouvelleQuantite;
-                    } else {
-                        unset($_SESSION['panier'][$panierKey]);
-                    }
+            $panierKey = $idProduit . '|' . (isset($_POST['variant']) ? $_POST['variant'] : 'standard');
+            $prixUnitaire = isset($_SESSION['panier'][$panierKey]) ? $_SESSION['panier'][$panierKey]['prixProduit'] : null;
+            if (array_key_exists($panierKey, $_SESSION['panier'])) {
+                if ($nouvelleQuantite > 0) {
+                    $_SESSION['panier'][$panierKey]['quantite'] = $nouvelleQuantite;
+                } else {
+                    unset($_SESSION['panier'][$panierKey]);
                 }
-                if ($prixUnitaire !== null) {
-                    if ($nouvelleQuantite > 0) {
-                        // Mettre à jour la quantité ET le sousTotal dans la base (cibler la bonne ligne)
-                        $nouveauSousTotal = $prixUnitaire * $nouvelleQuantite;
-                        $sqlUpdateLigne = "UPDATE LIGNE_COMMANDE SET quantite = :quantite, sousTotal = :sousTotal WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
-                        $conn->prepare($sqlUpdateLigne)->execute([
-                            ':quantite' => $nouvelleQuantite,
-                            ':sousTotal' => $nouveauSousTotal,
-                            ':idCommande' => $idCommande,
-                            ':idProduit' => $idProduit,
-                            ':prixUnitaire' => $prixUnitaire
-                        ]);
-                    } else {
-                        // Si quantité 0, suppression de la ligne de commande (cibler la bonne ligne)
-                        $sqlDeleteLigne = "DELETE FROM LIGNE_COMMANDE WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
-                        $conn->prepare($sqlDeleteLigne)->execute([
-                            ':idCommande' => $idCommande,
-                            ':idProduit' => $idProduit,
-                            ':prixUnitaire' => $prixUnitaire
-                        ]);
-                    }
+            }
+            // Si connecté, synchroniser en base
+            if ($utilisateurConnecte && $idCommande && $prixUnitaire !== null) {
+                if ($nouvelleQuantite > 0) {
+                    $nouveauSousTotal = $prixUnitaire * $nouvelleQuantite;
+                    $sqlUpdateLigne = "UPDATE LIGNE_COMMANDE SET quantite = :quantite, sousTotal = :sousTotal WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
+                    $conn->prepare($sqlUpdateLigne)->execute([
+                        ':quantite' => $nouvelleQuantite,
+                        ':sousTotal' => $nouveauSousTotal,
+                        ':idCommande' => $idCommande,
+                        ':idProduit' => $idProduit,
+                        ':prixUnitaire' => $prixUnitaire
+                    ]);
+                } else {
+                    $sqlDeleteLigne = "DELETE FROM LIGNE_COMMANDE WHERE idCommande = :idCommande AND idProduit = :idProduit AND prixUnitaire = :prixUnitaire";
+                    $conn->prepare($sqlDeleteLigne)->execute([
+                        ':idCommande' => $idCommande,
+                        ':idProduit' => $idProduit,
+                        ':prixUnitaire' => $prixUnitaire
+                    ]);
                 }
             }
             header('Location: Panier.php');
@@ -621,6 +728,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 	<link rel="stylesheet" href="CSS/header.css">
     <link rel="stylesheet" href="CSS/footer.css">
     <link rel="stylesheet" href="CSS/panier.css">
+    
+    <script>
+    (function() {
+      var stored = null;
+      try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+      if (stored === 'true') {
+        document.documentElement.className = 'dark';
+      }
+    })();
+    </script>
+
+    <style>
+        .pack-product-item:hover {
+            background: #f5f5f5;
+            border-color: #7cbfda;
+            box-shadow: 0 3px 8px rgba(124, 191, 218, 0.15);
+            transform: translateY(-2px);
+        }
+    </style>
 </head>
 <body>
     <?php include 'include/header.php'; ?>
@@ -698,30 +824,92 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 ?>
                     <div class="cart-item">
                         <?php if (isset($item['idProduitParent']) && isset($item['idProduitEnfant'])): // PACK ?>
-                            <div class="pack-images-superpose" style="position:relative;width:100px;height:100px;margin:auto;margin-bottom:10px;">
-                                <img src="<?php echo htmlspecialchars($item['photoParent']); ?>" alt="Image parent" style="width:70px;height:70px;object-fit:cover;position:absolute;left:-15px;top:30px;z-index:1;border-radius:8px;box-shadow:0 2px 8px #0002;border:1px solid #000;">
-                                <img src="<?php echo htmlspecialchars($item['photoEnfant']); ?>" alt="Image enfant" style="width:70px;height:70px;object-fit:cover;position:absolute;left:35px;top:10px;z-index:2;border-radius:8px;box-shadow:0 2px 8px #0002;border:1px solid #000;">
+                            <div style="display: flex; align-items: center; width: 100%; flex-direction: column; gap: 15px;">
+                                <div style="display: flex; align-items: center; gap: 15px; width: 100%;">
+                                    <div class="pack-images-superpose" style="position:relative;width:100px;height:100px;flex-shrink:0;">
+                                        <img src="<?php echo htmlspecialchars($item['photoParent']); ?>" alt="Image parent" style="width:70px;height:70px;object-fit:cover;position:absolute;left:-15px;top:30px;z-index:1;border-radius:8px;box-shadow:0 2px 8px #0002;border:1px solid #000;">
+                                        <img src="<?php echo htmlspecialchars($item['photoEnfant']); ?>" alt="Image enfant" style="width:70px;height:70px;object-fit:cover;position:absolute;left:35px;top:10px;z-index:2;border-radius:8px;box-shadow:0 2px 8px #0002;border:1px solid #000;">
+                                    </div>
+                                    <div class="item-details" style="flex-grow: 1;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;" class="pack-header" data-pack-id="<?php echo $idProduit; ?>">
+                                            <div>
+                                                <h3 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                                                    <?php echo htmlspecialchars($afficheLibelle); ?>
+                                                    <span class="pack-toggle-icon" style="display: inline-block; transition: transform 0.3s; font-size: 1.2em;">▼</span>
+                                                </h3>
+                                                <div style="font-size:0.95em;color:#888;">Pack de produits</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="item-price"><span class="price-label">Prix pack </span><span class="price-value"><?php echo number_format($item['prixProduit'], 2, ',', ' '); ?> €</span></div>
+                                    <form method="post" action="Panier.php" class="item-quantity">
+                                        <input type="hidden" name="action" value="modifier_quantite_pack">
+                                        <input type="hidden" name="packKey" value="<?php echo $idProduit; ?>">
+                                        <input type="number" name="quantite" value="<?php echo $item['quantite']; ?>" min="1" style="width: 50px; text-align: center;" onchange="this.form.submit()">
+                                    </form>
+                                    <div class="item-total"><span class="price-label">Prix total</span><span class="price-value"><?php echo number_format($item['prixProduit'] * $item['quantite'], 2, ',', ' '); ?> €</span></div>
+                                    <form method="post" action="Panier.php">
+                                        <input type="hidden" name="action" value="supprimer_pack">
+                                        <input type="hidden" name="packKey" value="<?php echo $idProduit; ?>">
+                                        <button type="submit" class="btn-remove" title="Supprimer le pack">
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 24px; height: 24px;">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                                <div class="pack-products" id="pack-<?php echo $idProduit; ?>" style="display: none; width: 100%; background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; padding: 15px; margin-top: 10px;">
+                                    <h4 style="margin-top: 0; color: #333; font-size: 1em; font-weight: 600;">Produits inclus dans le pack :</h4>
+                                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                                        <?php
+                                        // Récupérer les détails du produit parent
+                                        try {
+                                            $sqlParent = "SELECT libelleProduit, prixProduit, photoProduit FROM PRODUIT WHERE idProduit = :idProduit";
+                                            $stmtParent = $conn->prepare($sqlParent);
+                                            $stmtParent->execute([':idProduit' => $item['idProduitParent']]);
+                                            if ($rowParent = $stmtParent->fetch(PDO::FETCH_ASSOC)) {
+                                        ?>
+                                                <a href="DetailsProduit.php?idProduit=<?php echo $item['idProduitParent']; ?>" style="text-decoration: none; color: inherit;">
+                                                    <div class="pack-product-item" style="display: flex; gap: 12px; align-items: center; padding: 12px; background: white; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                                                        <img src="<?php echo htmlspecialchars($rowParent['photoProduit']); ?>" alt="<?php echo htmlspecialchars($rowParent['libelleProduit']); ?>" style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; flex-shrink: 0;">
+                                                        <div style="flex-grow: 1;">
+                                                            <div style="font-weight: 600; color: #212121; font-size: 0.95em; margin-bottom: 4px;"><?php echo htmlspecialchars($rowParent['libelleProduit']); ?></div>
+                                                            <div style="font-size: 0.85em; color: #7cbfda; font-weight: 500;">Prix unitaire : <?php echo number_format($rowParent['prixProduit'], 2, ',', ' '); ?> €</div>
+                                                        </div>
+                                                        <div style="color: #999; font-size: 1.2em;">→</div>
+                                                    </div>
+                                                </a>
+                                        <?php
+                                            }
+                                        } catch (PDOException $e) {}
+                                        
+                                        // Récupérer les détails du produit enfant
+                                        try {
+                                            $sqlEnfant = "SELECT libelleProduit, prixProduit, photoProduit FROM PRODUIT WHERE idProduit = :idProduit";
+                                            $stmtEnfant = $conn->prepare($sqlEnfant);
+                                            $stmtEnfant->execute([':idProduit' => $item['idProduitEnfant']]);
+                                            if ($rowEnfant = $stmtEnfant->fetch(PDO::FETCH_ASSOC)) {
+                                        ?>
+                                                <a href="DetailsProduit.php?idProduit=<?php echo $item['idProduitEnfant']; ?>" style="text-decoration: none; color: inherit;">
+                                                    <div class="pack-product-item" style="display: flex; gap: 12px; align-items: center; padding: 12px; background: white; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                                                        <img src="<?php echo htmlspecialchars($rowEnfant['photoProduit']); ?>" alt="<?php echo htmlspecialchars($rowEnfant['libelleProduit']); ?>" style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; flex-shrink: 0;">
+                                                        <div style="flex-grow: 1;">
+                                                            <div style="font-weight: 600; color: #212121; font-size: 0.95em; margin-bottom: 4px;"><?php echo htmlspecialchars($rowEnfant['libelleProduit']); ?></div>
+                                                            <div style="font-size: 0.85em; color: #7cbfda; font-weight: 500;">Prix unitaire : <?php echo number_format($rowEnfant['prixProduit'], 2, ',', ' '); ?> €</div>
+                                                        </div>
+                                                        <div style="color: #999; font-size: 1.2em;">→</div>
+                                                    </div>
+                                                </a>
+                                        <?php
+                                            }
+                                        } catch (PDOException $e) {}
+                                        ?>
+                                    </div>
+                                    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e0e0e0; font-size: 0.85em; color: #666;">
+                                        <strong style="color: #2d8659;">✓ Remise pack :</strong> -5% sur chaque article
+                                    </div>
+                                </div>
                             </div>
-                            <div class="item-details">
-                                <h3><?php echo htmlspecialchars($afficheLibelle); ?></h3>
-                                <div style="font-size:0.95em;color:#888;">Pack de produits</div>
-                            </div>
-                            <div class="item-price"><span class="price-label">Prix pack </span><span class="price-value"><?php echo number_format($item['prixProduit'], 2, ',', ' '); ?> €</span></div>
-                            <form method="post" action="Panier.php" class="item-quantity">
-                                <input type="hidden" name="action" value="modifier_quantite_pack">
-                                <input type="hidden" name="packKey" value="<?php echo $idProduit; ?>">
-                                <input type="number" name="quantite" value="<?php echo $item['quantite']; ?>" min="1" style="width: 50px; text-align: center;" onchange="this.form.submit()">
-                            </form>
-                            <div class="item-total"><span class="price-label">Prix total</span><span class="price-value"><?php echo number_format($item['prixProduit'] * $item['quantite'], 2, ',', ' '); ?> €</span></div>
-                            <form method="post" action="Panier.php">
-                                <input type="hidden" name="action" value="supprimer_pack">
-                                <input type="hidden" name="packKey" value="<?php echo $idProduit; ?>">
-                                <button type="submit" class="btn-remove" title="Supprimer le pack">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 24px; height: 24px;">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                </svg>
-                                </button>
-                            </form>
                         <?php else: ?>
                             <a href="DetailsProduit.php?idProduit=<?php echo $idProduit; ?>">
                                 <img src="<?php echo $item['photoProduit']; ?>" alt="Image <?php echo $item['libelleProduit']; ?>">
@@ -753,14 +941,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             </div>
 
             <div class="cart-summary">
-                <h2>Total</h2>
-                <p>Sous-total : <strong><?php echo number_format($totalGlobal, 2, ',', ' '); ?> €</strong></p>
+                <p><strong>Total</strong> (Montant TTC) : <strong><?php echo number_format($totalGlobal, 2, ',', ' '); ?> €</strong></p>
                 </br>
                 <div style="display:flex;gap:10px;align-items:center;">
                     <form method="post" action="Panier.php" style="margin:0;padding:0;">
                         <button type="submit" name="vider_panier" class="btn-empty-cart" onclick="return confirm('Voulez-vous vraiment vider tout le panier ?');">Vider le panier</button>
                     </form>
-                    <a class="btn-checkout" href="GestionPanier.php">Passer la commande</a>
+                    <?php if ($utilisateurConnecte): ?>
+                        <a class="btn-checkout" href="GestionPanier.php">Passer la commande</a>
+                    <?php else: ?>
+                        <a class="btn-checkout" href="FormConnexion.php?redirect=gestionPanier">Passer la commande</a>
+                    <?php endif; ?>
                 </div>
                 </br></br></br></br>
                 <a href="Catalogue.php">Continuer mes achats →</a>
@@ -775,16 +966,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('form').forEach(function(form) {
         var actionInput = form.querySelector('input[name="action"][value="supprimer"]');
-        if (!actionInput) return;
+        var actionInputPack = form.querySelector('input[name="action"][value="supprimer_pack"]');
+        
+        if (!actionInput && !actionInputPack) return;
+        
         form.addEventListener('submit', function (e) {
+            var message = 'Voulez-vous vraiment supprimer cet article du panier ?';
+            if (actionInputPack) {
+                message = 'Voulez-vous vraiment supprimer ce pack du panier ?';
+            }
+            
             if (!window.__panierSuppressionConfirme) {
-                if (!confirm('Voulez-vous vraiment supprimer cet article du panier ?')) {
+                if (!confirm(message)) {
                     e.preventDefault();
                 } else {
                     window.__panierSuppressionConfirme = true;
                 }
             } else {
                 window.__panierSuppressionConfirme = false;
+            }
+        });
+    });
+});
+
+// Gestion du déroulant des produits du pack
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.pack-header').forEach(function(header) {
+        header.addEventListener('click', function(e) {
+            e.preventDefault();
+            var packId = this.dataset.packId;
+            var packProducts = document.getElementById('pack-' + packId);
+            var toggleIcon = this.querySelector('.pack-toggle-icon');
+            
+            if (packProducts) {
+                packProducts.style.display = packProducts.style.display === 'none' ? 'block' : 'none';
+                toggleIcon.style.transform = packProducts.style.display === 'none' ? 'rotate(0deg)' : 'rotate(-180deg)';
             }
         });
     });

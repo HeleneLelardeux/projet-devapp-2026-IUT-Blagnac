@@ -35,6 +35,13 @@ unset($_SESSION['paypal_confirmed']);
 	<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="CSS/confirmationCommande.css">
 
+	<script>
+		(function() {
+			if (localStorage.getItem('darkMode') === 'true') {
+				document.documentElement.classList.add('dark');
+			}
+		})();
+	</script>
 </head>
 <body>
 	<div class="confirmation-container">
@@ -50,7 +57,7 @@ unset($_SESSION['paypal_confirmed']);
 		<div class="order-details">
 			<div class="detail-row">
 				<span class="detail-label">Numéro de commande :</span>
-				<span class="detail-value">#<?php echo str_pad($idCommande, 6, '0', STR_PAD_LEFT); ?></span>
+				<span class="detail-value">#<?php echo $idCommande; ?></span>
 			</div>
 			<div class="detail-row">
 				<span class="detail-label">Montant total :</span>

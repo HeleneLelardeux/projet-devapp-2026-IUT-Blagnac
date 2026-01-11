@@ -12,13 +12,5 @@
             
             <a href="GestionCookies.php">Gestion des cookies</a>
         </p>
-        <?php 
-          if (isset($_SESSION["role"]) && $_SESSION["role"] === "acheteur") {
-            echo '<p>
-              <a href="Contact.php">Contact</a> |
-              <a href="index.php">Accueil</a>
-            </p>';
-          }
-        ?>
     </div>
 </footer>

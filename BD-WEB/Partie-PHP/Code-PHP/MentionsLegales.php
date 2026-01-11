@@ -6,7 +6,8 @@ session_start();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mentions Légales - Arcania</title>
+    <title>Arcania - Mentions Légales</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     
 	<!-- CSS pour le header -->
 	<link rel="stylesheet" href="CSS/header.css">
@@ -30,17 +31,17 @@ session_start();
             <p><strong>Numéro SIRET :</strong> 123 456 789 00012</p>
             <p><strong>Code APE :</strong> 4791B (Vente à distance sur catalogue spécialisé)</p>
             <p><strong>Numéro TVA intracommunautaire :</strong> FR12123456789</p>
-            <p><strong>Adresse du siège social :</strong> 1 Place Georges Brassens, 31700 Blagnac, France</p>
+            <p><strong>Adresse du siège social :</strong> 1 Rue des Cristaux, 31000 Toulouse, France</p>
             <p><strong>Email :</strong> contact@arcania-shop.fr</p>
         </div>
         
         <h2>2. Hébergement</h2>
         <p>Le site est hébergé par :</p>
         <div class="info-box">
-            <p><strong>Hébergeur :</strong> OVH SAS</p>
-            <p><strong>Adresse :</strong> 2 rue Kellermann - 59100 Roubaix - France</p>
+            <p><strong>Hébergeur :</strong> IUT Blagnac</p>
+            <p><strong>Adresse :</strong> 1 place Georges Brassens - 31700 Blagnac - France</p>
             <p><strong>Téléphone :</strong> 1007</p>
-            <p><strong>Site web :</strong> <a href="https://www.ovhcloud.com" target="_blank" rel="noopener">www.ovhcloud.com</a></p>
+            <p><strong>Site web :</strong> <a href="https://www.iut-blagnac.fr/fr/" target="_blank" rel="noopener">www.iut-blagnac.fr</a></p>
         </div>
         
         <h2>3. Responsable de publication</h2>
@@ -94,10 +95,20 @@ session_start();
         <p>Les présentes mentions légales sont régies par le droit français. En cas de litige, et après recherche d'une solution amiable, les tribunaux de Toulouse seront seuls compétents.</p>
         
         <div class="footer-text">
-            <p><strong>Dernière mise à jour :</strong> 19 Décembre 2025</p>
+            <p><strong>Dernière mise à jour :</strong> 06 Janvier 2026</p>
             <p><strong>Numéro de licence :</strong> L-2024-001-MAG (Licence fictive pour produits magiques)</p>
         </div>
     </div>
 <?php include 'include/footer.php'; ?>
+
+    <!-- Script du mode sombre -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var stored = null;
+        try { stored = localStorage.getItem('darkMode'); } catch (e) { stored = null; }
+        var isDark = stored === 'true';
+        document.body.classList.toggle('dark', isDark);
+    });
+    </script>
 </body>
 </html>

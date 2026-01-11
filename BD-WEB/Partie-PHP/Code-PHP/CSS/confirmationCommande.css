@@ -99,3 +99,48 @@ h1 {
 .btn-home:hover {
 	background: #5dc701;
 }
+
+/* Dark Mode */
+.dark body {
+	background: #18222B;
+}
+
+.dark .confirmation-container {
+	background: #0f1720;
+	border-color: #334155;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.dark h1 {
+	color: #e6eef6;
+}
+
+.dark .subtitle {
+	color: #cbd5e1;
+}
+
+.dark .order-details {
+	background: #1e293b;
+	color: #e6eef6;
+}
+
+.dark .detail-row {
+	border-bottom-color: #334155;
+}
+
+.dark .detail-label {
+	color: #cbd5e1;
+}
+
+.dark .detail-value {
+	color: #e6eef6;
+}
+
+.dark .btn-home {
+	background: #2563eb;
+	color: #fff;
+}
+
+.dark .btn-home:hover {
+	background: #1d4ed8;
+}

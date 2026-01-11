@@ -187,3 +187,134 @@ body {
     flex-direction: column;
     min-height: 100vh;
 }
+
+/* CSS du mode sombre */
+html.dark {
+    background-color: #18222B;
+}
+
+html.dark body {
+    background-color: #18222B;
+    color: #e6eef6;
+}
+
+html.dark .empty-cart-text p {
+    color: #cbd5e1;
+}
+
+html.dark .empty-cart-link {
+    color: #93c5fd;
+}
+
+html.dark .empty-cart-link:hover {
+    color: #60a5fa;
+}
+
+html.dark .btn-empty-cart {
+    background: #dc2626;
+    color: #fff;
+    border-color: #b91c1c;
+}
+
+html.dark .btn-empty-cart:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+html.dark header {
+    background-color: #0f1720;
+}
+
+html.dark nav a {
+    color: #e6eef6;
+}
+
+html.dark nav a:hover {
+    color: #93c5fd;
+}
+
+html.dark .search-bar input {
+    background: #1e293b;
+    color: #e6eef6;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .search-bar input::placeholder {
+    color: #64748b;
+}
+
+html.dark .btn-cart {
+    background: #2d3a52;
+    color: #e6eef6;
+}
+
+html.dark .btn-cart:hover {
+    background: #2563eb;
+    color: #fff;
+}
+
+html.dark .header-photo {
+    border-color: #fff;
+}
+
+html.dark .header-photo:hover {
+    border-color: #e6eef6;
+}
+
+html.dark .cart-container {
+    background: #18222B;
+}
+
+html.dark .cart-items {
+    color: #e6eef6;
+}
+
+html.dark .cart-item {
+    background: #18222B;
+    border-color: #334155;
+    color: #fff;
+}
+
+html.dark .cart-item img {
+    border-color: #fff;
+    margin-left: 10%;
+}
+
+html.dark .btn-checkout {
+    background: #2d3a52;
+    color: #e6eef6;
+}
+
+html.dark .btn-checkout:hover {
+    background: #2563eb;
+    color: #fff;
+}
+
+html.dark .cart-item-name {
+    color: #e6eef6;
+}
+
+html.dark .cart-item-price {
+    color: #93c5fd;
+}
+
+html.dark .item-details {
+    color: #fff;
+}
+
+html.dark .item-details h3 {
+    color: #fff;
+}
+
+html.dark .cart-summary {
+    background: #18222B;
+    color: #e6eef6;
+}
+
+html.dark .cart-summary a {
+    color: #93c5fd;
+}
+
+html.dark .cart-summary a:hover {
+    color: #60a5fa;
+}
