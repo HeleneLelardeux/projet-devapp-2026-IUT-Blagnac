@@ -9,10 +9,10 @@
 Le Site Arcania est réalisé par::
 
 - https://github.com/HeleneLelardeux[Hélène Lelardeux] : Product Owner et développeuse
-- https://github.com/Antokkk7[Alexis Piquepé] : Développeur
 - https://github.com/TigerSoft12[Martin Guibert] : Scrum Master & Développeur 
 - https://github.com/MathisAmamou[Mathis Amamou] : Développeur
 - https://github.com/hanhai9[Jinhai-andrei Feng] : Développeur
+- https://github.com/Antokkk7[Alexis Piquepé] : Développeur
 
 Tuteur/tutrice enseignant(e) de l'équipe:: mailto:esther.pendaries@univ-tlse2.fr[EP] / mailto:ludo.pradel@protonmail.com[LP]
 
@@ -45,9 +45,11 @@ Le projet consiste donc à analyser les besoins du client, à concevoir l’arch
 
 === 3.1 Pour accéder au site 
 
-A initialiser lorsqu'on aura un site ...
+Il faut aller sur le lien suivant : 
+link:https://webdev.iut-blagnac.fr/~R2025SAE3011/index.php[Arcania - Magasin en ligne]
 
-Mettez ici toutes les informations nécessaire à l'utilisation de votre dépôt (comment on installe votre application, où sont les docs, etc.)
+Il faut cependant être sur le serveur de l'IUT Blagnac ou se connecter sur le VPN lié au réseau de l'IUT.
+
 
 == 4. Gestion de projet & Qualité
 
@@ -253,17 +255,12 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 
 | 11/01 
 | Doc Util V2 
-| 
-|
-
-| 11/01 
-| Doc Tech V2 + code 
-| 
+| link:BD-WEB/Documentation/V2-Sprint3/DocUtil-V2.adoc[Doc Util V2]
 |
 
 | 11/01 
 | Cahier Recette V2 
-| 
+| link:BD-WEB/Documentation/V2-Sprint3/CahierRecetteV2.adoc[Cahier Recette V2]
 |
 
 | 11/01 
@@ -279,12 +276,10 @@ NOTE: Les dépôts non notés permettent d'avoir un retour enseignant pour vous 
 - Version courante : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/releases/tag/ReleaseV1[Release v1]
 - Lien vers la doc technique (sprint 1) : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/V0-Sprint1/DocTechniqueV0.adoc[Doc Tech V0]
 - Lien vers la doc utilisateur (sprint 1) : link:https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/V0-Sprint1/DocUtil-V0.adoc[Doc Util V0]
-- Liste des (ou lien vers les) User Stories (ToDo/Ongoing/Done) et % restant (link:https://github.com/orgs/IUT-Blagnac/projects/351/views/4[Roadmap des sprints])
-- Tests unitaires et plans de test (sprint 1)
+- Liste des (ou lien vers les) User Stories (ToDo/En cours/Fait) (link:https://github.com/orgs/IUT-Blagnac/projects/351/views/4[Roadmap des sprints])
 - Lien vers la doc technique (sprint 2) : link:BD-WEB/Documentation/V1-Sprint2/DocTechniqueV1.adoc[Doc Tech V1]
 - Lien vers la doc utilisateur (sprint 2) : link:BD-WEB/Documentation/V1-Sprint2/DocUtil-V1.adoc[Doc Util V1]
-- Indicateurs de qualité du code (dette technique)
-- ... tout autre élément que vous jugerez utiles pour démontrer la qualité de votre application
+- Lien vers la doc utilisateur (sprint 3) : link:BD-WEB/Documentation/V2-Sprint3/DocUtil-V2.adoc[Doc Util V2]
 
 === 5.4 Diagramme
 
