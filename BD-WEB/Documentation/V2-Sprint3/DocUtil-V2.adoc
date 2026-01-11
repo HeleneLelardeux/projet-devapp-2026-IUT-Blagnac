@@ -283,6 +283,9 @@ Le site permet :
 
 Maintenant que cela a été rappelé, ce document est un guide utilisateur dans la prise en main du site.
 
+image::https://github.com/IUT-Blagnac/sae-3-01-devapp-2025-2026-g2b_2/blob/master/BD-WEB/Documentation/Diagrammes/Navigation/enchainement.png[Enchainement des pages]
+Schéma d'enchaînement des pages du site final
+
 [[PresProjPres]]
 == 2- Prérequis
 
