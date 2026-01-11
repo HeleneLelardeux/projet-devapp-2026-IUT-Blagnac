@@ -3,7 +3,7 @@
 [cols="1,1", options="header"]
 |===
 | Version | Date
-| V2 | 05 Janvier 2026
+| V2 | 11 Janvier 2026
 |===
 
 *Équipe :* 2B2
@@ -49,139 +49,160 @@ Voici les parties fonctionnelle actuellement :
 |Must 
 |US1
 |En tant qu'**utilisateur**, je veux pouvoir **voir une sélection de produits phares sur la page d'accueil** afin de découvrir rapidement les articles les plus populaires.
-|Les produits phares s’affichent sur la page d’accueil dès le chargement du site.
-Chaque produit phare présente : image, nom, prix et note moyenne.
+|Les produits phares s’affichent sur la page d’accueil dès le chargement du site. +
+Chaque produit phare présente : image, nom, prix et note moyenne. +
 En cliquant sur un produit, redirection vers la page détaillée.
 |Fait
 
 |Must
 |US2
 |En tant qu'utilisateur, je veux pouvoir filtrer les produits par prix, catégorie, sous-catégorie, région de provenance, taille ou poids afin de trouver plus facilement ce que je cherche.
-|Les filtres doivent être disponibles et faciles à utiliser.Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. Le nombre de résultats filtrés doit être visible à tout moment. L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). La suppression de tous les filtres réaffiche l’ensemble du catalogue.
+|Les filtres doivent être disponibles et faciles à utiliser. +
+Les filtres doivent se mettre à jour en temps réel en fonction des produits affichés. +
+Le nombre de résultats filtrés doit être visible à tout moment. +
+L’utilisateur peut filtrer les produits par prix, catégorie, sous-catégorie, région, taille ou poids. +
+L’application d’un filtre actualise la liste des produits sans recharger la page (si possible). +
+La suppression de tous les filtres réaffiche l’ensemble du catalogue.
 |Fait
 
 |Won't
 |US3
 |En tant qu’utilisateur du site, je veux pouvoir suivre mes commandes sur mon compte client, évaluer les produits que j’ai achetés.
-|L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes.
-Chaque commande affiche : la date, le montant total, le statut (livrée, en cours, annulée).
+|L’utilisateur connecté peut consulter la liste de ses commandes passées et présentes. +
+Chaque commande affiche : la date, le montant total, le statut (livrée, en cours, annulée). +
 En cliquant sur une commande, l’utilisateur peut voir le détail des produits achetés.
 |Fait
 
 |Must
 |US4
 |En tant qu'utilisateur, je veux pouvoir créer un compte et enregistrer mes informations afin de faciliter mes achats futurs.
-|Inscription avec identifiant, mot de passe, nom, prénom, ville.
-Message de confirmation après la création.
-Connexion possible ensuite avec identifiant + mot de passe.
-Accès à un espace personnel lisible.
+|Inscription avec identifiant, mot de passe, nom, prénom, ville. +
+Message de confirmation après la création. +
+Connexion possible ensuite avec identifiant + mot de passe. +
+Accès à un espace personnel lisible. +
 Données sécurisées.
+|Fait
+
+| Could 
+|US5
+| En tant qu'utilisateur, je veux pouvoir activer le mode sombre depuis mon espace personnel pour adapter l'affichage à mes préférences visuelles.
+| L'utilisateur doit pouvoir activer ou désactiver le mode sombre dans les paramètres de son compte. +
+Le mode sombre doit modifier l’apparence de l’interface (fond sombre, texte clair, logo adapté). +
+Le paramètre est conservé pour les prochaines connexions (préférence sauvegardée).
 |Fait
 
 |Should
 |US6
 |En tant qu’utilisateur, je veux pouvoir évaluer les produits achetés sur une échelle de 0 à 5 afin de partager mon expérience et aider les autres utilisateurs à faire leur choix.
-|L’utilisateur connecté, après avoir acheté un produit peut lui attribuer une note de 0 à 5. Une seule évaluation par produit et par client mais modifiable. La note moyenne est mise à jour automatiquement sur la fiche produit et est visible sur la page DetailsProduit. L’évaluation est faisable après l’achat sur cette même page à partir du catalogue ou de l'historique de commandes. Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
+|L’utilisateur connecté, après avoir acheté un produit peut lui attribuer une note de 0 à 5. +
+Une seule évaluation par produit et par client mais modifiable. +
+La note moyenne est mise à jour automatiquement sur la fiche produit et est visible sur la page DetailsProduit. +
+L’évaluation est faisable après l’achat sur cette même page à partir du catalogue ou de l'historique de commandes. +
+Un message de confirmation s’affiche après l’enregistrement de l’évaluation.
 |Fait
 
 |Should
 |US7
 |En tant qu'utilisateur, je veux pouvoir ajuster la quantité d’un produit dans mon panier afin de pouvoir commander le nombre exact d’articles que je souhaite. 
-|L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. Le prix total se met à jour automatiquement lorsque la quantité est modifiée. Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
+|L'utilisateur peut ajuster la quantité en utilisant les boutons "+" et "-" ou en saisissant directement un nombre. +
+Le prix total se met à jour automatiquement lorsque la quantité est modifiée. +
+Les utilisateurs peuvent ajouter ou supprimer des articles de leur panier avant validation.
 |Fait
 
 |Must
 |US8
 |En tant qu’utilisateur, je veux pouvoir sélectionner un mode de livraison (à domicile ou en point relais) et fournir mes informations de livraison pour finaliser ma commande.
-|L’utilisateur peut choisir entre différents modes de livraison : à domicile ou en point relais. Selon le mode de livraison, le formulaire demandera l’adresse complète ou moins des informations sur le point relais tel que le code postal. Les informations de livraison doivent être validées avant la confirmation de la commande.
+|L’utilisateur peut choisir entre différents modes de livraison : à domicile ou en point relais. +
+Selon le mode de livraison, le formulaire demandera l’adresse complète ou moins des informations sur le point relais tel que le code postal. +
+Les informations de livraison doivent être validées avant la confirmation de la commande.
 |Fait
 
 |Must
 |US9
 |Accéder au catalogue complet depuis l’accueil afin de consulter toutes les références.
-|Lien ou bouton vers catalogue complet.
-Affichage de tous les produits (image, nom, prix, note).
-Produits hors stock → noir & blanc + “EN RUPTURE DE STOCK”.
+|Lien ou bouton vers catalogue complet. +
+Affichage de tous les produits (image, nom, prix, note). +
+Produits hors stock → noir & blanc + “EN RUPTURE DE STOCK”. +
 Responsive.
 |Fait
 
 |Must
 |US10
 |Consulter les détails d’un produit.
-|- Priorité Haute  
+|- Priorité Haute +
 - Complexité moyenne
 |Fait
 
 |Should
 |US11
 |Un utilisateur connecté peut voir son profil personnel.
-|Affiche : identifiant, nom, prénom, ville, mail.
-Accessible uniquement connecté.
+|Affiche : identifiant, nom, prénom, ville, mail. +
+Accessible uniquement connecté. +
 Bouton “Modifier mes informations”.
 |Fait
 
 |Must
 |US12
 |En tant qu'acheteur en ligne, je veux pouvoir visualiser l'ensemble des produits dans mon panier, ainsi que leur prix unitaire et le montant total de la commande, afin d'avoir accès à l'ensemble de mes produits
-|Le panier doit afficher :
-La liste des produits ajoutés au panier, avec pour chaque produit :
-- Le nom du produit
-- Le prix unitaire
-- La quantité de chaque produit
-- Le montant total pour chaque produit (prix unitaire * quantité)
-- Le montant total de la commande doit être visible et calculé dynamiquement en fonction des produits et de leurs quantités.
-- L'utilisateur doit pouvoir modifier la quantité d'un produit dans le panier.
-- L'utilisateur doit pouvoir supprimer un produit du panier.
-- Le total de la commande doit se mettre à jour automatiquement après toute modification (quantité ou suppression de produit).
-Confirmation avant la suppression d’un produit pour éviter les erreurs.
+|Le panier doit afficher : +
+La liste des produits ajoutés au panier, avec pour chaque produit : +
+- Le nom du produit +
+- Le prix unitaire +
+- La quantité de chaque produit +
+- Le montant total pour chaque produit (prix unitaire * quantité) +
+- Le montant total de la commande doit être visible et calculé dynamiquement en fonction des produits et de leurs quantités. +
+- L'utilisateur doit pouvoir modifier la quantité d'un produit dans le panier. +
+- L'utilisateur doit pouvoir supprimer un produit du panier. +
+- Le total de la commande doit se mettre à jour automatiquement après toute modification (quantité ou suppression de produit). +
+Confirmation avant la suppression d’un produit pour éviter les erreurs. +
 Il doit y avoir un bouton "Valider la commande" qui redirige l'utilisateur vers le processus de paiement après la validation du panier.
 |Fait
 
 |Must
 |US13
 |En tant qu’administrateur, je veux pouvoir me connecter à l’espace d’administration du site afin d’accéder aux fonctionnalités de gestion (produits, stocks).
-|- Un formulaire de connexion spécifique à l’administrateur est disponible (email + mot de passe).
-- Si les identifiants sont corrects, l’administrateur est redirigé vers le dashboard d’administration.
-- En cas d’erreur, un message explicite s’affiche.
+|- Un formulaire de connexion spécifique à l’administrateur est disponible (email + mot de passe). +
+- Si les identifiants sont corrects, l’administrateur est redirigé vers le dashboard d’administration. +
+- En cas d’erreur, un message explicite s’affiche. +
 - Les sessions admin sont sécurisées et distinctes de celles des utilisateurs classiques.
 |Fait
 
 |Must
 |US14
 |En tant qu’administrateur, je veux pouvoir gérer les produits du catalogue (ajouter, modifier, supprimer) afin de maintenir le site à jour et garantir la qualité des informations affichées aux utilisateurs.
-|- L’administrateur doit pouvoir :
-- Ajouter un nouveau produit avec son nom, description, prix, image, stock et catégorie.
-- Modifier les informations d’un produit existant.
-- Supprimer un produit du catalogue.
-- Chaque action doit afficher un message de confirmation.
-- Les données sont enregistrées dans la base de données.
-- Le tableau de bord admin affiche la liste complète des produits avec options d’action (éditer / supprimer).
+|- L’administrateur doit pouvoir : +
+- Ajouter un nouveau produit avec son nom, description, prix, image, stock et catégorie. +
+- Modifier les informations d’un produit existant. +
+- Supprimer un produit du catalogue. +
+- Chaque action doit afficher un message de confirmation. +
+- Les données sont enregistrées dans la base de données. +
+- Le tableau de bord admin affiche la liste complète des produits avec options d’action (éditer / supprimer). +
 - Le système vérifie les droits d’accès (seuls les administrateurs peuvent accéder à ces fonctions)
 |Fait
 
 |Must
 |US15
 |En tant qu’administrateur, je veux pouvoir consulter et mettre à jour les stocks de chaque produit afin de garantir l’exactitude des disponibilités affichées sur le site.
-|- Le tableau de bord affiche la liste des produits avec leur stock actuel.
-- L’administrateur peut modifier la quantité disponible.
-- Un produit dont le stock est à 0 passe automatiquement en “Rupture de stock” sur le site client.
+|- Le tableau de bord affiche la liste des produits avec leur stock actuel. +
+- L’administrateur peut modifier la quantité disponible. +
+- Un produit dont le stock est à 0 passe automatiquement en “Rupture de stock” sur le site client. +
 - Les modifications sont enregistrées en base de données.
 |Fait
 
 |Should
 |US16
 |En tant qu’utilisateur connecté, je veux pouvoir modifier mes informations personnelles (nom, prénom, ville, mot de passe) afin de maintenir mon profil à jour
-|- Accessible depuis la page “Mon profil”.
-- Le formulaire pré-remplit les champs avec les infos actuelles.
-- L’utilisateur peut modifier ses informations et valider.
-- Une confirmation s’affiche après mise à jour réussie.
+|- Accessible depuis la page “Mon profil”. +
+- Le formulaire pré-remplit les champs avec les infos actuelles. +
+- L’utilisateur peut modifier ses informations et valider. +
+- Une confirmation s’affiche après mise à jour réussie. +
 - Les données sont enregistrées en base de données.
 |Fait
 
 |Must
 |US17
 |Page d’accueil claire et attrayante.
-|Logo + navigation + produits phares + accès catalogue + footer.
+|Logo + navigation + produits phares + accès catalogue + footer. +
 Responsive.
 |Fait
 
@@ -201,19 +222,19 @@ De plus, voici les (users story) pour répondre au RGPD :
 
 |Must
 |RGPD1
-|Utilisation des cookies sur le site (uniquement nécessaires).
+|En tant qu’utilisateur, je veux savoir ce que sont les cookies et à quoi ils servent sur le site (spécialement ceux uniquement nécessaires).
 |Page informative disponible dans le pied de page (Gestion des cookies) concernant l'utilisation des cookies sur le site.
 |Fait
 
 |Must
 |RGPD2
-|Utilisation des données personnelles.
+|En tant qu’utilisateur, je veux savoir ce qu’Arcania fait de mes données personnelles.
 |Page informative disponible dans le pied de page (Politique de confidentialité) répertoriant toutes les données utilisées dans le site, leurs utilisations et le temps de conservation.
 |Fait
 
 |Must
 |RGPD3
-|Droit d'utilisation du site.
+|En tant qu’utilisateur, je veux connaître mes limites dans l’utilisation du site.
 |Pages informatives disponibles dans le pied de page (Conditions générales & Mentions légales) répertoriant les droits et la responsabilité du client et du site.
 |Fait
 
@@ -245,7 +266,11 @@ Le site permet :
 
 * de voir mon historique de commandes,
 
-* et à terme : de définir son lieu de livraison et de confirmer ses achats.
+* définir son lieu de livraison,
+
+* définir un moyen de paiement,
+
+* confirmer ses achats.
 
 Ce document guide l’utilisateur dans la prise en main du site.
 
@@ -285,9 +310,9 @@ En tant que client connecté, vous disposez de :
 * Votre profil client
 * La possibilité de modifier vos données personnelles
 * Changer votre mot de passe
-* Votre vos deux dernières commandes
+* Voir vos deux dernières commandes
 * définir votre adresse de livraison
-* Passer commande : *non réalisé pour l’instant*  
+* Passer commande 
 * Suivre toutes vos commandes
 
 [[UtilAppli]]
@@ -300,10 +325,10 @@ Ci-dessous figure la **documentation utilisateur complète du site**, intégrée
 
 Le site comporte plusieurs pages principales :
 
-* Accueil (index.php) – Page d'accueil et mise en avant de produits phares  
+* Accueil (index.php) – Page d'accueil et mise en avant de produits phares
 * Connexion / Création de compte (FormConnexion.php) - Inscription ou création du compte client
 * Profil utilisateur (Compte.php) - Gestion des données personnelles & changement de mot de passe
-* Catalogue (Catalogue.php) - Tous les produits ainsi qu'un filtre de recherche  
+* Catalogue (Catalogue.php) - Tous les produits ainsi qu'un filtre de recherche
 * Détails produit (DetailsProduit.php) - Toutes les informations d'un produit
 * Suivi des commandes (SuiviCommande.php) - Historique de toutes vos commandes
 * Panier (Panier.php) - Votre panier actuel avec le prix total des articles
@@ -342,6 +367,7 @@ Affiche :
 * Modifier son adresse de livraison
 * Modifier son mot de passe
 * Se déconnecter
+* Supprimer son compte
 
 [[dps]]
 === 4.5 – Gérer ses données personnelles
