@@ -529,7 +529,16 @@ L'utilisateur peut :
 [[Conclusion]]
 == Conclusion
 
-Le site Arcania propose une troisième version fonctionnelle permettant en plus du contenu disponible depuis la v0 et v1 du site, le passage des commandes avec différents types de produits et le suivi de ces dernières, la possibilité de noter un produit, modifier son avis et même de le supprimer.
-De plus, l'ajout de pages informatives afin d'aider les clients qui souhaitent avoir plus d'informations sur l'utilisation de leurs données (respect RGPD).
-Mais aussi une refonte complète du panneau administrateur avec l'ajout d'autres administrateurs et la possibilité de faire un restockage (réapprovisionnement) rapide des produits. Et la disponibilité du mode sombre dans le profil.
-Cette V2 constitue une avancée réelle et proche du produit final pour ce projet vis-à-vis de la v1.  
+La version V2 du site **Arcania** représente une étape significative dans l’évolution du projet. Cette mise à jour ne se limite pas à des améliorations esthétiques ou mineures : elle apporte de nouvelles fonctionnalités essentielles pour les utilisateurs et les administrateurs, tout en consolidant la sécurité et la conformité du site.
+
+Parmi les nouveautés majeures :
+
+* **Expérience utilisateur enrichie** : possibilité de passer des commandes, gérer son panier et suivre ses achats, évaluer et modifier ses avis sur les produits, et naviguer facilement grâce à une interface claire et responsive.  
+* **Respect de la réglementation RGPD** : mise en place de pages explicatives sur la gestion des cookies, la politique de confidentialité et les conditions générales, ainsi que l’ajout d’un consentement explicite pour le traitement des données personnelles lors de la création d’un compte.  
+* **Améliorations administratives** : refonte complète du panneau d’administration permettant la gestion de plusieurs administrateurs, l’ajout/modification/suppression de produits et catégories, et un réapprovisionnement rapide et efficace du stock.  
+* **Fonctionnalités supplémentaires** : activation du mode sombre pour s’adapter aux préférences visuelles des utilisateurs, et amélioration générale de l’ergonomie et de la navigation sur toutes les pages.
+
+Ainsi, cette version V2 constitue une avancée majeure par rapport à la V1, rapprochant le projet d’un produit final complet, fonctionnel et sécurisé. Elle répond aux besoins des utilisateurs et des administrateurs, tout en respectant les normes légales et en offrant une expérience fluide et intuitive.  
+
+En conclusion, **Arcania V2** n’est pas seulement une évolution technique : c’est un site e-commerce prêt à accueillir ses utilisateurs dans un environnement performant, sécurisé et agréable, jetant des bases solides pour les futures versions du projet.
+
