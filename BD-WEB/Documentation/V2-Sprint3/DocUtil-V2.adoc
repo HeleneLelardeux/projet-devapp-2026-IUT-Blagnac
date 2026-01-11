@@ -260,17 +260,17 @@ Le site permet :
 
 * d’afficher les produits avec leurs fiches détaillées,
 
-* de créer un compte,
+* de créer un compte et/ou de se connecter si vous avez déjà un compte,
 
 * de gérer ses informations personnelles,
 
-* de gérer le stock en tant qu'administrateur,
+* de gérer les produits, les catégrories et les accès au pannel administrateur en tant qu'administrateur,
 
 * de contacter le support en tant qu'utilisateur ou client,
 
-* de gérer mon panier,
+* de gérer son panier,
 
-* de voir mon historique de commandes,
+* de voir son historique de commandes,
 
 * définir son lieu de livraison,
 
@@ -278,20 +278,19 @@ Le site permet :
 
 * confirmer ses achats.
 
-Ce document guide l’utilisateur dans la prise en main du site.
+Maintenant que cela a été rappelé, ce document est un guide utilisateur dans la prise en main du site.
 
 [[PresProjPres]]
 == 2- Prérequis
 
 * Un accès Internet  
 * Un navigateur moderne (Chrome, Firefox, Edge…)  
-* Il faut être sur le serveur de l’IUT de Blagnac ou se connecter sur le VPN lié au réseau de l’IUT pour pouvoir accédder au site.
-* Facultatif : compte utilisateur Arcania  
+* Attention : Il faut être sur le serveur de l’IUT de Blagnac ou se connecter sur le VPN lié au réseau de l’IUT pour pouvoir accédder au site.
 
 [[Connex]]
 == 3- Connexion à un compte Client
 
-Pour vous connecter, rendez-vous sur la page de connexion,
+Pour vous connecter, rendez-vous sur la page de connexion via le menu,
 
 Puis entrer vos identifiants (plus de détails en 4.3)
 
@@ -300,14 +299,16 @@ Puis entrer vos identifiants (plus de détails en 4.3)
 
 En tant que visiteur, vous avez accès :
 
+* à la page de connexion/ de création de compte
 * à la page d’accueil  
 * au catalogue
 * aux informations détaillées des produits 
-* voir les avis sur les produits
-* chercher des produits par catégories
+* aux avis et notes des produits
+* aux filtres des produits dans le catalogue
+* à la barre de recherche
 * à la page de contact  
+* aux pages légales accessibles depuis le footer (mentions légales, politique de confidentialité, gestion des cookies)
 * à votre panier
-* à la page de connexion/ de création de compte
 
 [[ConnexCoach]]
 === 3.2- Connecté en tant que Client
