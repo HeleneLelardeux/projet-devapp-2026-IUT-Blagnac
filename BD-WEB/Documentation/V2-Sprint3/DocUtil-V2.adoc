@@ -24,15 +24,28 @@
 ** <<ConnexJoueur>>
 ** <<ConnexCoach>>
 * <<UtilAppli>>
-** <<navGenerale, 4.1 – Navigation générale>>
-** <<creaCompte, 4.2 – Créer un compte>>
-** <<connexion, 4.3 – Se connecter>>
-** <<profil, 4.4 – Profil utilisateur>>
-** <<dps, 4.5 – Gérer ses données personnelles>>
-** <<deconnexion, 4.6 – Déconnexion>>
-** <<catalogue, 4.7 – Consulter le catalogue>>
-** <<detailsProduit, 4.8 – Détails d’un produit>>
-** <<commandeGestion, 4.9 - Gestion des commandes>>
+** <<navGenerale, 4.01 – Navigation générale>>
+** <<creaCompte, 4.02 – Créer un compte>>
+** <<connexion, 4.03 – Se connecter>>
+** <<profil, 4.04 – Profil utilisateur>>
+** <<dps, 4.05 – Gérer ses données personnelles>>
+** <<deconnexion, 4.06 – Déconnexion>>
+** <<catalogue, 4.07 – Consulter le catalogue>>
+** <<detailsProduit, 4.08 – Détails d’un produit>>
+** <<commandeGestion, 4.09 - Gestion des commandes>>
+** <<EffectuerPaiement, 4.10 - Effectuer un paiement>>
+*** <<ProcessPaiement, 4.10.1 - Processus de paiement >>
+*** <<SecurPaiement, 4.10.2 - Sécurité de paiement>>
+*** <<TypePaiement, 4.10.3 - Les différents types de paiement>>
+** <<AdrLivraison, 4.11 - Adresses de livraison>>
+*** <<AddAdr, 4.11.1 - Ajouter une adresse>>
+*** <<ModifAdr, 4.11.2 -  Modifier ou supprimer une adresse>>
+*** <<TypeAdr, 4.11.3 - Les types d'addresses>>
+** <<GestPanier, 4.12 - Gestion du panier>>
+** <<SuiviCommande, 4.13 -  Suivi des commandes>>
+** <<AvisNotes, 4.14 -  Avis et notes>>
+** <<GestCompte, 4.15 - Gestion du compte>>
+**<<InfoLegales, 4.16 - Support et informations légales>>
 * <<Conclusion, Conclusion>>
 
 [[PresProj]]
@@ -329,7 +342,7 @@ En tant que client connecté, vous pouver accéder à :
 Ci-dessous figure la **documentation utilisateur complète du site**, intégrée à cette section.
 
 [[navGenerale]]
-=== 4.1 – Navigation générale
+=== 4.01 – Navigation générale
 
 Le site comporte plusieurs pages principales :
 
@@ -344,7 +357,7 @@ Le site comporte plusieurs pages principales :
 La navigation se fait via le menu du haut.
 
 [[creaCompte]]
-=== 4.2 – Créer un compte
+=== 4.02 – Créer un compte
 
 1. Menu → **Connexion**
 2. Cliquer sur **Inscription**
@@ -355,7 +368,7 @@ La navigation se fait via le menu du haut.
 Un message de confirmation apparaît et redirige vers l'accueil en tant que client connecté.
 
 [[connexion]]
-=== 4.3 – Se connecter
+=== 4.03 – Se connecter
 
 1. Menu → **Connexion**
 2. Entrer identifiant + mot de passe
@@ -365,7 +378,7 @@ En cas d’erreur, un message indique que les informations sont incorrectes.
 Si vous ne vous êtes pa strompés, vous serez redirigés vers l'accueil en tant que client connecté.
 
 [[profil]]
-=== 4.4 – Profil utilisateur
+=== 4.04 – Profil utilisateur
 
 On rappelle que le profil utilisateur est accessible uniquement pour les utilisateurs connectés.
 
@@ -381,7 +394,7 @@ Il affiche :
 * Activer/ Désactiver le mode sombre
 
 [[dps]]
-=== 4.5 – Gérer ses données personnelles
+=== 4.05 – Gérer ses données personnelles
 
 1. Si utilisateur : Menu → Créer un compte / Se connecter
 1.bis Si Client : Menu → **Icone de compte**
@@ -391,14 +404,14 @@ Il affiche :
 En cas d’erreur, un message indique que les informations sont incorrectes.
 
 [[deconnexion]]
-=== 4.6 – Déconnexion
+=== 4.06 – Déconnexion
 
 Menu → **Déconnexion**
 
 La session utilisateur se ferme.
 
 [[catalogue]]
-=== 4.7 – Consulter le catalogue
+=== 4.07 – Consulter le catalogue
 
 Dans la page **Catalogue**, l’utilisateur peut :
 
@@ -408,7 +421,7 @@ Dans la page **Catalogue**, l’utilisateur peut :
 * accéder à la fiche d’un produit via "Détails"  
 
 [[detailsProduit]]
-=== 4.8 – Détails d’un produit
+=== 4.08 – Détails d’un produit
 
 La fiche de détails d'un produit présente :
 
@@ -430,7 +443,7 @@ La fiche de détails d'un produit présente :
 * les différents avis clients
 
 [[commandeGestion]]
-=== 4.9 – Gestion des commandes
+=== 4.09 – Gestion des commandes
 
 Concernant le panier, on peut : 
 
@@ -440,6 +453,107 @@ Ensuite, on peut visionner ses commandes à partir de :
 
 * Menu → "Suivis des commandes" pour les commandes déjà passées
 * ou par Menu → "Accéder au panier" lorsque vous n'avez pas encore passé commande
+
+= Guide d'utilisation du site e-commerce
+:toc:
+
+[[EffectuerPaiement]]
+== 4.10 – Effectuer un paiement
+
+[[ProcessPaiement]]
+=== 4.10.1 – Processus de paiement
+
+* Une fois le panier validé, cliquez sur **Valider la commande**.
+* Vous serez redirigé vers la page de paiement.
+* Vérifiez les produits dans votre commande et le montant total.
+* Choisissez votre méthode de paiement (carte bancaire, PayPal, autre selon le site).
+* Saisissez vos informations de paiement et confirmez.
+* Un message de confirmation s’affiche et un email de récapitulatif est envoyé.
+
+[[SecurPaiement]]
+=== 4.10.2 – Sécurité du paiement
+
+* Le site utilise une connexion sécurisée (HTTPS).
+* Vos données bancaires ne sont pas stockées sur le site.
+* Vous pouvez vérifier la validité du paiement grâce à l’email de confirmation.
+
+[[TypePaiement]]
+== 4.10.3 – Les différents types de paiement
+
+* Carte bancaire (Visa, MasterCard, etc.)
+* Portefeuilles électroniques (PayPal, Stripe, etc.)
+* Paiement à la livraison (si disponible)
+* Paiement en plusieurs fois (si disponible)
+
+[[AdrLivraison]]
+== 4.11 – Adresses de livraison
+
+[[AddAdr]]
+=== 4.11.1 – Ajouter une adresse
+
+* Connectez-vous → Menu **Profil** → **Mes adresses**.
+* Cliquez sur **Ajouter une adresse**.
+* Remplissez le formulaire avec :
+  ** Nom de la personne qui reçoit le colis
+  ** Adresse complète (rue, code postal, ville)
+  ** Numéro de téléphone
+* Cliquez sur **Enregistrer** pour sauvegarder l’adresse.
+
+[[ModifAdr]]
+=== 4.11.2 – Modifier ou supprimer une adresse
+
+* Cliquez sur **Modifier** pour mettre à jour une adresse existante.
+* Cliquez sur **Supprimer** pour retirer l’adresse du compte.
+
+[[TypeAdr]]
+=== 4.11.3 – Types d’adresses
+
+* **Domicile** : livraison directement à votre adresse personnelle.
+* **Point relais** : livraison dans un magasin ou un point partenaire pour récupérer le colis plus tard.
+
+Vous pouvez avoir plusieurs adresses pour différents types de livraison.
+
+[GestPanier]]
+== 4.12 – Gestion du panier
+
+* Ajouter ou retirer des produits.
+* Modifier la quantité de chaque produit.
+* Voir le montant total mis à jour automatiquement.
+* Accéder à **Valider la commande** pour passer au paiement.
+* Message de confirmation avant suppression pour éviter les erreurs.
+
+[[SuiviCommande]]
+== 4.13 – Suivi des commandes
+
+* Voir vos commandes passées et en cours.
+* Vérifier le statut : en cours, livrée, annulée.
+* Voir le détail de chaque produit commandé.
+* Possibilité de donner un avis sur les produits achetés.
+
+[[AvisNotes]]
+== 4.14 – Avis et notes
+
+* Chaque utilisateur peut noter un produit entre 0 et 5.
+* Vous pouvez modifier votre avis si nécessaire.
+* Les notes contribuent à la note moyenne visible sur la fiche produit.
+
+[[GestCompte]]
+== 4.15 – Gestion du compte
+
+* Modifier vos informations personnelles (nom, prénom, mot de passe, email).
+* Supprimer votre compte si nécessaire.
+* Activer ou désactiver le mode sombre.
+* Consulter votre historique de vues de produits.
+
+[[InfoLegales]]
+== 4.16 – Support et informations légales
+
+* Contact via la page **Contact**.
+* Informations RGPD :
+  ** Cookies et leur utilisation.
+  ** Politique de confidentialité.
+  ** Conditions générales et mentions légales.
+
 
 [[Conclusion]]
 == Conclusion
