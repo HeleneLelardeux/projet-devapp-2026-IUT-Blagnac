@@ -377,7 +377,7 @@ L'administrateur sur la console d'administration.
 2. Cliquer sur "Modifier le profil" ou "Modifier mes informations personnelles" +
 3. Modifier une ou plusieurs informations. +
 4. Enregistrer les modifications.
-| L’utilisateur peut se connecter et gérer son compte.
+| L’utilisateur peut gérer son compte et ses informations.
 
 | TC014
 | Activation du mode sombre
