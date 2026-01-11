@@ -459,27 +459,27 @@ Lorsqu'on retire un article du panier, un message de confirmation avant suppress
 [[ProcessPaiement]]
 === 4.10.1 – Processus de paiement
 
-* Une fois le panier validé, cliquez sur **Valider la commande**.
-* Vous serez redirigé vers la page de paiement.
+Une foi redirigé sur la page de paiement depuis le panier :
 * Vérifiez les produits dans votre commande et le montant total.
-* Choisissez votre méthode de paiement (carte bancaire, PayPal, autre selon le site).
-* Saisissez vos informations de paiement et confirmez.
-* Un message de confirmation s’affiche et un email de récapitulatif est envoyé.
+* Choisissez votre méthode de paiement (carte bancaire, PayPal, virement).
+* Saisissez vos informations de paiement sur la gaucge de votre écran
+* Vous pouvez voir votre récapitulatif de commande sur la droite de l'écran
+
+Une fois la commande validée :
+* Un message de confirmation s’affiche et vous aurez accès à la commande dans votre **suivi des commandes**.
 
 [[SecurPaiement]]
 === 4.10.2 – Sécurité du paiement
 
 * Le site utilise une connexion sécurisée (HTTPS).
-* Vos données bancaires ne sont pas stockées sur le site.
-* Vous pouvez vérifier la validité du paiement grâce à l’email de confirmation.
+* Vos données bancaires ne sont pas stockées sur le site et lorsque enregistrées elles sont cryptées sur notre base de données.
 
 [[TypePaiement]]
 == 4.10.3 – Les différents types de paiement
 
 * Carte bancaire (Visa, MasterCard, etc.)
-* Portefeuilles électroniques (PayPal, Stripe, etc.)
-* Paiement à la livraison (si disponible)
-* Paiement en plusieurs fois (si disponible)
+* Portefeuilles électroniques (PayPal)
+* Virement
 
 [[AdrLivraison]]
 == 4.11 – Adresses de livraison
@@ -487,13 +487,12 @@ Lorsqu'on retire un article du panier, un message de confirmation avant suppress
 [[AddAdr]]
 === 4.11.1 – Ajouter une adresse
 
-* Connectez-vous → Menu **Profil** → **Mes adresses**.
+* Connectez-vous → Menu **Profil** → **Mofifier mes adresses**.
 * Cliquez sur **Ajouter une adresse**.
-* Remplissez le formulaire avec :
-  ** Nom de la personne qui reçoit le colis
-  ** Adresse complète (rue, code postal, ville)
-  ** Numéro de téléphone
+* Remplissez le formulaire 
 * Cliquez sur **Enregistrer** pour sauvegarder l’adresse.
+
+Si vous passez commande alors que vous n'avez pas encore ajouter d'addresse vous pourrez en ajouter une directement sur la page de paiement lorsque vous passez commande.
 
 [[ModifAdr]]
 === 4.11.2 – Modifier ou supprimer une adresse
