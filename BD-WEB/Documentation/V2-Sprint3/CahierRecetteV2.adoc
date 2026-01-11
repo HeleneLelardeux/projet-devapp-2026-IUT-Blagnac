@@ -6,7 +6,7 @@
 
 Le présent Cahier de Recette s’inscrit dans le cadre du projet Arcania, visant à concevoir et développer un site e-commerce dédié à la vente d’artefacts et d’objets issus de l’univers médiéval-fantastique.
 
-Ce document a pour objectif de valider la conformité fonctionnelle et technique** du site avant sa livraison finale.  
+Ce document a pour objectif de valider **la conformité fonctionnelle et technique** du site avant sa livraison finale.  
 Il décrit l’ensemble des tests d’acceptation permettant de vérifier que les fonctionnalités développées répondent fidèlement aux User Stories du backlog produit et aux exigences formulées dans le Cahier des Charges Fonctionnel et Technique (CDCFT).
 
 Le Cahier de Recette sera utilisé :
