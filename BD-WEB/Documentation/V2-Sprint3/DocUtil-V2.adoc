@@ -42,10 +42,9 @@
 *** <<ModifAdr, 4.11.2 -  Modifier ou supprimer une adresse>>
 *** <<TypeAdr, 4.11.3 - Les types d'addresses>>
 ** <<GestPanier, 4.12 - Gestion du panier>>
-** <<SuiviCommande, 4.13 -  Suivi des commandes>>
-** <<AvisNotes, 4.14 -  Avis et notes>>
-** <<GestCompte, 4.15 - Gestion du compte>>
-**<<InfoLegales, 4.16 - Support et informations légales>>
+** <<AvisNotes, 4.13 -  Avis et notes>>
+** <<GestCompte, 4.14 - Gestion du compte>>
+** <<InfoLegales, 4.15 - Support et informations légales>>
 * <<Conclusion, Conclusion>>
 
 [[PresProj]]
@@ -449,13 +448,17 @@ Concernant le panier, on peut :
 
 * Ajouter un article au panier à partir des pages : **Accueil**, **Catalogue** ou **DetailsProduit**
 
-Ensuite, on peut visionner ses commandes à partir de :
+Ensuite, l'utilisateur peut visionner ses commandes à partir de :
 
 * Menu → "Suivis des commandes" pour les commandes déjà passées
 * ou par Menu → "Accéder au panier" lorsque vous n'avez pas encore passé commande
 
-= Guide d'utilisation du site e-commerce
-:toc:
+L'utilisateur peut :
+
+* Voir ses commandes passées et en cours.
+* Vérifier le statut de chaque commande via le "Suivi des commanndes"
+* Consulter le détail de chaque produit commandé
+* Donner, modifier ou supprimer un avis sur les produits achetés
 
 [[EffectuerPaiement]]
 == 4.10 – Effectuer un paiement
@@ -522,23 +525,15 @@ Vous pouvez avoir plusieurs adresses pour différents types de livraison.
 * Accéder à **Valider la commande** pour passer au paiement.
 * Message de confirmation avant suppression pour éviter les erreurs.
 
-[[SuiviCommande]]
-== 4.13 – Suivi des commandes
-
-* Voir vos commandes passées et en cours.
-* Vérifier le statut : en cours, livrée, annulée.
-* Voir le détail de chaque produit commandé.
-* Possibilité de donner un avis sur les produits achetés.
-
 [[AvisNotes]]
-== 4.14 – Avis et notes
+== 4.13 – Avis et notes
 
 * Chaque utilisateur peut noter un produit entre 0 et 5.
 * Vous pouvez modifier votre avis si nécessaire.
 * Les notes contribuent à la note moyenne visible sur la fiche produit.
 
 [[GestCompte]]
-== 4.15 – Gestion du compte
+== 4.14 – Gestion du compte
 
 * Modifier vos informations personnelles (nom, prénom, mot de passe, email).
 * Supprimer votre compte si nécessaire.
@@ -546,7 +541,7 @@ Vous pouvez avoir plusieurs adresses pour différents types de livraison.
 * Consulter votre historique de vues de produits.
 
 [[InfoLegales]]
-== 4.16 – Support et informations légales
+== 4.15 – Support et informations légales
 
 * Contact via la page **Contact**.
 * Informations RGPD :
