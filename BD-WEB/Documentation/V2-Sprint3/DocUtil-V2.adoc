@@ -515,14 +515,17 @@ L'utilisateur peut :
 
 Vous pouvez avoir plusieurs adresses pour différents types de livraison.
 
-[GestPanier]]
+[[GestPanier]]
 == 4.12 – Gestion du panier
 
-* Ajouter ou retirer des produits.
-* Modifier la quantité de chaque produit.
+Un utilisateur peut : 
+
+* Ajouter ou retirer des produits du panier
+* Modifier la quantité de chaque produit dans le panier ou sur la page DetailsProduit
 * Voir le montant total mis à jour automatiquement.
 * Accéder à **Valider la commande** pour passer au paiement.
-* Message de confirmation avant suppression pour éviter les erreurs.
+
+Lorsqu'on retire un article du panier, un message de confirmation avant suppression apparait pour éviter les erreurs.
 
 [[AvisNotes]]
 == 4.13 – Avis et notes
