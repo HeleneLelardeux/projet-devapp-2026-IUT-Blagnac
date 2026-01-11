@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan d'architecture du site Arcania</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h1 {
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1400px;
+            width: 100%;
+            overflow-x: auto;
+        }
+        
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .legend {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .legend h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+        
+        .legend-item.public {
+            color: #555;
+        }
+        
+        .legend-item.admin {
+            color: #555;
+        }
+        
+        .legend-item.user {
+            color: #555;
+        }
+        
+        .legend-item.utility {
+            color: #555;
+        }
+        
+        .legend-color.public {
+            background: #a8d8ea;
+        }
+        
+        .legend-color.admin {
+            background: #ff9999;
+        }
+        
+        .legend-color.user {
+            background: #ffcc99;
+        }
+        
+        .legend-color.utility {
+            background: #c9c9ff;
+        }
+        
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            border-radius: 5px;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏰 Arcania - Plan d'architecture du site</h1>
+    <p class="subtitle">Flux de navigation et connections entre les pages</p>
+    
+    <div class="container">
+        <div class="mermaid">
+graph TD
+    START["🏠 Accueil<br/>index.php"]
+    
+    START -->|Catalogue| CAT["📚 Catalogue<br/>Catalogue.php"]
+    START -->|Logo| START
+    
+    CAT -->|Détails| DETAIL["🔍 Détails Produit<br/>DetailsProduit.php"]
+    CAT -->|Réinitialiser| CAT
+    
+    DETAIL -->|Ajouter Panier| PANIER["🛒 Panier<br/>Panier.php"]
+    DETAIL -->|Retour| CAT
+    
+    PANIER -->|Gestion| GESTION["⚙️ Gestion Panier<br/>GestionPanier.php"]
+    PANIER -->|Continuer| CAT
+    
+    GESTION -->|Paiement| PAYPAL["💳 Vérification PayPal<br/>verifPaypal.php"]
+    GESTION -->|Panier vide| PANIER
+    
+    PAYPAL -->|Succès| CONFIRM["✅ Confirmation<br/>confirmationCommande.php"]
+    PAYPAL -->|Annuler| GESTION
+    
+    CONFIRM -->|Commande| SUIVI["📦 Suivi Commande<br/>SuiviCommande.php"]
+    
+    SUIVI -->|Détails| DETAIL
+    SUIVI -->|Catalogue| CAT
+    
+    START -->|Connexion| FORM["🔐 Formulaire<br/>FormConnexion.php"]
+    FORM -->|Créer Compte| CREAT["📝 Création<br/>TraitCreation.php"]
+    CREAT -->|Succès| FORM
+    FORM -->|Traiter| TRAIT["🔑 TraitConnexion.php"]
+    TRAIT -->|Admin| CONSOLE["👨‍💼 Console Admin<br/>ConsoleAdmin.php"]
+    TRAIT -->|Acheteur| START
+    
+    START -->|Profil| COMPTE["👤 Compte<br/>Compte.php"]
+    COMPTE -->|Modifier| PROFIL["✏️ Profil<br/>Profil.php"]
+    PROFIL -->|Modifier MDP| MODMDP["🔑 Modifier MDP<br/>modifmdp.php"]
+    MODMDP -->|Retour| COMPTE
+    
+    COMPTE -->|Adresses| ADRESSE["📍 Adresses Livraison<br/>adressesLivraison.php"]
+    ADRESSE -->|Ajouter| AJOUTA["➕ Ajouter Adresse<br/>ajouterAdministrateur.php"]
+    
+    COMPTE -->|Déconnexion| DECON["👋 Déconnexion<br/>Deconnexion.php"]
+    DECON -->|Retour| FORM
+    
+    START -->|Contact| CONTACT["📧 Contact<br/>Contact.php"]
+    
+    START -->|Cookies| COOKIES["🍪 Gestion Cookies<br/>GestionCookies.php"]
+    
+    START -->|Info Légales| CONDITIONS["📋 Conditions<br/>ConditionsGenerales.php"]
+    START -->|Info Légales| MENTIONS["📋 Mentions Légales<br/>MentionsLegales.php"]
+    START -->|Info Légales| PRIVACY["🔒 Politique Confidentialité<br/>PolitiqueConfidentialite.php"]
+    
+    CONSOLE -->|Produits| GESTIONPROD["📦 Gestion Produits<br/>gestionProduit.php"]
+    CONSOLE -->|Catégories| GESTIONCAT["📂 Gestion Catégories<br/>gestionCategorie.php"]
+    CONSOLE -->|Administrateurs| GESTIONADMIN["👥 Gestion Admin<br/>gestionAdministrateur.php"]
+    CONSOLE -->|Packs| GESTIONPACK["📦 Gestion Packs<br/>gestionPack.php"]
+    
+    GESTIONPROD -->|Ajouter| AJOUTPROD["➕ Ajouter Produit<br/>ajouterProduit.php"]
+    GESTIONPROD -->|Modifier| MODPROD["✏️ Modifier Produit<br/>modifierProduit.php"]
+    MODPROD -->|Retour| GESTIONPROD
+    
+    GESTIONCAT -->|Ajouter| AJOUTCAT["➕ Ajouter Catégorie<br/>ajouterCategorie.php"]
+    GESTIONCAT -->|Modifier| MODCAT["✏️ Modifier Catégorie<br/>modifierCategorie.php"]
+    MODCAT -->|Retour| GESTIONCAT
+    
+    GESTIONADMIN -->|Ajouter| AJOUTADMIN["➕ Ajouter Admin<br/>ajouterAdministrateur.php"]
+    GESTIONADMIN -->|Modifier| MODADMIN["✏️ Modifier Admin<br/>modifierAdministrateur.php"]
+    MODADMIN -->|Retour| GESTIONADMIN
+    
+    GESTIONPACK -->|Ajouter| AJOUTPACK["➕ Ajouter Pack<br/>ajouterPack.php"]
+    GESTIONPACK -->|Modifier| MODPACK["✏️ Modifier Pack<br/>modifierPack.php"]
+    MODPACK -->|Retour| GESTIONPACK
+    
+    style START fill:#a8d8ea,stroke:#333,stroke-width:3px,color:#000
+    style CAT fill:#a8d8ea,stroke:#333,stroke-width:2px,color:#000
+    style DETAIL fill:#a8d8ea,stroke:#333,stroke-width:2px,color:#000
+    style PANIER fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style GESTION fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style PAYPAL fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style CONFIRM fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style SUIVI fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    
+    style FORM fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style CREAT fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style TRAIT fill:#c9c9ff,stroke:#333,stroke-width:2px,color:#000
+    
+    style CONSOLE fill:#ff9999,stroke:#333,stroke-width:3px,color:#000
+    style GESTIONPROD fill:#ff9999,stroke:#333,stroke-width:2px,color:#000
+    style GESTIONCAT fill:#ff9999,stroke:#333,stroke-width:2px,color:#000
+    style GESTIONADMIN fill:#ff9999,stroke:#333,stroke-width:2px,color:#000
+    style GESTIONPACK fill:#ff9999,stroke:#333,stroke-width:2px,color:#000
+    
+    style AJOUTPROD fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    style MODPROD fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    style AJOUTCAT fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    style MODCAT fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    style AJOUTADMIN fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    style MODADMIN fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    style AJOUTPACK fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    style MODPACK fill:#ff9999,stroke:#333,stroke-width:1px,color:#000
+    
+    style COMPTE fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style PROFIL fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style MODMDP fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style ADRESSE fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style AJOUTA fill:#ffcc99,stroke:#333,stroke-width:2px,color:#000
+    style DECON fill:#c9c9ff,stroke:#333,stroke-width:2px,color:#000
+    
+    style CONTACT fill:#a8d8ea,stroke:#333,stroke-width:2px,color:#000
+    style COOKIES fill:#c9c9ff,stroke:#333,stroke-width:2px,color:#000
+    style CONDITIONS fill:#c9c9ff,stroke:#333,stroke-width:2px,color:#000
+    style MENTIONS fill:#c9c9ff,stroke:#333,stroke-width:2px,color:#000
+    style PRIVACY fill:#c9c9ff,stroke:#333,stroke-width:2px,color:#000
+        </div>
+        
+        <div class="legend">
+            <h3>📊 Légende des couleurs</h3>
+            <div class="legend-items">
+                <div class="legend-item public">
+                    <div class="legend-color public"></div>
+                    <span><strong>Pages Publiques</strong> - Accessibles à tous</span>
+                </div>
+                <div class="legend-item user">
+                    <div class="legend-color user"></div>
+                    <span><strong>Pages Utilisateur</strong> - Nécessitent connexion acheteur</span>
+                </div>
+                <div class="legend-item admin">
+                    <div class="legend-color admin"></div>
+                    <span><strong>Pages Admin</strong> - Réservées aux administrateurs</span>
+                </div>
+                <div class="legend-item utility">
+                    <div class="legend-color utility"></div>
+                    <span><strong>Pages Utilitaires</strong> - Traitement/Redirection</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <strong>ℹ️ Information :</strong> Ce diagramme montre le flux de navigation complet du site Arcania avec toutes les pages et leurs interconnexions. Les flèches indiquent les transitions possibles entre les pages.
+        </div>
+    </div>
+</body>
+</html>
