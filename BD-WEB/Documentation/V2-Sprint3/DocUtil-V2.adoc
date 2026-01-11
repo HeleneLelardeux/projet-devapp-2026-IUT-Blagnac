@@ -432,10 +432,14 @@ La fiche de détails d'un produit présente :
 [[commandeGestion]]
 === 4.9 – Gestion des commandes
 
-Pour la partie panier :
+Concernant le panier, on peut : 
 
-* Ajouter un article à partir de **Accueil**, **Catalogue** ou **DetailsProduit**
-* Menu → "Suivis des commandes" ou "Accéder au panier"
+* Ajouter un article au panier à partir des pages : **Accueil**, **Catalogue** ou **DetailsProduit**
+
+Ensuite, on peut visionner ses commandes à partir de :
+
+* Menu → "Suivis des commandes" pour les commandes déjà passées
+* ou par Menu → "Accéder au panier" lorsque vous n'avez pas encore passé commande
 
 [[Conclusion]]
 == Conclusion
