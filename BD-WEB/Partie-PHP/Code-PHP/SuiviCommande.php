@@ -163,9 +163,11 @@ function safe($value) {
             }
           ?>
             <div class="recap-item" style="display:flex;align-items:center;gap:16px;margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:8px;">
-              <img src="<?= htmlspecialchars($ligne['photoProduit']) ?>" alt="<?= htmlspecialchars($ligne['libelleProduit']) ?>" style="width:60px;height:60px;object-fit:cover;border-radius:8px;box-shadow:0 2px 8px #0002;border:1px solid #000;">
+              <a href="DetailsProduit.php?idProduit=<?= $ligne['idProduit'] ?>" style="text-decoration:none;">
+                <img src="<?= htmlspecialchars($ligne['photoProduit']) ?>" alt="<?= htmlspecialchars($ligne['libelleProduit']) ?>" style="width:60px;height:60px;object-fit:cover;border-radius:8px;box-shadow:0 2px 8px #0002;border:1px solid #000; cursor:pointer;">
+              </a>
               <div style="flex:1;">
-                <div style="font-weight:600;"><?= $nomProduit ?></div>
+                <div style="font-weight:600;"><a href="DetailsProduit.php?idProduit=<?= $ligne['idProduit'] ?>" style="color:inherit;text-decoration:none;cursor:pointer;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'"><?= $nomProduit ?></a></div>
                 <div style="font-size:0.95em;color:#888;">Quantité : <?= $ligne['quantite'] ?></div>
               </div>
               <div style="font-weight:500;">Prix unitaire : <?= number_format($ligne['prixUnitaire'], 2, ',', ' ') ?> €</div>

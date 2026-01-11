@@ -858,9 +858,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                         </button>
                                     </form>
                                 </div>
-                                <div class="pack-products" id="pack-<?php echo $idProduit; ?>" style="display: none; width: 100%; background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; padding: 15px; margin-top: 10px;">
-                                    <h4 style="margin-top: 0; color: #333; font-size: 1em; font-weight: 600;">Produits inclus dans le pack :</h4>
-                                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div class="pack-products" id="pack-<?php echo $idProduit; ?>">
+                                    <h4>Produits inclus dans le pack :</h4><br>
+                                    <div>
                                         <?php
                                         // Récupérer les détails du produit parent
                                         try {
@@ -870,13 +870,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                             if ($rowParent = $stmtParent->fetch(PDO::FETCH_ASSOC)) {
                                         ?>
                                                 <a href="DetailsProduit.php?idProduit=<?php echo $item['idProduitParent']; ?>" style="text-decoration: none; color: inherit;">
-                                                    <div class="pack-product-item" style="display: flex; gap: 12px; align-items: center; padding: 12px; background: white; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-                                                        <img src="<?php echo htmlspecialchars($rowParent['photoProduit']); ?>" alt="<?php echo htmlspecialchars($rowParent['libelleProduit']); ?>" style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; flex-shrink: 0;">
-                                                        <div style="flex-grow: 1;">
-                                                            <div style="font-weight: 600; color: #212121; font-size: 0.95em; margin-bottom: 4px;"><?php echo htmlspecialchars($rowParent['libelleProduit']); ?></div>
-                                                            <div style="font-size: 0.85em; color: #7cbfda; font-weight: 500;">Prix unitaire : <?php echo number_format($rowParent['prixProduit'], 2, ',', ' '); ?> €</div>
+                                                    <div class="pack-product-item">
+                                                        <img src="<?php echo htmlspecialchars($rowParent['photoProduit']); ?>" alt="<?php echo htmlspecialchars($rowParent['libelleProduit']); ?>">
+                                                        <div>
+                                                            <div><?php echo htmlspecialchars($rowParent['libelleProduit']); ?></div>
+                                                            <div>Prix unitaire : <?php echo number_format($rowParent['prixProduit'], 2, ',', ' '); ?> €</div>
                                                         </div>
-                                                        <div style="color: #999; font-size: 1.2em;">→</div>
+                                                        <div>→</div>
                                                     </div>
                                                 </a>
                                         <?php
@@ -891,13 +891,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                             if ($rowEnfant = $stmtEnfant->fetch(PDO::FETCH_ASSOC)) {
                                         ?>
                                                 <a href="DetailsProduit.php?idProduit=<?php echo $item['idProduitEnfant']; ?>" style="text-decoration: none; color: inherit;">
-                                                    <div class="pack-product-item" style="display: flex; gap: 12px; align-items: center; padding: 12px; background: white; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-                                                        <img src="<?php echo htmlspecialchars($rowEnfant['photoProduit']); ?>" alt="<?php echo htmlspecialchars($rowEnfant['libelleProduit']); ?>" style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; flex-shrink: 0;">
-                                                        <div style="flex-grow: 1;">
-                                                            <div style="font-weight: 600; color: #212121; font-size: 0.95em; margin-bottom: 4px;"><?php echo htmlspecialchars($rowEnfant['libelleProduit']); ?></div>
-                                                            <div style="font-size: 0.85em; color: #7cbfda; font-weight: 500;">Prix unitaire : <?php echo number_format($rowEnfant['prixProduit'], 2, ',', ' '); ?> €</div>
+                                                    <div class="pack-product-item">
+                                                        <img src="<?php echo htmlspecialchars($rowEnfant['photoProduit']); ?>" alt="<?php echo htmlspecialchars($rowEnfant['libelleProduit']); ?>">
+                                                        <div>
+                                                            <div><?php echo htmlspecialchars($rowEnfant['libelleProduit']); ?></div>
+                                                            <div>Prix unitaire : <?php echo number_format($rowEnfant['prixProduit'], 2, ',', ' '); ?> €</div>
                                                         </div>
-                                                        <div style="color: #999; font-size: 1.2em;">→</div>
+                                                        <div>→</div>
                                                     </div>
                                                 </a>
                                         <?php
@@ -905,8 +905,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                         } catch (PDOException $e) {}
                                         ?>
                                     </div>
-                                    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e0e0e0; font-size: 0.85em; color: #666;">
-                                        <strong style="color: #2d8659;">✓ Remise pack :</strong> -5% sur chaque article
+                                    <div>
+                                        <strong>✓ Remise pack :</strong> -5% sur chaque article
                                     </div>
                                 </div>
                             </div>
