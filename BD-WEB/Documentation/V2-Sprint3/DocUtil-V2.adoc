@@ -313,15 +313,15 @@ En tant que visiteur, vous avez accès :
 [[ConnexCoach]]
 === 3.2- Connecté en tant que Client
 
-En tant que client connecté, vous disposez de :
+En tant que client connecté, vous pouver accéder à :
 
-* Votre profil client
-* La possibilité de modifier vos données personnelles
-* Changer votre mot de passe
-* Voir vos deux dernières commandes
-* définir votre adresse de livraison
-* Passer commande 
-* Suivre toutes vos commandes
+* votre profil client
+* la possibilité de modifier vos données personnelles et de changer votre mot de passe
+* voir votre historique de commandes
+* voir votre historique de vues des produits (sur votre profil)
+* définir vos adresses de livraison
+* pouvoir passer commande 
+* pouvoir donner/modifier/supprimer un avis sur un produit que vous avez commandé
 
 [[UtilAppli]]
 == 4- Utilisation du site d'Arcania
@@ -349,9 +349,10 @@ La navigation se fait via le menu du haut.
 1. Menu → **Connexion**
 2. Cliquer sur **Inscription**
 3. Saisir : nom, prénom, adresse email, mot de passe, confirmation du mot de passe
+4. Cocher la case "J'accepte les conditions générales"
 4. Valider
 
-Un message de confirmation apparaît et redirige vers le profil utilisateur (Compte.php).
+Un message de confirmation apparaît et redirige vers l'accueil en tant que client connecté.
 
 [[connexion]]
 === 4.3 – Se connecter
@@ -361,27 +362,29 @@ Un message de confirmation apparaît et redirige vers le profil utilisateur (Com
 3. Valider pour accéder au profil
 
 En cas d’erreur, un message indique que les informations sont incorrectes.
+Si vous ne vous êtes pa strompés, vous serez redirigés vers l'accueil en tant que client connecté.
 
 [[profil]]
 === 4.4 – Profil utilisateur
 
-Pour les utilisateurs connectés :
+On rappelle que le profil utilisateur est accessible uniquement pour les utilisateurs connectés.
 
-Affiche :
+Il affiche :
 
 * Adresse email
 * Les deux dernières commandes
 * Gérer ses données personnelles
-* Modifier son adresse de livraison
+* Gérer ses adresses de livraison
 * Modifier son mot de passe
 * Se déconnecter
 * Supprimer son compte
+* Activer/ Désactiver le mode sombre
 
 [[dps]]
 === 4.5 – Gérer ses données personnelles
 
 1. Si utilisateur : Menu → Créer un compte / Se connecter
-1.B Si Client : Menu → **Icone de compte**
+1.bis Si Client : Menu → **Icone de compte**
 2. Cliquer sur "Modifier mes informations" ou "Modifier le profil"
 3. "Enregistrer" pour sauvegarder les modifications du profil
 
@@ -400,20 +403,21 @@ La session utilisateur se ferme.
 Dans la page **Catalogue**, l’utilisateur peut :
 
 * voir tous les produits  
-* visualiser image, nom, catégorie, sous-catégorie, prix, description, provenance, taille, poids et la note moyenne   
+* visualiser image, nom, catégorie, sous-catégorie, prix, description, provenance, taille, poids et note moyenne   
 * produits hors-stock → grisé + "EN RUPTURE DE STOCK"  
 * accéder à la fiche d’un produit via "Détails"  
 
 [[detailsProduit]]
 === 4.8 – Détails d’un produit
 
-La fiche détail présente :
+La fiche de détails d'un produit présente :
 
-* un bouton "retour catalogue"
-* une grande image 
+* un bouton "retour" qui redirige vers la page précédemment vue
+* une grande image du produit
 * le nom du produit
 * la catégorie
 * la sous-catégorie
+* la sous-sous-catégorie s'il y en a une
 * le prix
 * l'état du stock
 * une note moyenne des avis
@@ -421,8 +425,8 @@ La fiche détail présente :
 * la provenance
 * le poids 
 * la taille 
-* un bouton pour en choisir plusieurs (limité par le nombre en stock)
-* entre 1 et 4 produits similaires
+* un bouton pour choisir la quantité voulue du produit (limité par le nombre en stock)
+* entre 0 et 4 produits similaires
 * les différents avis clients
 
 [[commandeGestion]]
