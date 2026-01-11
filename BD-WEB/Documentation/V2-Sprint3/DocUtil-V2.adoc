@@ -43,8 +43,7 @@
 *** <<TypeAdr, 4.11.3 - Les types d'addresses>>
 ** <<GestPanier, 4.12 - Gestion du panier>>
 ** <<AvisNotes, 4.13 -  Avis et notes>>
-** <<GestCompte, 4.14 - Gestion du compte>>
-** <<InfoLegales, 4.15 - Support et informations légales>>
+** <<InfoLegales, 4.14 - Support et informations légales>>
 * <<Conclusion, Conclusion>>
 
 [[PresProj]]
@@ -529,16 +528,8 @@ Vous pouvez avoir plusieurs adresses pour différents types de livraison.
 == 4.13 – Avis et notes
 
 * Chaque utilisateur peut noter un produit entre 0 et 5.
-* Vous pouvez modifier votre avis si nécessaire.
+* Vous pouvez modifier ou supprimer votre avis si nécessaire.
 * Les notes contribuent à la note moyenne visible sur la fiche produit.
-
-[[GestCompte]]
-== 4.14 – Gestion du compte
-
-* Modifier vos informations personnelles (nom, prénom, mot de passe, email).
-* Supprimer votre compte si nécessaire.
-* Activer ou désactiver le mode sombre.
-* Consulter votre historique de vues de produits.
 
 [[InfoLegales]]
 == 4.15 – Support et informations légales
