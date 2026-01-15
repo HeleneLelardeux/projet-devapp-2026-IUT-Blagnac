@@ -251,7 +251,7 @@ Pour cela, on va utiliser les fonctionnalités de GitHub pour les https://docs.g
 | 08/01
 | CR 4
 | link:Reunions/CR4.pdf[Lien vers CR 4] 
-| bon travail en communication note 17/20
+| bon travail en communication note 17/20 Attention vous avez laissé 2024-2025 dans le CR!
 
 | 11/01 
 | Doc Util V2 
